@@ -6,6 +6,7 @@
 
       <main class="flex-1 overflow-y-auto">
         <div class="max-w-2xl mx-auto py-6 px-4 space-y-4">
+
           <div v-if="postStore.posts.length === 0"
                class="text-center py-12 text-gray-500">
             <p class="text-lg">Aucun post pour le moment</p>
@@ -72,6 +73,23 @@ onMounted(() => {
       comments: [],
       shares: 45,
       createdAt: new Date()
+    },
+    {
+      _id: '3',
+      author: {
+        name: 'Jotaro Kujo',
+        work: 'Streamer',
+        photo: 'https://i.pravatar.cc/150?img=3'
+      },
+      content: {
+        description: "Le Lorem Ipsum est un faux texte employé dans la composition et la mise en page avant impression. Il est le faux texte standard de l'industrie depuis le XVIe siècle. #incroyable #génial #uiux #apprentissagemachine",
+        image: 'https://images.unsplash.com/photo-1616486338812-3dadae4b4ace?w=400&h=300&fit=crop'
+      },
+      link: null,
+      likes: 15,
+      comments: [],
+      shares: 98,
+      createdAt: new Date()
     }
   ];
 
@@ -79,7 +97,11 @@ onMounted(() => {
     firstName: 'Azunyan',
     lastName: 'U. Wu',
     role: 'Membre',
-    photo: 'https://i.pravatar.cc/150?img=10'
+    photo: 'https://i.pravatar.cc/150?img=10',
+    email: 'azunyan.wu@example.com',
+    phone: '+229 12 34 56 78',
+    bio: 'Passionné de technologie et de design',
+    work: 'Designer UI/UX'
   });
 });
 </script>
