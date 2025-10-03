@@ -1,7 +1,9 @@
 <template>
   <article class="bg-white rounded-2xl shadow-sm p-6">
+
     <div class="flex items-start justify-between mb-4">
       <div class="flex items-center gap-3">
+
         <img
           :src="post.author.photo"
           alt="Avatar"
@@ -9,10 +11,10 @@
         />
         <div>
           <h3 class="font-semibold text-gray-900">{{ post.author.name }}</h3>
-          <p class="text-sm text-gray-500">{{ post.createdAt }}</p>
+          <p class="text-sm text-gray-500">{{ formattedDate }}</p>
         </div>
       </div>
-      <button class="text-gray-400 hover:text-gray-600">
+      <button class="text-gray-400 hover:text-gray-600 hover:cursor-pointer">
         <svg class="w-6 h-6" fill="currentColor" viewBox="0 0 24 24">
           <path d="M12 8c1.1 0 2-.9 2-2s-.9-2-2-2-2 .9-2 2 .9 2 2 2zm0 2c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2zm0 6c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2z"></path>
         </svg>
@@ -99,7 +101,7 @@
 </template>
 
 <script setup>
-import { ref } from "vue";
+import { ref, computed } from "vue";
 import { usePostStore } from "@/stores/PostsStore";
 import { useUserStore } from "@/stores/UserStore";
 
@@ -115,11 +117,31 @@ const props = defineProps({
 
 const comment = ref("");
 
+const formattedDate = computed(() => {
+  if (!props.post.createdAt) return "";
+    const rawDate = props.post.createdAt;
+    const date = new Date(rawDate);
+
+    const options = {
+      weekday: "long",
+      day: "numeric",
+      month: "long",
+      year: "numeric",
+      hour: "2-digit",
+      minute: "2-digit",
+      hour12: false,
+      timeZone: "Africa/Porto-Novo"
+    };
+    let str = new Intl.DateTimeFormat("fr-FR", options).format(date);
+    return str
+  }
+)
+
 function handleCommentPost() {
   if (comment.value.trim()) {
     const newComment = {
       id: Date.now().toString(),
-      author: UserStore.selectedUser,
+      author: UserStore.currentUser,
       content: comment.value,
       createdAt: new Date()
     };
@@ -132,7 +154,7 @@ function handleCommentPost() {
 function handleFileUpload(event) {
   const file = event.target.files[0];
   if (file) {
-    console.log("Fichier sélectionné:", file.name);
+    console.log('Fichier sélectionné:', file.name);
   }
 }
 </script>
