@@ -41,7 +41,13 @@
     <div class="flex items-center gap-4 ml-8 justify-end">
       <div class="flex gap-4">
         <div class="mr-16">
-          <div class="w-10 h-10 rounded-full bg-gradient-to-br from-blue-500 to-purple-600 hover:cursor-pointer"></div>
+          <div class="w-10 h-10 rounded-full bg-gradient-to-br from-blue-500 to-purple-600 hover:cursor-pointer">
+                  <img
+        :src="userStore.currentUserAvatar"
+        alt="Avatar"
+        class="w-10 h-10 rounded-full object-cover"
+      />
+          </div>
         </div>
 
         <button
@@ -99,3 +105,9 @@
     </div>
   </header>
 </template>
+
+<script setup>
+import { useUserStore } from '@/stores/UserStore';
+
+const userStore = useUserStore()
+</script>
