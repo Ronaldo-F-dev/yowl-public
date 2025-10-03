@@ -34,8 +34,8 @@ return [
 
     'formats' => [
         'jsonld' => ['application/ld+json'],
-        // 'jsonapi' => ['application/vnd.api+json'],
-        // 'csv' => ['text/csv'],
+        'jsonapi' => ['application/vnd.api+json'],
+        'csv' => ['text/csv'],
     ],
 
     'patch_formats' => [
@@ -61,7 +61,7 @@ return [
         'pagination_client_partial' => false,
         'pagination_items_per_page' => 30,
         'pagination_maximum_items_per_page' => 30,
-        'route_prefix' => '/api',
+        'route_prefix' => '/api/v2',
         'middleware' => [],
     ],
 
