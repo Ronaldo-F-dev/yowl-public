@@ -23,10 +23,11 @@ class Post extends Model
     }
 
     protected $fillable = [
-        'sujet',
-        'url',
-        'contenu',
-        'status',
-        'user_id'
+        'description',
+        'image',
+        'link',
+        'likes',
+        'shares',
+        'user_id',
     ];
 }

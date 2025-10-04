@@ -67,7 +67,7 @@ class User extends Authenticatable
     /**
      * Tous les amis acceptés (relation bidirectionnelle)
      */
-    public function amis()
+    public function friends()
     {
         return $this->belongsToMany(User::class, 'relations', 'user_id', 'friend_id')
             ->wherePivot('status', 'accepted')
