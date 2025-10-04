@@ -1,14 +1,38 @@
 <?php
 
+use App\Http\Controllers\Api\v1\AuthController;
 use App\Http\Controllers\Api\v1\HomeController;
 use App\Http\Controllers\Api\v1\PostController;
+use App\Http\Controllers\Api\v1\RelationController;
 use App\Http\Controllers\Api\v1\UserController;
+use Illuminate\Support\Facades\Route;
 
-Route::get('/v1',HomeController::class);
-Route::get('/v1/users',[UserController::class,'getUsers']);
-Route::get('/v1/user',[UserController::class,'getUser']);
-Route::post('/v1/user',[UserController::class,'createUser']);
-Route::delete('/v1/user',[UserController::class,'deleteUser']);
-Route::put('/v1/user',[UserController::class,'updateUser']);
+Route::prefix('v1')->group(function () {
+    Route::get('/', HomeController::class);
 
-Route::get('/v1/posts',[PostController::class,'getPosts']);
+    Route::post('/register', [AuthController::class, 'register']);
+    Route::post('/login', [AuthController::class, 'login']);
+
+    Route::get('/users', [UserController::class, 'getUsers']);
+    Route::post('/users', [UserController::class, 'createUser']);
+
+    Route::get('/posts', [PostController::class, 'getPosts']);
+});
+
+Route::middleware('auth:sanctum')->prefix('v1')->group(function () {
+    Route::post('/logout', [AuthController::class, 'logout']);
+    Route::get('/me', [AuthController::class, 'me']);
+
+    Route::get('/users/{id}', [UserController::class, 'getUser']);
+    Route::put('/users/{id}', [UserController::class, 'updateUser']);
+    Route::delete('/users/{id}', [UserController::class, 'deleteUser']);
+
+    Route::post('/friends/request', [RelationController::class, 'sendFriendRequest']);
+    Route::post('/friends/accept/{friendshipId}', [RelationController::class, 'acceptFriendRequest']);
+    Route::post('/friends/reject/{friendshipId}', [RelationController::class, 'rejectFriendRequest']);
+    Route::get('/friends', [RelationController::class, 'getFriends']);
+    Route::get('/friends/pending', [RelationController::class, 'getPendingRequests']);
+    Route::delete('/friends/{friendId}', [RelationController::class, 'unfriend']);
+    Route::post('/users/{userId}/block', [RelationController::class, 'blockUser']);
+    Route::delete('/users/{userId}/unblock', [RelationController::class, 'unblockUser']);
+});
