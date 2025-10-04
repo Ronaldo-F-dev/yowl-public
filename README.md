@@ -40,8 +40,8 @@ API RESTful pour un réseau social développée avec Laravel 11, permettant la g
 ### Étapes d'installation
 ```bash
 # Cloner le repository
-git clone <votre-repo>
-cd yowl-api
+git clone https://github.com/EpitechCodingAcademyPromo2025/C-DEV-160-COT-1-1-yowl-ronaldo.awademe.git
+cd C-DEV-160-COT-1-1-yowl-ronaldo.awademe.git
 
 # Installer les dépendances
 composer install
@@ -71,6 +71,7 @@ php artisan migrate
 # Démarrer le serveur
 php artisan serve
 
+```
 
 L'API sera accessible sur http://localhost:8000/api/v1
 
@@ -78,6 +79,7 @@ L'API sera accessible sur http://localhost:8000/api/v1
 Sanctum Configuration
 Assurez-vous que votre modèle User utilise le trait HasApiTokens :
 
+```
 use Laravel\Sanctum\HasApiTokens;
 
 class User extends Authenticatable
@@ -85,7 +87,7 @@ class User extends Authenticatable
     use HasApiTokens, HasFactory, Notifiable;
     // ...
 }
-
+   ```
 🔐 Authentification
 L'API utilise Laravel Sanctum pour l'authentification par token Bearer.
 Obtenir un token
@@ -108,7 +110,7 @@ Home
 Informations sur l'API
 
 GET /
-
+ ```
 {
   "status": true,
   "message": "Welcome to YOWL API",
@@ -119,11 +121,11 @@ GET /
     "support": "king-of-php@epitech.eu"
   }
 }
-
+  ```
 Endpoints Authentification
 1. Inscription
 POST /register
-
+  ```
 Body (JSON) :
 {
   "name": "Ronaldo AWADEME",
@@ -134,8 +136,9 @@ Body (JSON) :
   "work": "Développeur fullstack",
   "photo": "https://i.pravatar.cc/150?img=1"
 }
+```
 Validations :
-
+ ```
 name : requis, max 255 caractères
 email : requis, email valide, unique
 password : requis, min 8 caractères, confirmation requise
@@ -143,8 +146,9 @@ dateOfBirth : requis, format YYYY-MM-DD, avant aujourd'hui
 work : optionnel, max 255 caractères
 photo : optionnel, URL valide
 Âge : entre 13 et 35 ans
-
+```
 Réponse (201) :
+```
 {
   "success": true,
   "message": "Utilisateur créé avec succès",
@@ -162,10 +166,10 @@ Réponse (201) :
     "token": "1|abcdefghijklmnopqrstuvwxyz..."
   }
 }
-
+```
 2. Connexion
 POST /login
-
+ ```
 Body (JSON) :
 {
   "email": "ronaldo.awademe@epitech.eu",
@@ -180,12 +184,14 @@ Réponse (200) :
     "token": "2|abcdefghijklmnopqrstuvwxyz..."
   }
 }
+```
 
 4. Utilisateur connecté 🔒
 GET /me
 Authorization: Bearer {token}
 
 Réponse (200) :
+```
 {
   "success": true,
   "data": {
@@ -195,11 +201,12 @@ Réponse (200) :
     /* ... */
   }
 }
-
+```
 Utilisateurs
 1. Liste des utilisateurs
 GET /users
 Réponse (200) :
+```
 json{
   "success": true,
   "data": [
@@ -214,7 +221,7 @@ json{
     }
   ]
 }
-
+```
 2. Créer un utilisateur
 POST /users
 Body : Identique à /register (sans confirmation de mot de passe requise pour cette route)
@@ -223,6 +230,7 @@ Body : Identique à /register (sans confirmation de mot de passe requise pour ce
 GET /users/{id}
 Authorization: Bearer {token}
 Réponse (200) :
+```
 json{
   "success": true,
   "data": {
@@ -231,8 +239,9 @@ json{
     /* ... */
   }
 }
-
+```
 4. Mettre à jour un utilisateur 🔒
+```
 PUT /users/{id}
 Authorization: Bearer {token}
 Body (JSON) :
@@ -240,6 +249,7 @@ json{
   "name": "Jean Martin",
   "work": "Senior Developer"
 }
+```
 Champs modifiables :
 
 name, email, password, dateOfBirth, isActive, work, photo
@@ -249,15 +259,17 @@ name, email, password, dateOfBirth, isActive, work, photo
 DELETE /users/{id}
 Authorization: Bearer {token}
 Réponse (200) :
+```
 json{
   "success": true,
   "message": "Utilisateur supprimé avec succès"
 }
-
+```
 Publications
 1. Liste des publications
 GET /posts
 Réponse (200) :
+```
 json{
   "success": true,
   "data": [
@@ -275,10 +287,11 @@ json{
     }
   ]
 }
-
+```
 2. Détails d'une publication
 GET /post/{id}
 Réponse (200) :
+```
 json{
   "success": true,
   "data": {
@@ -287,17 +300,19 @@ json{
     /* ... */
   }
 }
-
+```
 3. Créer une publication 🔒
 POST /posts
 Authorization: Bearer {token}
 Body (JSON) :
+```
 json{
   "description": "Nouveau post incroyable !",
   "image": "https://images.unsplash.com/photo-...",
   "link": "https://example.com",
   "user_id": 1
 }
+```
 Validations :
 
 description : requis, max 5000 caractères
@@ -306,30 +321,34 @@ link : optionnel, URL valide
 user_id : requis, doit exister
 
 Réponse (201) :
+```
 json{
   "success": true,
   "message": "Post créé avec succès",
   "data": { /* objet post */ }
 }
-
+```
 4. Mettre à jour une publication
 PUT /post/{id}
 Body (JSON) :
+```
 json{
   "description": "Post modifié"
 }
-
+```
 5. Supprimer une publication
 DELETE /post/{id}
 Réponse (200) :
+```
 json{
   "success": true,
   "message": "Post supprimé avec succès"
 }
-
+```
 6. Liker une publication
 GET /post/{id}/like
 Réponse (200) :
+```
 json{
   "success": true,
   "message": "Post liké avec succès",
@@ -338,13 +357,16 @@ json{
     "likes": 13
   }
 }
-
+```
 7. Unliker une publication
-GET /post/{id}/unlike
+
+``` GET /post/{id}/unlike   ```
 
 8. Partager une publication
+
 GET /post/{id}/share
 Réponse (200) :
+```
 json{
   "success": true,
   "message": "Post partagé avec succès",
@@ -353,24 +375,30 @@ json{
     "shares": 6
   }
 }
-
+```
 9. Publications d'un utilisateur
-GET /users/{id}/posts
+``` GET /users/{id}/posts  ```
 Réponse (200) :
+```
 json{
   "success": true,
   "data": [ /* liste des posts de l'utilisateur */ ]
 }
-
+ ```
 Commentaires
 1. Créer un commentaire
+```
 POST /posts/{postId}/comments
+```
 Body (JSON) :
+```
 json{
   "contenu": "Super post !",
   "user_id": 1
 }
+```
 Réponse (201) :
+```
 json{
   "message": "Commentaire ajouté avec succès",
   "comment": {
@@ -382,14 +410,15 @@ json{
     "created_at": "2025-10-04T10:00:00.000000Z"
   }
 }
-
+```
 2. Supprimer un commentaire
-DELETE /comments/{id}
+``` DELETE /comments/{id}  ```
 Réponse (200) :
+```
 json{
   "message": "Commentaire supprimé avec succès"
 }
-
+```
 Relations d'amitié
 1. Envoyer une demande d'ami 🔒
 POST /friends/request
@@ -399,6 +428,7 @@ json{
   "friend_id": 2
 }
 Réponse (201) :
+```
 json{
   "success": true,
   "message": "Demande d'ami envoyée avec succès",
@@ -411,11 +441,15 @@ json{
     "receiver": { /* objet user */ }
   }
 }
+```
 
 2. Accepter une demande d'ami 🔒
+```
 POST /friends/accept/{friendshipId}
+```
 Authorization: Bearer {token}
 Réponse (200) :
+```
 json{
   "success": true,
   "message": "Demande d'ami acceptée",
@@ -425,7 +459,7 @@ json{
     /* ... */
   }
 }
-
+```
 3. Rejeter une demande d'ami 🔒
 POST /friends/reject/{friendshipId}
 Authorization: Bearer {token}
@@ -439,6 +473,7 @@ json{
 GET /friends
 Authorization: Bearer {token}
 Réponse (200) :
+```
 json{
   "success": true,
   "count": 5,
@@ -451,37 +486,45 @@ json{
     }
   ]
 }
-
+```
 5. Demandes en attente 🔒
 GET /friends/pending
 Authorization: Bearer {token}
 Réponse (200) :
+```
 json{
   "success": true,
   "count": 3,
   "data": [ /* liste des demandes reçues en attente */ ]
 }
-
+```
 6. Supprimer un ami 🔒
-DELETE /friends/{friendId}
+
+``` DELETE /friends/{friendId}  ```
 Authorization: Bearer {token}
 Réponse (200) :
+```
 json{
   "success": true,
   "message": "Ami supprimé avec succès"
 }
-
+```
 7. Bloquer un utilisateur 🔒
-POST /users/{userId}/block
+
+``` POST /users/{userId}/block ```
+
 Authorization: Bearer {token}
 Réponse (200) :
+```
 json{
   "success": true,
   "message": "Utilisateur bloqué avec succès"
 }
-
+```
 8. Débloquer un utilisateur 🔒
-DELETE /users/{userId}/unblock
+```
+DELETE /users/{userId}/unblock 
+```
 Authorization: Bearer {token}
 Réponse (200) :
 json{
@@ -529,6 +572,7 @@ Relation
 
 📝 Codes de réponse
 -------------------------------------
+
 |Code | Signification               |
 |------------------------------------
 |200  | Succès                      |
