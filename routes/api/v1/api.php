@@ -17,11 +17,21 @@ Route::prefix('v1')->group(function () {
     Route::post('/users', [UserController::class, 'createUser']);
 
     Route::get('/posts', [PostController::class, 'getPosts']);
+    Route::get('/post/{id}', [PostController::class, 'getPost']);
+    Route::put('/post/{id}', [PostController::class, 'updatePost']);
+    Route::delete('/post/{id}', [PostController::class, 'deletePost']);
+
+    Route::get('/post/{id}/like', [PostController::class, 'likePost']);
+    Route::get('/post/{id}/unlike', [PostController::class, 'unlikePost']);
+    Route::get('/post/{id}/share', [PostController::class, 'sharePost']);
+    Route::get('/users/{id}/posts', [PostController::class, 'getUserPosts']);
+
 });
 
 Route::middleware('auth:sanctum')->prefix('v1')->group(function () {
     Route::post('/logout', [AuthController::class, 'logout']);
     Route::get('/me', [AuthController::class, 'me']);
+    Route::post('/posts', [PostController::class, 'createPost']);
 
     Route::get('/users/{id}', [UserController::class, 'getUser']);
     Route::put('/users/{id}', [UserController::class, 'updateUser']);
