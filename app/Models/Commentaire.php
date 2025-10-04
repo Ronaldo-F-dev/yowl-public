@@ -26,6 +26,9 @@ class Commentaire extends Model
     protected $fillable = [
         'contenu',
         'status',
+        'user_id',
+        'post_id',
     ];
+
 
 }
