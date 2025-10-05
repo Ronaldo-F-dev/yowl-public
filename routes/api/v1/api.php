@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Api\v1\AuthController;
+use App\Http\Controllers\Api\v1\CommentController;
 use App\Http\Controllers\Api\v1\HomeController;
 use App\Http\Controllers\Api\v1\PostController;
 use App\Http\Controllers\Api\v1\RelationController;
@@ -25,6 +26,10 @@ Route::prefix('v1')->group(function () {
     Route::get('/post/{id}/unlike', [PostController::class, 'unlikePost']);
     Route::get('/post/{id}/share', [PostController::class, 'sharePost']);
     Route::get('/users/{id}/posts', [PostController::class, 'getUserPosts']);
+
+
+    Route::post('/posts/{postId}/comments', [CommentController::class, 'createComment']);
+    Route::delete('/comments/{id}', [CommentController::class, 'deleteComment']);
 
 });
 
