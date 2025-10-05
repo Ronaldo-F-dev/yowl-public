@@ -128,7 +128,7 @@ async function SeConnecter() {
         localStorage.removeItem("rememberChecked");
       }
 
-      router.push("/home");
+      router.push("/HomeView");
     } 
     else if (response.data?.error === "invalid_credentials") {
       errors.value.general = "Email ou mot de passe incorrect.";
