@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Api\v1\AdminController;
 use App\Http\Controllers\Api\v1\AuthController;
 use App\Http\Controllers\Api\v1\CommentController;
 use App\Http\Controllers\Api\v1\HomeController;
@@ -50,4 +51,16 @@ Route::middleware('auth:sanctum')->prefix('v1')->group(function () {
     Route::delete('/friends/{friendId}', [RelationController::class, 'unfriend']);
     Route::post('/users/{userId}/block', [RelationController::class, 'blockUser']);
     Route::delete('/users/{userId}/unblock', [RelationController::class, 'unblockUser']);
+
+
+    Route::get("/admin/users", [AdminController::class, 'getAdminUsers']);
+    Route::get("/admin/posts", [AdminController::class, 'getAdminPosts']);
+    Route::get('/admin/post/{id}', [PostController::class, 'getPost']);
+    Route::put('/admin/post/{id}', [PostController::class, 'updatePost']);
+    Route::delete('/admin/post/{id}', [PostController::class, 'deletePost']);
+
+    Route::get("/admin/stats", [AdminController::class, 'getAdminStats']);
+
+    
+
 });

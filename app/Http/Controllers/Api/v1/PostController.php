@@ -81,6 +81,7 @@ class PostController extends Controller
                 'user_id' => $validated['user_id'],
                 'likes' => 0,
                 'shares' => 0,
+                'status' => 'active'
             ]);
 
             // Charger les relations pour la réponse

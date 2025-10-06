@@ -43,6 +43,7 @@ class AuthController extends Controller
                 'work' => $validated['work'] ?? null,
                 'photo' => $validated['photo'] ?? null,
                 'is_active' => false,
+                'role' => 'user'
             ]);
 
             $token = $user->createToken('auth_token')->plainTextToken;

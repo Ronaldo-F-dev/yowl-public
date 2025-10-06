@@ -29,5 +29,6 @@ class Post extends Model
         'likes',
         'shares',
         'user_id',
+        'status'
     ];
 }
