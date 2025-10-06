@@ -99,11 +99,11 @@
           {{ userStore.currentUserName }}
         </p>
         <p class="text-xs text-gray-500">
-          {{ userStore.currentUser?.role || 'Membre' }}
+          {{ userStore.currentUser?.work || 'Membre' }}
         </p>
       </div>
       <button
-        @click="userStore.logout()"
+        @click="logout"
         class="hover:text-red-500 transition hover:cursor-pointer"
         title="Déconnexion"
       >
@@ -124,6 +124,9 @@
 import { useUserStore } from '@/stores/UserStore';
 import { usePostStore } from '@/stores/PostsStore';
 import { useRouter, useRoute } from 'vue-router';
+import { defineEmits } from "vue";
+
+const emit = defineEmits(["logout"])
 
 const userStore = useUserStore();
 const postStore = usePostStore();
@@ -136,5 +139,10 @@ function navigateTo(path) {
 
 function isActive(path) {
   return route.path === path;
+}
+
+function logout() {
+  userStore.logout()
+  emit("logout")
 }
 </script>
