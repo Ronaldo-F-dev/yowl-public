@@ -30,18 +30,40 @@ export const useSettingsStore = defineStore("settings", {
     updateNotificationSetting(key, value) {
       if (key in this.notifications) {
         this.notifications[key] = value;
+        this.saveSettings();
       }
     },
 
     updatePrivacySetting(key, value) {
       if (key in this.privacy) {
         this.privacy[key] = value;
+        this.saveSettings();
       }
     },
 
     updateDisplaySetting(key, value) {
       if (key in this.display) {
         this.display[key] = value;
+        this.saveSettings();
+      }
+    },
+
+    saveSettings() {
+      const settings = {
+        notifications: this.notifications,
+        privacy: this.privacy,
+        display: this.display
+      };
+      localStorage.setItem('userSettings', JSON.stringify(settings));
+    },
+
+    loadSettings() {
+      const saved = localStorage.getItem('userSettings');
+      if (saved) {
+        const settings = JSON.parse(saved);
+        this.notifications = settings.notifications || this.notifications;
+        this.privacy = settings.privacy || this.privacy;
+        this.display = settings.display || this.display;
       }
     },
 
@@ -60,6 +82,7 @@ export const useSettingsStore = defineStore("settings", {
         theme: "light",
         language: "fr",
       };
+      localStorage.removeItem('userSettings');
     },
   },
 });
