@@ -5,7 +5,6 @@
       <SideBarLeft />
 
       <main class="flex-1 overflow-y-auto">
-
         <div class="max-w-4xl mx-auto py-6 px-4">
           <div class="bg-white rounded-2xl shadow-sm overflow-hidden">
             <div class="p-6 border-b border-gray-200">
@@ -14,7 +13,6 @@
             </div>
 
             <div class="flex">
-
               <nav class="w-64 border-r border-gray-200 p-4">
                 <button
                   @click="activeTab = 'profile'"
@@ -106,7 +104,6 @@
               </nav>
 
               <div class="flex-1 p-6">
-
                 <div v-if="activeTab === 'profile'" class="space-y-6">
                   <div>
                     <h2 class="text-xl font-semibold text-gray-900 mb-4">
@@ -119,14 +116,20 @@
                       >
                       <div class="flex items-center gap-4">
                         <img
-                          :src="userStore.currentUserAvatar"
+                          :src="avatarPreview || userStore.currentUserAvatar"
                           alt="Avatar"
                           class="w-20 h-20 rounded-full object-cover"
                         />
-                        <button
-                          class="px-4 py-2 bg-purple-100 text-purple-600 rounded-lg hover:bg-purple-200 transition font-medium text-sm hover:cursor-pointer"
-                        >
+                        <label class="px-4 py-2 bg-purple-100 text-purple-600 rounded-lg hover:bg-purple-200 transition font-medium text-sm hover:cursor-pointer">
                           Changer la photo
+                          <input type="file" accept="image/*" @change="handleAvatarUpload" class="hidden" />
+                        </label>
+                        <button
+                          v-if="avatarPreview"
+                          @click="removeAvatar"
+                          class="px-4 py-2 bg-red-100 text-red-600 rounded-lg hover:bg-red-200 transition font-medium text-sm"
+                        >
+                          Annuler
                         </button>
                       </div>
                     </div>
@@ -202,7 +205,7 @@
                         Enregistrer les modifications
                       </button>
                       <button
-                        @click="editedProfile = { ...userStore.currentUser }"
+                        @click="cancelProfileEdit"
                         class="px-6 py-2.5 bg-gray-100 text-gray-600 rounded-lg hover:bg-gray-200 transition font-medium hover:cursor-pointer"
                       >
                         Annuler
@@ -232,6 +235,7 @@
                           <input
                             type="checkbox"
                             v-model="settingsStore.notifications.email"
+                            @change="saveNotificationSettings"
                             class="sr-only peer"
                           />
                           <div
@@ -251,6 +255,7 @@
                           <input
                             type="checkbox"
                             v-model="settingsStore.notifications.push"
+                            @change="saveNotificationSettings"
                             class="sr-only peer"
                           />
                           <div
@@ -278,6 +283,7 @@
                         </label>
                         <select
                           v-model="settingsStore.privacy.profileVisibility"
+                          @change="savePrivacySettings"
                           class="w-full px-4 py-2.5 rounded-lg border border-gray-200 focus:outline-none focus:ring-2 focus:ring-purple-500 hover:cursor-pointer"
                         >
                           <option value="public">Public - Tout le monde peut voir</option>
@@ -297,6 +303,7 @@
                           <input
                             type="checkbox"
                             v-model="settingsStore.privacy.showEmail"
+                            @change="savePrivacySettings"
                             class="sr-only peer"
                           />
                           <div
@@ -316,6 +323,7 @@
                           <input
                             type="checkbox"
                             v-model="settingsStore.privacy.showPhone"
+                            @change="savePrivacySettings"
                             class="sr-only peer"
                           />
                           <div
@@ -341,7 +349,7 @@
                         <label class="block text-sm font-medium text-gray-700 mb-2"> Thème </label>
                         <div class="grid grid-cols-2 gap-4">
                           <button
-                            @click="settingsStore.display.theme = 'light'"
+                            @click="changeTheme('light')"
                             :class="[
                               'p-4 rounded-lg border-2 transition',
                               settingsStore.display.theme === 'light'
@@ -368,7 +376,7 @@
                           </button>
 
                           <button
-                            @click="settingsStore.display.theme = 'dark'"
+                            @click="changeTheme('dark')"
                             :class="[
                               'p-4 rounded-lg border-2 transition',
                               settingsStore.display.theme === 'dark'
@@ -400,6 +408,7 @@
                         <label class="block text-sm font-medium text-gray-700 mb-2"> Langue </label>
                         <select
                           v-model="settingsStore.display.language"
+                          @change="saveDisplaySettings"
                           class="w-full px-4 py-2.5 rounded-lg border border-gray-200 focus:outline-none focus:ring-2 focus:ring-purple-500 hover:cursor-pointer"
                         >
                           <option value="fr">Français</option>
@@ -429,8 +438,8 @@
   </div>
 </template>
 
-<script setup lang="ts">
-import { ref } from "vue";
+<script setup>
+import { ref, onMounted } from "vue";
 import SideBarLeft from "@/components/SidebarLeft.vue";
 import SidebarRight from "@/components/SidebarRight.vue";
 import Header from "@/components/HeaderHome.vue";
@@ -441,6 +450,8 @@ const settingsStore = useSettingsStore();
 const userStore = useUserStore();
 
 const activeTab = ref("profile");
+const avatarPreview = ref(null);
+const avatarFile = ref(null);
 
 const editedProfile = ref({
   firstName: userStore.currentUser?.firstName || "",
@@ -451,14 +462,78 @@ const editedProfile = ref({
   work: userStore.currentUser?.work || "",
 });
 
+onMounted(() => {
+  settingsStore.loadSettings();
+});
+
+function handleAvatarUpload(event) {
+  const file = event.target.files[0];
+  if (file) {
+    avatarFile.value = file;
+    const reader = new FileReader();
+    reader.onload = (e) => {
+      avatarPreview.value = e.target.result;
+    };
+    reader.readAsDataURL(file);
+  }
+}
+
+function removeAvatar() {
+  avatarPreview.value = null;
+  avatarFile.value = null;
+}
+
 function saveProfile() {
-  userStore.updateUser(editedProfile.value);
-  alert("Profil mis à jour avec succès !");
+  const updates = { ...editedProfile.value };
+
+  if (avatarPreview.value) {
+    updates.photo = avatarPreview.value;
+  }
+
+  userStore.updateUser(updates)
+    .then(() => {
+      avatarPreview.value = null;
+      avatarFile.value = null;
+      alert("Profil mis à jour avec succès !");
+    })
+    .catch(() => {
+      alert("Erreur lors de la mise à jour du profil");
+    });
+}
+
+function cancelProfileEdit() {
+  editedProfile.value = {
+    firstName: userStore.currentUser?.firstName || "",
+    lastName: userStore.currentUser?.lastName || "",
+    email: userStore.currentUser?.email || "",
+    phone: userStore.currentUser?.phone || "",
+    bio: userStore.currentUser?.bio || "",
+    work: userStore.currentUser?.work || "",
+  };
+  removeAvatar();
+}
+
+function saveNotificationSettings() {
+  console.log("Paramètres de notifications sauvegardés:", settingsStore.notifications);
+}
+
+function savePrivacySettings() {
+  console.log("Paramètres de confidentialité sauvegardés:", settingsStore.privacy);
+}
+
+function changeTheme(theme) {
+  settingsStore.display.theme = theme;
+  saveDisplaySettings();
+}
+
+function saveDisplaySettings() {
+  console.log("Paramètres d\'affichage sauvegardés:", settingsStore.display);
 }
 
 function resetSettings() {
   if (confirm("Êtes-vous sûr de vouloir réinitialiser tous les paramètres ?")) {
     settingsStore.resetToDefaults();
+    cancelProfileEdit();
     alert("Paramètres réinitialisés aux valeurs par défaut");
   }
 }
