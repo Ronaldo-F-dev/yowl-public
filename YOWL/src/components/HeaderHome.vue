@@ -260,8 +260,9 @@
           <input
             v-model="newPost.link"
             type="url"
-            placeholder="Ajouter un lien (optionnel)"
+            placeholder="Ajouter un lien"
             class="w-full px-4 py-3 mt-3 rounded-lg border border-gray-200 focus:outline-none focus:ring-2 focus:ring-purple-500"
+            required
           />
 
           <div v-if="newPost.imagePreview" class="mt-4 relative">
