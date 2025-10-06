@@ -1,0 +1,6 @@
+<svg width="48" height="48" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <rect width="48" height="48" rx="9.6" fill="#1a1a2e"/>
+  <path d="M12 18L24 30L36 18" stroke="white" stroke-width="4.800000000000001" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="24" cy="12" r="3.84" fill="white"/>
+  <text x="24" y="42" text-anchor="middle" fill="white" font-family="Arial, sans-serif" font-size="5.76" font-weight="bold">YOWL</text>
+</svg>
