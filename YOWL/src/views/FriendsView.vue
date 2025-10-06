@@ -89,56 +89,138 @@
           </div>
         </div>
       </main>
+
       <SidebarRight />
+    </div>
+
+    <!-- Modal Profil -->
+    <div
+      v-if="selectedProfile"
+      class="fixed inset-0 backdrop-blur-sm bg-white/30 flex items-center justify-center z-50"
+      @click.self="selectedProfile = null"
+    >
+      <div class="bg-white rounded-2xl shadow-xl max-w-2xl w-full mx-4 max-h-[90vh] overflow-y-auto">
+        <div class="relative">
+          <div class="h-20 bg-gradient-to-r from-purple-500 to-cyan-500"></div>
+          <button
+            @click="selectedProfile = null"
+            class="absolute top-4 right-4 bg-white rounded-full p-2 hover:bg-gray-100"
+          >
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+            </svg>
+          </button>
+        </div>
+
+        <div class="pt-15 px-6 pb-6">
+          <div class="flex items-end gap-4 -mt-12 mb-4">
+            <img
+              :src="selectedProfile.photo"
+              class="w-32 h-32 rounded-full border-4 border-white object-cover shadow-lg"
+            />
+            <div class="flex-1 pb-2">
+              <h2 class="text-2xl font-bold text-gray-900">{{ selectedProfile.name }}</h2>
+              <p class="text-gray-600">{{ selectedProfile.work }}</p>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-2 gap-4 mb-6 p-4 bg-gray-50 rounded-lg">
+            <div class="text-center">
+              <p class="text-2xl font-bold text-purple-600">{{ selectedProfile.stats?.posts || 0 }}</p>
+              <p class="text-sm text-gray-500">Posts</p>
+            </div>
+            <div class="text-center">
+              <p class="text-2xl font-bold text-purple-600">{{ selectedProfile.stats?.friends || 0 }}</p>
+              <p class="text-sm text-gray-500">Amis</p>
+            </div>
+          </div>
+
+          <div v-if="selectedProfile.bio" class="mb-6">
+            <h3 class="font-semibold text-gray-900 mb-2">À propos</h3>
+            <p class="text-gray-600">{{ selectedProfile.bio }}</p>
+          </div>
+
+          <div v-if="selectedProfile.email && settingsStore.privacy.showEmail" class="mb-4">
+            <p class="text-sm text-gray-500">
+              <span class="font-medium">Email:</span> {{ selectedProfile.email }}
+            </p>
+          </div>
+
+          <div v-if="selectedProfile.phone && settingsStore.privacy.showPhone" class="mb-6">
+            <p class="text-sm text-gray-500">
+              <span class="font-medium">Téléphone:</span> {{ selectedProfile.phone }}
+            </p>
+          </div>
+
+          <div class="flex gap-3">
+            <button
+              v-if="!userStore.isFriend(selectedProfile._id)"
+              @click="sendFriendRequest(selectedProfile._id)"
+              class="flex-1 px-6 py-3 bg-gradient-to-r from-purple-500 to-cyan-500 text-white rounded-lg hover:shadow-lg transition font-medium"
+            >
+              Ajouter comme ami
+            </button>
+            <button
+              v-else
+              @click="removeFriend(selectedProfile._id)"
+              class="flex-1 px-6 py-3 bg-gray-100 text-gray-600 rounded-lg hover:bg-gray-200 transition font-medium"
+            >
+              Retirer des amis
+            </button>
+            <button
+              class="px-6 py-3 bg-purple-100 text-purple-600 rounded-lg hover:bg-purple-200 transition font-medium"
+            >
+              Message
+            </button>
+          </div>
+        </div>
+      </div>
     </div>
   </div>
 </template>
 
-<script setup lang="ts">
+<script setup>
 import { ref, onMounted } from 'vue';
 import SideBarLeft from "@/components/SidebarLeft.vue";
 import SidebarRight from "@/components/SidebarRight.vue";
 import Header from "@/components/HeaderHome.vue";
 import FriendCard from "@/components/FriendCard.vue";
 import { useUserStore } from "@/stores/UserStore";
+import { useSettingsStore } from "@/stores/SettingsStore";
 
 const userStore = useUserStore();
+const settingsStore = useSettingsStore();
 const searchQuery = ref('');
 const activeTab = ref('all');
+const selectedProfile = ref(null);
 
-onMounted(() => {
-  userStore.friends = [
-    {
-      _id: '1',
-      name: 'Marie Dupont',
-      work: 'Designer UI/UX',
-      photo: 'https://i.pravatar.cc/150?img=5',
-    },
-    {
-      _id: '2',
-      name: 'Jean Martin',
-      work: 'Développeur Full Stack',
-      photo: 'https://i.pravatar.cc/150?img=12',
-    },
-    {
-      _id: '3',
-      name: 'Sophie Bernard',
-      work: 'Chef de projet',
-      photo: 'https://i.pravatar.cc/150?img=9',
-    }
-  ];
+function sendFriendRequest(userId) {
+  userStore.sendFriendRequest(userId);
+  selectedProfile.value = null;
+  alert('Demande d\'ami envoyée !');
+}
 
-  userStore.friendRequests = [
-    {
-      _id: 'req1',
-      user: {
-        _id: '4',
-        name: 'Pierre Dubois',
-        work: 'Data Scientist',
-        photo: 'https://i.pravatar.cc/150?img=15',
-      },
-      sentAt: new Date()
-    }
-  ];
+function removeFriend(friendId) {
+  if (confirm('Êtes-vous sûr de vouloir retirer cet ami ?')) {
+    userStore.removeFriend(friendId);
+    selectedProfile.value = null;
+  }
+}
+
+function viewFriendProfile(friend) {
+  selectedProfile.value = {
+    ...friend,
+    stats: friend.stats || { posts: 12, friends: 45, likes: 234 },
+    bio: friend.bio || 'Aucune biographie disponible'
+  };
+}
+
+if (typeof window !== 'undefined') {
+  window.viewFriendProfile = viewFriendProfile;
+}
+
+onMounted(async () => {
+  await userStore.loadFriends();
+  await userStore.loadFriendRequests();
 });
 </script>
