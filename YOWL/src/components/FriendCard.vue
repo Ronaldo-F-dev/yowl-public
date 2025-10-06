@@ -73,7 +73,9 @@ const props = defineProps({
 });
 
 function viewProfile() {
-  console.log("Voir le profil de:", props.friend.name);
+  if (window.viewFriendProfile) {
+    window.viewFriendProfile(props.friend);
+  }
 }
 
 function removeFriend() {
