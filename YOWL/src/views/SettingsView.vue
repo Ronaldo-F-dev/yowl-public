@@ -2,7 +2,9 @@
   <div class="bg-gradient-to-br from-pink-50 via-purple-50 to-blue-50 h-screen">
     <Header />
     <div class="flex h-[calc(100vh-77px)]">
-      <SideBarLeft />
+      <SideBarLeft
+      @logout="handlelogout"
+      />
 
       <main class="flex-1 overflow-y-auto">
         <div class="max-w-4xl mx-auto py-6 px-4">
@@ -453,6 +455,7 @@ const activeTab = ref("profile");
 const avatarPreview = ref(null);
 const avatarFile = ref(null);
 
+
 const editedProfile = ref({
   firstName: userStore.currentUser?.firstName || "",
   lastName: userStore.currentUser?.lastName || "",
@@ -461,6 +464,17 @@ const editedProfile = ref({
   bio: userStore.currentUser?.bio || "",
   work: userStore.currentUser?.work || "",
 });
+
+function handlelogout(){
+    editedProfile.value = {
+    firstName: "",
+    lastName: "",
+    email: "",
+    phone: "",
+    bio: "",
+    work: "",
+  };
+}
 
 onMounted(() => {
   settingsStore.loadSettings();
