@@ -225,7 +225,7 @@
         <input
           v-model="editedLink"
           type="url"
-          placeholder="Lien (optionnel)"
+          placeholder="Lien"
           class="w-full px-4 py-3 rounded-lg border border-gray-200 focus:outline-none focus:ring-2 focus:ring-purple-500 mb-4"
         />
 
