@@ -9,7 +9,7 @@ const api = axios.create({
     }
 })
 
-export const authServices = {
+export const usersServices = {
     async usersList(id) {
         try {
             const response = await api.get(`/users`)

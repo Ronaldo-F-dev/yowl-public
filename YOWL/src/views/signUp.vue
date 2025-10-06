@@ -54,7 +54,7 @@
 
             <div>
               <label for="work" class="block text-md font-bold text-orange-900">Profession</label>
-              <input v-model="work" type="text" id="work" placeholder="Votre work"
+              <input v-model="work" type="text" id="work" placeholder="Votre profession"
                 class="mt-2 block w-full rounded-xl bg-white/60 px-4 py-3.5 text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-pink-400 transition"
                 required />
               <p v-if="errors.work" class="text-pink-400 text-sm mt-1">{{ errors.work }}</p>
