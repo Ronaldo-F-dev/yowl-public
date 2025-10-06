@@ -4,9 +4,11 @@
     <div
       class="absolute -top-40 -left-40 w-96 h-96 bg-white/40 rounded-full blur-3xl animate-[pulse_8s_ease-in-out_infinite]">
     </div>
-    <div class="absolute top-20 right-20 w-72 h-72 bg-white/40 rounded-full blur-3xl animate-[spin_20s_linear_infinite]">
+    <div
+      class="absolute top-20 right-20 w-72 h-72 bg-white/40 rounded-full blur-3xl animate-[spin_20s_linear_infinite]">
     </div>
-    <div class="absolute bottom-10 left-2/3 w-100 h-100 bg-white/40 rounded-full blur-3xl animate-[bounce_10s_infinite]">
+    <div
+      class="absolute bottom-10 left-2/3 w-100 h-100 bg-white/40 rounded-full blur-3xl animate-[bounce_10s_infinite]">
     </div>
 
     <section class="relative w-full max-w-7xl p-4">
@@ -23,16 +25,23 @@
 
           <div class="text-center mb-10">
             <h4 class="text-3xl font-semibold text-orange-900">S'inscrire</h4>
-            <p class="mt-4 text-lg font-semibold text-orange-900">Accède à des milliers de commentaires sur différents sujets</p>
+            <p class="mt-4 text-lg font-semibold text-orange-900">Accède à des milliers de commentaires sur différents
+              sujets</p>
           </div>
 
           <form @submit.prevent="Inscription" class="space-y-7">
+
+            <div>
+              <label for="photo">Photo</label>
+              <input type="file" id="photo" name="photo" accept="image/*">
+            </div>
 
             <div>
               <label for="nom" class="block text-md font-bold text-orange-900">Nom</label>
               <input v-model="nom" type="text" id="nom" placeholder="Votre nom"
                 class="mt-2 block w-full rounded-xl bg-white/60 px-4 py-3.5 text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-pink-400 transition"
                 required />
+              <p v-if="errors.nom" class="text-pink-400 text-sm mt-1">{{ errors.nom }}</p>
             </div>
 
             <div>
@@ -40,22 +49,31 @@
               <input v-model="prénom" type="text" id="prénom" placeholder="Votre prénom"
                 class="mt-2 block w-full rounded-xl bg-white/60 px-4 py-3.5 text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-pink-400 transition"
                 required />
+              <p v-if="errors.prénom" class="text-pink-400 text-sm mt-1">{{ errors.prénom }}</p>
             </div>
 
             <div>
-              <label for="dateNaissance" class="block text-md font-bold text-orange-900">Date de naissance</label>
-              <input v-model="dateNaissance" type="date" id="dateNaissance"
-                class="mt-2 block w-full rounded-xl bg-white/60 px-4 py-3.5 text-gray-400 focus:outline-none focus:ring-2 focus:ring-pink-400 transition"
+              <label for="work" class="block text-md font-bold text-orange-900">Profession</label>
+              <input v-model="work" type="text" id="work" placeholder="Votre work"
+                class="mt-2 block w-full rounded-xl bg-white/60 px-4 py-3.5 text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-pink-400 transition"
                 required />
-              <p v-if="errors.dateNaissance" class="text-pink-400 text-sm mt-1">{{ errors.dateNaissance }}</p>
+              <p v-if="errors.work" class="text-pink-400 text-sm mt-1">{{ errors.work }}</p>
             </div>
 
             <div>
-              <label for="phone" class="block text-md font-bold text-orange-900">Numéro de téléphone</label>
-              <input v-model="phone" type="string" id="phone" placeholder="+229 01-02-03-04-05"
+              <label for="dateOfBirth" class="block text-md font-bold text-orange-900">Date de naissance</label>
+              <input v-model="dateOfBirth" type="date" id="dateOfBirth"
                 class="mt-2 block w-full rounded-xl bg-white/60 px-4 py-3.5 text-gray-400 focus:outline-none focus:ring-2 focus:ring-pink-400 transition"
                 required />
-              <p v-if="errors.phone" class="text-pink-400 text-sm mt-1">{{ errors.phone }}</p>
+              <p v-if="errors.dateOfBirth" class="text-pink-400 text-sm mt-1">{{ errors.dateOfBirth }}</p>
+            </div>
+
+            <div>
+              <label for="téléphone" class="block text-md font-bold text-orange-900">Numéro de téléphone</label>
+              <input v-model="téléphone" type="string" id="téléphone" placeholder="+229 01-02-03-04-05"
+                class="mt-2 block w-full rounded-xl bg-white/60 px-4 py-3.5 text-gray-400 focus:outline-none focus:ring-2 focus:ring-pink-400 transition"
+                required />
+              <p v-if="errors.téléphone" class="text-pink-400 text-sm mt-1">{{ errors.téléphone }}</p>
             </div>
 
             <div>
@@ -75,11 +93,11 @@
             </div>
 
             <div>
-              <label for="passwordConfirm" class="block text-md font-bold text-orange-900">Confirmation du mot de passe</label>
-              <input v-model="passwordConfirm" type="password" id="passwordConfirm" placeholder="********"
+              <label for="password_confirmation" class="block text-md font-bold text-orange-900">Confirmation du mot de passe</label>
+              <input v-model="password_confirmation" type="password" id="password_confirmation" placeholder="********"
                 class="mt-2 block w-full rounded-xl bg-white/60 px-4 py-3.5 text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-pink-400 transition"
                 required />
-              <p v-if="errors.passwordConfirm" class="text-pink-400 text-sm mt-1">{{ errors.passwordConfirm }}</p>
+              <p v-if="errors.password_confirmation" class="text-pink-400 text-sm mt-1">{{ errors.password_confirmation }}</p>
             </div>
 
             <button type="submit"
@@ -89,7 +107,8 @@
 
             <p class="text-sm text-gray-700 text-center">
               Vous avez déjà un compte?
-              <router-link to='/signIn' class="text-green-600 font-medium hover:underline">Se connecter ici</router-link>
+              <router-link to='/signIn' class="text-green-600 font-medium hover:underline">Se connecter
+                ici</router-link>
             </p>
           </form>
         </div>
@@ -105,26 +124,32 @@ import { ref } from "vue";
 
 const nom = ref("");
 const prénom = ref("");
+const work = ref("");
 const email = ref("");
 const password = ref("");
-const passwordConfirm = ref("");
-const dateNaissance = ref("");
+const password_confirmation = ref("");
+const dateOfBirth = ref("");
 
 const errors = ref({});
-
-function validateNom(nom){
-  const regex = /^[a-zA-ZÀ-ÿ\s'-]+$/;
-  return regex.test(nom);
-}
-
-function validatePrénom(prénom){
-  const regex= /^[a-zA-ZÀ-ÿ\s'-]+$/;
-  return regex.test(prénom);
-}
 
 function sanitizeInput(input) {
   // Empêche XSS ou code injection simple
   return input.replace(/[<>"'`;(){}]/g, "");
+}
+
+function validateNom(nom) {
+  const regex = /^[a-zA-ZÀ-ÿ\s'-]+$/;
+  return regex.test(nom);
+}
+
+function validatePrénom(prénom) {
+  const regex = /^[a-zA-ZÀ-ÿ\s'-]+$/;
+  return regex.test(prénom);
+}
+
+function validateWork(work) {
+  const regex = /^[a-zA-ZÀ-ÿ\s'-]+$/;
+  return regex.test(work);
 }
 
 function validateEmail(email) {
@@ -136,8 +161,11 @@ function Inscription() {
   errors.value = {};
 
   const cleanNom = sanitizeInput(nom.value);
+  const cleanPrénom = sanitizeInput(prénom.value);
+  const cleanWork = sanitizeInput(work.value);
   const cleanEmail = sanitizeInput(email.value);
   const cleanPassword = sanitizeInput(password.value);
+  const cleanPassword_confirmation = cleanPassword
 
   if (!validateEmail(cleanEmail)) {
     errors.value.email = "Email invalide.";
@@ -147,7 +175,11 @@ function Inscription() {
     errors.value.password = "Le mot de passe doit contenir au moins 8 caractères.";
   }
 
-  const birth = new Date(dateNaissance.value);
+  if (cleanPassword_confirmation !== cleanPassword) {
+    errors.value.password = "Les mots de passe ne sont pas conformes";
+  }
+
+  const birth = new Date(dateOfBirth.value);
   const today = new Date();
   let age = today.getFullYear() - birth.getFullYear();
   if (today < new Date(birth.setFullYear(today.getFullYear()))) {
@@ -155,10 +187,10 @@ function Inscription() {
   }
 
   if (age < 13 || age > 35 || age == 0) {
-    errors.value.dateNaissance = "Vous ne remplissez pas les conditions pour accéder à ce site.";
+    errors.value.dateOfBirth = "Vous ne remplissez pas les conditions pour accéder à ce site.";
   }
 
-  else if ((Object.keys(errors.value).length === 0) && (validateEmail(cleanEmail)) && (validateNom(cleanNom)) && (validatePrénom(validatePrénom))) {
+  else if ((Object.keys(errors.value).length === 0) && (validateEmail(cleanEmail)) && (validateNom(cleanNom)) && (validatePrénom(cleanPrénom)) && (validateWork(cleanWork))) {
     alert("Inscription réussie !");
   }
 }
