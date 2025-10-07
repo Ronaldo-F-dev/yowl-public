@@ -14,6 +14,7 @@ return new class extends Migration
         Schema::table('users', function (Blueprint $table) {
             $table->string('work')->nullable()->after('dateOfBirth');
             $table->string('photo', 500)->nullable()->after('work');
+            $table->string('role', 5)->nullable()->after('photo');
         });
     }
 

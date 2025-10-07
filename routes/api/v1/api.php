@@ -23,10 +23,7 @@ Route::prefix('v1')->group(function () {
     Route::put('/post/{id}', [PostController::class, 'updatePost']);
     Route::delete('/post/{id}', [PostController::class, 'deletePost']);
 
-    Route::get('/post/{id}/like', [PostController::class, 'likePost']);
-    Route::get('/post/{id}/unlike', [PostController::class, 'unlikePost']);
-    Route::get('/post/{id}/share', [PostController::class, 'sharePost']);
-    Route::get('/users/{id}/posts', [PostController::class, 'getUserPosts']);
+
 
 
     Route::post('/posts/{postId}/comments', [CommentController::class, 'createComment']);
@@ -37,6 +34,11 @@ Route::prefix('v1')->group(function () {
 Route::middleware('auth:sanctum')->prefix('v1')->group(function () {
     Route::post('/logout', [AuthController::class, 'logout']);
     Route::get('/me', [AuthController::class, 'me']);
+
+    Route::get('/post/{id}/like', [PostController::class, 'likePost']);
+    Route::get('/post/{id}/unlike', [PostController::class, 'unlikePost']);
+    Route::get('/post/{id}/share', [PostController::class, 'sharePost']);
+    Route::get('/users/{id}/posts', [PostController::class, 'getUserPosts']);
     Route::post('/posts', [PostController::class, 'createPost']);
 
     Route::get('/users/{id}', [UserController::class, 'getUser']);
@@ -61,6 +63,6 @@ Route::middleware('auth:sanctum')->prefix('v1')->group(function () {
 
     Route::get("/admin/stats", [AdminController::class, 'getAdminStats']);
 
-    
+
 
 });

@@ -29,6 +29,4 @@ class Commentaire extends Model
         'user_id',
         'post_id',
     ];
-
-
 }

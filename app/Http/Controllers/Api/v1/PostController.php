@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Api\v1;
 use App\Http\Controllers\Controller;
 use App\Models\Post;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Validation\ValidationException;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
 
@@ -188,16 +189,30 @@ class PostController extends Controller
     {
         try {
             $post = Post::findOrFail($id);
-            $post->increment('likes');
+            $likes_users = $post->likes_users;
+            if(!in_array(auth()->id(), $likes_users)) {
+                $post->increment('likes');
+                $likes_users[] = auth()->id();
+                $post->setAttribute('likes_users', $likes_users);
+                $post->save();
+                return response()->json([
+                    'success' => true,
+                    'message' => 'Post liké avec succès',
+                    'data' => [
+                        'post_id' => $post->id,
+                        'likes' => $post->likes
+                    ]
+                ]);
+            }else{
+                return response()->json([
+                    'success' => false,
+                    'message' => "Vous avez déjà liker ce post"
+                ]);
+            }
 
-            return response()->json([
-                'success' => true,
-                'message' => 'Post liké avec succès',
-                'data' => [
-                    'post_id' => $post->id,
-                    'likes' => $post->likes
-                ]
-            ]);
+
+
+
 
         } catch (ModelNotFoundException $e) {
             return response()->json([
@@ -220,19 +235,30 @@ class PostController extends Controller
     {
         try {
             $post = Post::findOrFail($id);
+            $likes_users = $post->likes_users;
 
-            if ($post->likes > 0) {
+            if ($post->likes > 0 && in_array(auth()->id(), $likes_users)) {
                 $post->decrement('likes');
+                $cle = array_search(auth()->id(), $likes_users);
+                unset($likes_users[$cle]);
+                $post->likes_users = $likes_users;
+                $post->save();
+                return response()->json([
+                    'success' => true,
+                    'message' => 'Like retiré avec succès',
+                    'data' => [
+                        'post_id' => $post->id,
+                        'likes' => $post->likes
+                    ]
+                ]);
+            }else{
+                return response()->json([
+                    'success' => false,
+                    'message' => "Vous n'avez pas encore liker ce post"
+                ]);
             }
 
-            return response()->json([
-                'success' => true,
-                'message' => 'Like retiré avec succès',
-                'data' => [
-                    'post_id' => $post->id,
-                    'likes' => $post->likes
-                ]
-            ]);
+
 
         } catch (ModelNotFoundException $e) {
             return response()->json([
@@ -256,7 +282,7 @@ class PostController extends Controller
         try {
             $post = Post::findOrFail($id);
             $post->increment('shares');
-
+            $post->shares_users[] = auth()->id();
             return response()->json([
                 'success' => true,
                 'message' => 'Post partagé avec succès',

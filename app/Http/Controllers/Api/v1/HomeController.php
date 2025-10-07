@@ -16,7 +16,6 @@ class HomeController extends Controller
                     "version" => "1.0.0",
                     "langage" => app()->getLocale(),
                     "support" => "king-of-php@epitech.eu"
-
                 ]
             ];
     }

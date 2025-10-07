@@ -27,8 +27,15 @@ class Post extends Model
         'image',
         'link',
         'likes',
+        'likes_users',
+        'shares_users',
         'shares',
         'user_id',
         'status'
+    ];
+
+    protected $casts = [
+        'likes_users' => 'array',
+        'shares_users' => 'array'
     ];
 }

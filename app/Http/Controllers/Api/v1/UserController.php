@@ -69,7 +69,7 @@ class UserController extends Controller
                 'dateOfBirth' => $validated['dateOfBirth'],
                 'work' => $validated['work'] ?? null,
                 'photo' => $validated['photo'] ?? null,
-                'isActive' => true,
+                'is_active' => true,
             ]);
 
             return response()->json([

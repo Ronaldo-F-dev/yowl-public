@@ -17,10 +17,13 @@ return new class extends Migration
             $table->string('image')->nullable();
             $table->string('link')->nullable();
             $table->integer('likes')->default(0);
+            $table->json('likes_users')->default(json_encode([]));
+            $table->json('shares_users')->default(json_encode([]));
             $table->integer('shares')->default(0);
             $table->timestamps();
             $table->unsignedBigInteger("user_id");
             $table->foreign("user_id")->on("users")->references("id");
+            $table->string("status");
         });
     }
 
