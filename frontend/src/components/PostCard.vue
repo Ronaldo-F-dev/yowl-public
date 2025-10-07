@@ -1,13 +1,8 @@
 <template>
   <article class="bg-white rounded-2xl shadow-sm p-6">
-
     <div class="flex items-start justify-between mb-4">
       <div class="flex items-center gap-3">
-        <img
-          :src="post.author.photo"
-          alt="Avatar"
-          class="w-12 h-12 rounded-full object-cover"
-        />
+        <img :src="post.author.photo" alt="Avatar" class="w-12 h-12 rounded-full object-cover" />
         <div>
           <h3 class="font-semibold text-gray-900">{{ post.author.name }}</h3>
           <p class="text-sm text-gray-500">{{ formattedDate }}</p>
@@ -19,7 +14,9 @@
           class="text-gray-400 hover:text-gray-600 hover:cursor-pointer"
         >
           <svg class="w-6 h-6" fill="currentColor" viewBox="0 0 24 24">
-            <path d="M12 8c1.1 0 2-.9 2-2s-.9-2-2-2-2 .9-2 2 .9 2 2 2zm0 2c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2zm0 6c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2z"></path>
+            <path
+              d="M12 8c1.1 0 2-.9 2-2s-.9-2-2-2-2 .9-2 2 .9 2 2 2zm0 2c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2zm0 6c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2z"
+            ></path>
           </svg>
         </button>
 
@@ -34,7 +31,12 @@
             class="w-full text-left px-4 py-2 hover:bg-gray-50 text-sm flex items-center gap-2"
           >
             <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"></path>
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="2"
+                d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"
+              ></path>
             </svg>
             Modifier
           </button>
@@ -44,7 +46,12 @@
             class="w-full text-left px-4 py-2 hover:bg-gray-50 text-sm text-red-600 flex items-center gap-2"
           >
             <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path>
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="2"
+                d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"
+              ></path>
             </svg>
             Supprimer
           </button>
@@ -53,7 +60,12 @@
             class="w-full text-left px-4 py-2 hover:bg-gray-50 text-sm flex items-center gap-2"
           >
             <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 21v-4m0 0V5a2 2 0 012-2h6.5l1 1H21l-3 6 3 6h-8.5l-1-1H5a2 2 0 00-2 2zm9-13.5V9"></path>
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="2"
+                d="M3 21v-4m0 0V5a2 2 0 012-2h6.5l1 1H21l-3 6 3 6h-8.5l-1-1H5a2 2 0 00-2 2zm9-13.5V9"
+              ></path>
             </svg>
             Signaler
           </button>
@@ -65,7 +77,10 @@
       {{ post.content.description }}
     </p>
 
-    <p v-if="post.link" class="text-blue-500 mb-4 leading-relaxed font-semibold hover:underline hover:cursor-pointer">
+    <p
+      v-if="post.link"
+      class="text-blue-500 mb-4 leading-relaxed font-semibold hover:underline hover:cursor-pointer"
+    >
       <span class="text-black">URL : </span>
       <a :href="post.link" target="_blank" rel="noopener noreferrer">{{ post.link }}</a>
     </p>
@@ -79,13 +94,25 @@
         @click="toggleLike"
         :class="[
           'flex items-center gap-2 transition hover:cursor-pointer',
-          isLiked ? 'text-purple-600' : 'text-gray-500 hover:text-purple-600'
+          isLiked ? 'text-purple-600' : 'text-gray-500 hover:text-purple-600',
         ]"
       >
-        <svg class="w-5 h-5" :fill="isLiked ? 'currentColor' : 'none'" stroke="currentColor" viewBox="0 0 24 24">
-          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 10h4.764a2 2 0 011.789 2.894l-3.5 7A2 2 0 0115.263 21h-4.017c-.163 0-.326-.02-.485-.06L7 20m7-10V5a2 2 0 00-2-2h-.095c-.5 0-.905.405-.905.905 0 .714-.211 1.412-.608 2.006L7 11v9m7-10h-2M7 20H5a2 2 0 01-2-2v-6a2 2 0 012-2h2.5"></path>
+        <svg
+          class="w-5 h-5"
+          :fill="isLiked ? 'currentColor' : 'none'"
+          stroke="currentColor"
+          viewBox="0 0 24 24"
+        >
+          <path
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            stroke-width="2"
+            d="M14 10h4.764a2 2 0 011.789 2.894l-3.5 7A2 2 0 0115.263 21h-4.017c-.163 0-.326-.02-.485-.06L7 20m7-10V5a2 2 0 00-2-2h-.095c-.5 0-.905.405-.905.905 0 .714-.211 1.412-.608 2.006L7 11v9m7-10h-2M7 20H5a2 2 0 01-2-2v-6a2 2 0 012-2h2.5"
+          ></path>
         </svg>
-        <span class="text-sm font-medium">{{ post.likes }} J'aime{{ post.likes > 1 ? 's' : '' }}</span>
+        <span class="text-sm font-medium"
+          >{{ post.likes }} J'aime{{ post.likes > 1 ? "s" : "" }}</span
+        >
       </button>
 
       <button
@@ -93,9 +120,16 @@
         class="flex items-center gap-2 text-gray-500 hover:text-purple-600 transition hover:cursor-pointer"
       >
         <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z"></path>
+          <path
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            stroke-width="2"
+            d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z"
+          ></path>
         </svg>
-        <span class="text-sm font-medium">{{ post.comments.length }} Commentaire{{ post.comments.length > 1 ? 's' : '' }}</span>
+        <span class="text-sm font-medium"
+          >{{ post.comments.length }} Commentaire{{ post.comments.length > 1 ? "s" : "" }}</span
+        >
       </button>
 
       <button
@@ -103,20 +137,37 @@
         class="flex items-center gap-2 text-gray-500 hover:text-purple-600 transition hover:cursor-pointer"
       >
         <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8.684 13.342C8.886 12.938 9 12.482 9 12c0-.482-.114-.938-.316-1.342m0 2.684a3 3 0 110-2.684m0 2.684l6.632 3.316m-6.632-6l6.632-3.316m0 0a3 3 0 105.367-2.684 3 3 0 00-5.367 2.684zm0 9.316a3 3 0 105.368 2.684 3 3 0 00-5.368-2.684z"></path>
+          <path
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            stroke-width="2"
+            d="M8.684 13.342C8.886 12.938 9 12.482 9 12c0-.482-.114-.938-.316-1.342m0 2.684a3 3 0 110-2.684m0 2.684l6.632 3.316m-6.632-6l6.632-3.316m0 0a3 3 0 105.367-2.684 3 3 0 00-5.367 2.684zm0 9.316a3 3 0 105.368 2.684 3 3 0 00-5.368-2.684z"
+          ></path>
         </svg>
-        <span class="text-sm font-medium">{{ post.shares }} Partage{{ post.shares > 1 ? 's' : '' }}</span>
+        <span class="text-sm font-medium"
+          >{{ post.shares }} Partage{{ post.shares > 1 ? "s" : "" }}</span
+        >
       </button>
 
       <button
         @click="toggleBookmark"
         :class="[
           'transition hover:cursor-pointer',
-          isBookmarked ? 'text-purple-600' : 'text-gray-400 hover:text-purple-600'
+          isBookmarked ? 'text-purple-600' : 'text-gray-400 hover:text-purple-600',
         ]"
       >
-        <svg class="w-5 h-5" :fill="isBookmarked ? 'currentColor' : 'none'" stroke="currentColor" viewBox="0 0 24 24">
-          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 5a2 2 0 012-2h10a2 2 0 012 2v16l-7-3.5L5 21V5z"></path>
+        <svg
+          class="w-5 h-5"
+          :fill="isBookmarked ? 'currentColor' : 'none'"
+          stroke="currentColor"
+          viewBox="0 0 24 24"
+        >
+          <path
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            stroke-width="2"
+            d="M5 5a2 2 0 012-2h10a2 2 0 012 2v16l-7-3.5L5 21V5z"
+          ></path>
         </svg>
       </button>
     </div>
@@ -124,22 +175,18 @@
     <!-- Commentaires -->
     <div v-if="showComments" class="mt-4 pt-4 border-t border-gray-100">
       <div v-if="post.comments.length > 0" class="space-y-3 mb-4">
-        <div
-          v-for="comment in post.comments"
-          :key="comment.id"
-          class="flex gap-3"
-        >
+        <div v-for="comment in post.comments" :key="comment.id" class="flex gap-3">
           <img
-            :src="comment.author.photo"
+            :src="comment.user?.photo || 'https://i.pravatar.cc/150?img=10'"
             alt="Avatar"
             class="w-8 h-8 rounded-full object-cover flex-shrink-0"
           />
           <div class="flex-1 bg-gray-50 rounded-lg px-4 py-2">
             <div class="flex items-center justify-between mb-1">
-              <p class="font-semibold text-sm">{{ comment.author.firstName }} {{ comment.author.lastName }}</p>
-              <span class="text-xs text-gray-500">{{ formatCommentDate(comment.createdAt) }}</span>
+              <p class="font-semibold text-sm">{{ comment.user?.name || "Utilisateur" }}</p>
+              <span class="text-xs text-gray-500">{{ formatCommentDate(comment.created_at) }}</span>
             </div>
-            <p class="text-sm text-gray-700">{{ comment.content }}</p>
+            <p class="text-sm text-gray-700">{{ comment.contenu }}</p>
           </div>
         </div>
       </div>
@@ -161,7 +208,12 @@
             <div class="absolute right-2 top-1/2 -translate-y-1/2 flex items-center gap-2">
               <label class="text-gray-400 hover:text-purple-600 hover:cursor-pointer">
                 <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.172 7l-6.586 6.586a2 2 0 102.828 2.828l6.414-6.586a4 4 0 00-5.656-5.656l-6.415 6.585a6 6 0 108.486 8.486L20.5 13"></path>
+                  <path
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    stroke-width="2"
+                    d="M15.172 7l-6.586 6.586a2 2 0 102.828 2.828l6.414-6.586a4 4 0 00-5.656-5.656l-6.415 6.585a6 6 0 108.486 8.486L20.5 13"
+                  ></path>
                 </svg>
                 <input type="file" class="hidden" @change="handleFileUpload" />
               </label>
@@ -172,11 +224,19 @@
                 class="text-gray-400 hover:text-purple-600 hover:cursor-pointer"
               >
                 <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14.828 14.828a4 4 0 01-5.656 0M9 10h.01M15 10h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                  <path
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    stroke-width="2"
+                    d="M14.828 14.828a4 4 0 01-5.656 0M9 10h.01M15 10h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"
+                  ></path>
                 </svg>
               </button>
 
-              <button type="submit" class="text-purple-600 hover:text-purple-700 hover:cursor-pointer">
+              <button
+                type="submit"
+                class="text-purple-600 hover:text-purple-700 hover:cursor-pointer"
+              >
                 <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24">
                   <path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z"></path>
                 </svg>
@@ -211,7 +271,12 @@
           <h2 class="text-xl font-bold">Modifier le post</h2>
           <button @click="showEditModal = false" class="text-gray-400 hover:text-gray-600">
             <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="2"
+                d="M6 18L18 6M6 6l12 12"
+              ></path>
             </svg>
           </button>
         </div>
@@ -238,16 +303,30 @@
             class="absolute top-2 right-2 bg-red-500 text-white p-2 rounded-full hover:bg-red-600 transition"
           >
             <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="2"
+                d="M6 18L18 6M6 6l12 12"
+              ></path>
             </svg>
           </button>
         </div>
 
-        <label class="flex items-center gap-2 text-gray-600 hover:text-purple-600 cursor-pointer mb-4">
+        <label
+          class="flex items-center gap-2 text-gray-600 hover:text-purple-600 cursor-pointer mb-4"
+        >
           <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"></path>
+            <path
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              stroke-width="2"
+              d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"
+            ></path>
           </svg>
-          <span class="text-sm font-medium">{{ editedImagePreview ? 'Changer l\'image' : 'Ajouter une image' }}</span>
+          <span class="text-sm font-medium">{{
+            editedImagePreview ? "Changer l'image" : "Ajouter une image"
+          }}</span>
           <input type="file" accept="image/*" @change="handleEditImageUpload" class="hidden" />
         </label>
 
@@ -271,7 +350,7 @@
 </template>
 
 <script setup>
-import { ref, computed } from "vue";
+import { ref, computed, toRaw, onMounted } from "vue";
 import { usePostStore } from "@/stores/PostsStore";
 import { useUserStore } from "@/stores/UserStore";
 
@@ -295,11 +374,36 @@ const editedLink = ref("");
 const editedImage = ref(null);
 const editedImagePreview = ref(null);
 
-const likedPosts = JSON.parse(localStorage.getItem('likedPosts') || '{}');
+
+const likedPosts = JSON.parse(localStorage.getItem("likedPosts") || "{}");
 const isLiked = ref(likedPosts[props.post._id] || false);
 const isBookmarked = ref(false);
 
-const emojis = ['😊', '😂', '❤️', '👍', '🎉', '🔥', '👏', '💯'];
+function userLiked(){
+
+const likersList = toRaw(props.post.likes_users)
+if(props.post.likes_users && UserStore.currentUserId){
+
+  const valTab = Object.values(likersList)
+  const userId = Object?.values(UserStore?.currentUserId)
+  console.log("valtab : ",valTab);
+  console.log("userId : ", userId);
+
+      if(valTab.includes(parseInt(userId)))
+      {
+        isLiked.value = true
+        console.log('true');
+
+      }
+      else{
+        console.log('false');
+      }
+}
+}
+
+userLiked()
+
+const emojis = ["😊", "😂", "❤️", "👍", "🎉", "🔥", "👏", "💯"];
 
 const isOwnPost = computed(() => {
   return props.post.author.name === UserStore.currentUserName;
@@ -316,7 +420,7 @@ const formattedDate = computed(() => {
     hour: "2-digit",
     minute: "2-digit",
     hour12: false,
-    timeZone: "Africa/Porto-Novo"
+    timeZone: "Africa/Porto-Novo",
   };
   return new Intl.DateTimeFormat("fr-FR", options).format(date);
 });
@@ -332,7 +436,9 @@ function formatCommentDate(date) {
   if (minutes < 60) return `Il y a ${minutes} min`;
   if (hours < 24) return `Il y a ${hours}h`;
   if (days < 7) return `Il y a ${days}j`;
-  return new Intl.DateTimeFormat("fr-FR", { day: "numeric", month: "short" }).format(new Date(date));
+  return new Intl.DateTimeFormat("fr-FR", { day: "numeric", month: "short" }).format(
+    new Date(date)
+  );
 }
 
 function toggleLike() {
@@ -346,17 +452,17 @@ function toggleLike() {
 
 function toggleBookmark() {
   isBookmarked.value = !isBookmarked.value;
-  console.log(isBookmarked.value ? 'Post sauvegardé' : 'Post retiré des favoris');
+  console.log(isBookmarked.value ? "Post sauvegardé" : "Post retiré des favoris");
 }
 
 function sharePost() {
   PostStore.sharePost(props.post._id);
-  console.log('Post partagé');
+  console.log("Post partagé");
 }
 
 function editPost() {
   editedDescription.value = props.post.content.description;
-  editedLink.value = props.post.link || '';
+  editedLink.value = props.post.link || "";
   editedImagePreview.value = props.post.content.image || null;
   editedImage.value = null;
   showEditModal.value = true;
@@ -367,22 +473,22 @@ function saveEdit() {
   PostStore.updatePost(props.post._id, {
     content: {
       description: editedDescription.value,
-      image: editedImagePreview.value
+      image: editedImagePreview.value,
     },
-    link: editedLink.value || null
+    link: editedLink.value || null,
   });
   showEditModal.value = false;
 }
 
 function deletePost() {
-  if (confirm('Êtes-vous sûr de vouloir supprimer ce post ?')) {
+  if (confirm("Êtes-vous sûr de vouloir supprimer ce post ?")) {
     PostStore.deletePost(props.post._id);
     showMenu.value = false;
   }
 }
 
 function reportPost() {
-  alert('Ce post a été signalé. Notre équipe va l\'examiner.');
+  alert("Ce post a été signalé. Notre équipe va l'examiner.");
   showMenu.value = false;
 }
 
@@ -393,9 +499,9 @@ function handleCommentPost() {
         id: UserStore.currentUser?.id,
         firstName: UserStore.currentUser?.firstName,
         lastName: UserStore.currentUser?.lastName,
-        photo: UserStore.currentUserAvatar
+        photo: UserStore.currentUserAvatar,
       },
-      content: comment.value
+      content: comment.value,
     };
 
     PostStore.addComment(props.post._id, newComment);
@@ -411,7 +517,7 @@ function addEmoji(emoji) {
 function handleFileUpload(event) {
   const file = event.target.files[0];
   if (file) {
-    console.log('Fichier sélectionné:', file.name);
+    console.log("Fichier sélectionné:", file.name);
   }
 }
 
@@ -431,4 +537,9 @@ function removeEditImage() {
   editedImage.value = null;
   editedImagePreview.value = null;
 }
+
+onMounted(async () => {
+  await PostStore.fetchPosts();
+  await UserStore.fetchUsers();
+});
 </script>

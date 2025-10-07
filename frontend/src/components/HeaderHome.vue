@@ -126,7 +126,7 @@
           </div>
         </div>
 
-        <button
+        <!-- <button
           @click="showMessagesModal = true"
           class="w-10 h-10 rounded-full bg-gray-100 flex items-center justify-center hover:bg-gray-200 transition hover:cursor-pointer"
         >
@@ -159,7 +159,7 @@
             {{ unreadNotifications }}
           </span>
 
-          <!-- Notifications -->
+
           <div
             v-if="showNotifications"
             class="absolute right-0 top-full mt-2 w-80 bg-white rounded-lg shadow-lg border border-gray-200 max-h-96 overflow-y-auto"
@@ -195,7 +195,7 @@
               </div>
             </button>
           </div>
-        </button>
+        </button> -->
 
         <router-link to="/settings" class="group">
           <button
@@ -340,10 +340,15 @@
 </template>
 
 <script setup>
-import { ref, computed, onMounted } from 'vue';
+import { ref, onMounted } from 'vue';
 import { useUserStore } from '@/stores/UserStore';
 import { usePostStore } from '@/stores/PostsStore';
 import { useRouter } from 'vue-router';
+import { uploadImage } from '@/services/imageUpload';
+
+const isUploading = ref(false);
+
+
 
 const userStore = useUserStore();
 const postStore = usePostStore();
@@ -364,33 +369,33 @@ const newPost = ref({
   imagePreview: null
 });
 
-const notifications = ref([
-  {
-    id: '1',
-    message: 'Marie Dupont a aimé votre post',
-    avatar: 'https://i.pravatar.cc/150?img=5',
-    time: 'Il y a 5 min',
-    read: false
-  },
-  {
-    id: '2',
-    message: 'Jean Martin a commenté votre post',
-    avatar: 'https://i.pravatar.cc/150?img=12',
-    time: 'Il y a 1 heure',
-    read: false
-  },
-  {
-    id: '3',
-    message: 'Sophie Bernard vous a envoyé une demande d\'ami',
-    avatar: 'https://i.pravatar.cc/150?img=9',
-    time: 'Il y a 2 heures',
-    read: true
-  }
-]);
+// const notifications = ref([
+//   {
+//     id: '1',
+//     message: 'Marie Dupont a aimé votre post',
+//     avatar: 'https://i.pravatar.cc/150?img=5',
+//     time: 'Il y a 5 min',
+//     read: false
+//   },
+//   {
+//     id: '2',
+//     message: 'Jean Martin a commenté votre post',
+//     avatar: 'https://i.pravatar.cc/150?img=12',
+//     time: 'Il y a 1 heure',
+//     read: false
+//   },
+//   {
+//     id: '3',
+//     message: 'Sophie Bernard vous a envoyé une demande d\'ami',
+//     avatar: 'https://i.pravatar.cc/150?img=9',
+//     time: 'Il y a 2 heures',
+//     read: true
+//   }
+// ]);
 
-const unreadNotifications = computed(() =>
-  notifications.value.filter(n => !n.read).length
-);
+// const unreadNotifications = computed(() =>
+//   notifications.value.filter(n => !n.read).length
+// );
 
 function handleSearch() {
   if (!searchQuery.value.trim()) {
@@ -458,42 +463,56 @@ function removeImage() {
   newPost.value.imagePreview = null;
 }
 
-function createPost() {
+async function createPost() {
   if (!newPost.value.description.trim()) return;
 
-  const post = {
-    author: {
-      name: userStore.currentUserName,
-      work: userStore.currentUser?.work || 'Membre',
-      photo: userStore.currentUserAvatar,
-      userId: userStore.currentUser?.id
-    },
-    content: {
-      description: newPost.value.description,
-      image: newPost.value.imagePreview
-    },
-    link: newPost.value.link || null
-  };
+  isUploading.value = true;
+  let imageUrl = null;
 
-  postStore.addPost(post);
+  try {
+    if (newPost.value.image) {
+      imageUrl = await uploadImage(newPost.value.image);
+    }
 
-  newPost.value = {
-    description: '',
-    link: '',
-    image: null,
-    imagePreview: null
-  };
-  showPostModal.value = false;
+    const post = {
+      author: {
+        name: userStore.currentUserName,
+        work: userStore.currentUser?.work || 'Membre',
+        photo: userStore.currentUserAvatar,
+        userId: userStore.currentUser?.id
+      },
+      content: {
+        description: newPost.value.description,
+        image: imageUrl
+      },
+      link: newPost.value.link || null
+    };
+
+    await postStore.addPost(post);
+
+    newPost.value = {
+      description: '',
+      link: '',
+      image: null,
+      imagePreview: null
+    };
+    showPostModal.value = false;
+  } catch (error) {
+    console.error('Erreur création post:', error);
+    alert('Erreur lors de la création du post');
+  } finally {
+    isUploading.value = false;
+  }
 }
 
-function markAllAsRead() {
-  notifications.value.forEach(n => n.read = true);
-}
+// function markAllAsRead() {
+//   notifications.value.forEach(n => n.read = true);
+// }
 
-function handleNotificationClick(notif) {
-  notif.read = true;
-  showNotifications.value = false;
-}
+// function handleNotificationClick(notif) {
+//   notif.read = true;
+//   showNotifications.value = false;
+// }
 
 function handleLogout() {
   showProfileMenu.value = false;
