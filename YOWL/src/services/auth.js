@@ -11,21 +11,20 @@ const api = axios.create({
 
 export const authServices = {
 
-    async signUp() {
+    async signUp(newUser) {
         try {
-            const newUser = {
+            /*const newUser = {
                 id: 1,
                 nom: "string",
-                prénom: "string",
-                dateOfBirth: "date",
-                téléphone: "string",
+                prenom: "string",
+                telephone: "string",
                 email: "string",
                 password: "string",
                 password_confirmation: "string",
                 dateOfBirth : Date,
                 work : "string"
 
-            }
+            }*/
             const response = await api.post('/register', newUser)
             return response.data
         }
@@ -34,9 +33,9 @@ export const authServices = {
         }
     },
 
-    async signIn() {
+    async signIn(credentials) {
         try {
-            const response = await api.post('/login')
+            const response = await api.post('/login',credentials)
             return response.data
         }
         catch (error) {

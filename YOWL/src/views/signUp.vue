@@ -25,7 +25,7 @@
 
           <div class="text-center mb-10">
             <h4 class="text-3xl font-semibold text-orange-900">S'inscrire</h4>
-            <p class="mt-4 text-lg font-semibold text-orange-900">Accède à des milliers de commentaires sur différents sujets</p>
+            <p class="mt-4 text-lg font-semibold text-orange-900">Accède à des milliers de commentaires sur differents sujets</p>
           </div>
 
           <form @submit.prevent="Inscription" class="space-y-7">
@@ -44,11 +44,11 @@
             </div>
 
             <div>
-              <label for="prénom" class="block text-md font-bold text-orange-900">Prénom</label>
-              <input v-model="prénom" type="text" id="prénom" placeholder="Votre prénom"
+              <label for="prenom" class="block text-md font-bold text-orange-900">Prenom</label>
+              <input v-model="prenom" type="text" id="prenom" placeholder="Votre prenom"
                 class="mt-2 block w-full rounded-xl bg-white/60 px-4 py-3.5 text-gray-600 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-pink-400 transition"
                 required />
-              <p v-if="errors.prénom" class="text-pink-400 text-sm mt-1">{{ errors.prénom }}</p>
+              <p v-if="errors.prenom" class="text-pink-400 text-sm mt-1">{{ errors.prenom }}</p>
             </div>
 
             <div>
@@ -68,11 +68,11 @@
             </div>
 
             <div>
-              <label for="téléphone" class="block text-md font-bold text-orange-900">Numéro de téléphone</label>
-              <input v-model="téléphone" type="string" id="téléphone" placeholder="+229 01-02-03-04-05"
+              <label for="telephone" class="block text-md font-bold text-orange-900">Numero de telephone</label>
+              <input v-model="telephone" type="string" id="telephone" placeholder="+229 01-02-03-04-05"
                 class="mt-2 block w-full rounded-xl bg-white/60 px-4 py-3.5 text-gray-600 focus:outline-none focus:ring-2 focus:ring-pink-400 transition"
                 required />
-              <p v-if="errors.téléphone" class="text-pink-400 text-sm mt-1">{{ errors.téléphone }}</p>
+              <p v-if="errors.telephone" class="text-pink-400 text-sm mt-1">{{ errors.telephone }}</p>
             </div>
 
             <div>
@@ -101,11 +101,11 @@
 
             <button type="submit"
               class="w-full rounded-xl bg-gradient-to-r from-yellow-300 via-red-500 to-yellow-300 px-5 py-3.5 text-white font-semibold shadow-lg hover:opacity-90 focus:ring-2 focus:ring-indigo-300 transform hover:scale-[1.03] transition duration-300">
-              Créer un compte
+              Creer un compte
             </button>
 
             <p class="text-sm text-gray-700 text-center">
-              Vous avez déjà un compte?
+              Vous avez dejà un compte?
               <router-link to='/signIn' class="text-green-600 font-medium hover:underline">Se connecter ici</router-link>
             </p>
           </form>
@@ -119,15 +119,15 @@
 
 <script setup>
 import { ref } from "vue";
+import axios from "axios";
 
 const nom = ref("");
-const prénom = ref("");
+const prenom = ref("");
 const work = ref("");
 const email = ref("");
 const password = ref("");
 const password_confirmation = ref("");
 const dateOfBirth = ref("");
-
 const errors = ref({});
 
 function sanitizeInput(input) {
@@ -140,9 +140,9 @@ function validateNom(nom) {
   return regex.test(nom);
 }
 
-function validatePrénom(prénom) {
+function validatePrenom(prenom) {
   const regex = /^[a-zA-ZÀ-ÿ\s'-]+$/;
-  return regex.test(prénom);
+  return regex.test(prenom);
 }
 
 function validateWork(work) {
@@ -155,15 +155,15 @@ function validateEmail(email) {
   return regex.test(email);
 }
 
-function Inscription() {
+async function Inscription() {
   errors.value = {};
 
   const cleanNom = sanitizeInput(nom.value);
-  const cleanPrénom = sanitizeInput(prénom.value);
+  const cleanPrenom = sanitizeInput(prenom.value);
   const cleanWork = sanitizeInput(work.value);
   const cleanEmail = sanitizeInput(email.value);
   const cleanPassword = sanitizeInput(password.value);
-  const cleanPassword_confirmation = cleanPassword
+  const cleanPassword_confirmation = sanitizeInput(cleanPassword_confirmation.value);
 
   if (!validateEmail(cleanEmail)) {
     errors.value.email = "Email invalide.";
@@ -184,12 +184,34 @@ function Inscription() {
     age--;
   }
 
-  if (age < 13 || age > 35 || age == 0) {
-    errors.value.dateOfBirth = "Vous ne remplissez pas les conditions pour accéder à ce site.";
+  if (age < 13 || age > 35) {
+    errors.value.dateOfBirth = "Vous ne remplissez pas les conditions pour acceder à ce site.";
   }
 
-  else if ((Object.keys(errors.value).length === 0) && (validateEmail(cleanEmail)) && (validateNom(cleanNom)) && (validatePrénom(cleanPrénom)) && (validateWork(cleanWork))) {
-    alert("Inscription réussie !");
+  else if ((Object.keys(errors.value).length === 0) && (validateEmail(cleanEmail)) && (validateNom(cleanNom)) && (validatePrenom(cleanPrenom)) && (validateWork(cleanWork))) {
+
+    const newUser = {
+      email: cleanEmail,
+      password: cleanPassword,
+      password_confirmation: cleanPassword_confirmation,
+      name:cleanNom + " "+ cleanPrenom,
+      work: cleanWork,
+      dateOfBirth : dateOfBirth.value,
+
+    }
+    const api = axios.create({
+      baseURL: 'https://api-yowl.coding-academy.website/api/v1',
+      headers: {
+        //'Authorization': `Bearer ${token}`,
+        'Content-Type': 'application/json'
+      }
+    })
+    const req = await api.post('/register', newUser);
+
+    console.log(req.data);
+
+
+    alert("Inscription reussie !");
   }
 }
 </script>
