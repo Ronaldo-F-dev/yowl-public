@@ -441,12 +441,17 @@
 </template>
 
 <script setup>
-import { ref, onMounted } from "vue";
+import { ref, onMounted, reactive } from "vue";
 import SideBarLeft from "@/components/SidebarLeft.vue";
 import SidebarRight from "@/components/SidebarRight.vue";
 import Header from "@/components/HeaderHome.vue";
 import { useSettingsStore } from "@/stores/SettingsStore";
 import { useUserStore } from "@/stores/UserStore";
+import { uploadImage } from '@/services/imageUpload';
+
+
+const isSaving = ref(false);
+
 
 const settingsStore = useSettingsStore();
 const userStore = useUserStore();
@@ -456,7 +461,7 @@ const avatarPreview = ref(null);
 const avatarFile = ref(null);
 
 
-const editedProfile = ref({
+const editedProfile = reactive({
   firstName: userStore.currentUser?.firstName || "",
   lastName: userStore.currentUser?.lastName || "",
   email: userStore.currentUser?.email || "",
@@ -464,6 +469,8 @@ const editedProfile = ref({
   bio: userStore.currentUser?.bio || "",
   work: userStore.currentUser?.work || "",
 });
+console.log(editedProfile);
+
 
 function handlelogout(){
     editedProfile.value = {
@@ -476,14 +483,15 @@ function handlelogout(){
   };
 }
 
-onMounted(() => {
-  settingsStore.loadSettings();
+onMounted(async() => {
+  await settingsStore.loadSettings();
 });
 
 function handleAvatarUpload(event) {
   const file = event.target.files[0];
   if (file) {
-    avatarFile.value = file;
+    avatarFile.value = file; // File object
+
     const reader = new FileReader();
     reader.onload = (e) => {
       avatarPreview.value = e.target.result;
@@ -497,22 +505,28 @@ function removeAvatar() {
   avatarFile.value = null;
 }
 
-function saveProfile() {
-  const updates = { ...editedProfile.value };
+async function saveProfile() {
+  isSaving.value = true;
 
-  if (avatarPreview.value) {
-    updates.photo = avatarPreview.value;
+  try {
+    const updates = { ...editedProfile.value };
+
+    // Upload avatar si modifié
+    if (avatarFile.value) {
+      updates.photo = await uploadImage(avatarFile.value);
+    }
+
+    await userStore.updateUser(updates);
+
+    avatarPreview.value = null;
+    avatarFile.value = null;
+    alert("Profil mis à jour avec succès !");
+  } catch (error) {
+    console.error('Erreur mise à jour:', error);
+    alert("Erreur lors de la mise à jour du profil");
+  } finally {
+    isSaving.value = false;
   }
-
-  userStore.updateUser(updates)
-    .then(() => {
-      avatarPreview.value = null;
-      avatarFile.value = null;
-      alert("Profil mis à jour avec succès !");
-    })
-    .catch(() => {
-      alert("Erreur lors de la mise à jour du profil");
-    });
 }
 
 function cancelProfileEdit() {
