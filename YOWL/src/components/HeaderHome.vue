@@ -449,9 +449,7 @@ function selectSearchResult(result) {
 function handleImageUpload(event) {
   const file = event.target.files[0];
   if (file) {
-    newPost.value.image = file; // Stocker le File, pas le base64
-
-    // Preview locale
+    newPost.value.image = file;
     const reader = new FileReader();
     reader.onload = (e) => {
       newPost.value.imagePreview = e.target.result;
@@ -472,7 +470,6 @@ async function createPost() {
   let imageUrl = null;
 
   try {
-    // Upload l'image si présente
     if (newPost.value.image) {
       imageUrl = await uploadImage(newPost.value.image);
     }
@@ -486,14 +483,13 @@ async function createPost() {
       },
       content: {
         description: newPost.value.description,
-        image: imageUrl // URL au lieu de base64
+        image: imageUrl
       },
       link: newPost.value.link || null
     };
 
     await postStore.addPost(post);
 
-    // Reset
     newPost.value = {
       description: '',
       link: '',

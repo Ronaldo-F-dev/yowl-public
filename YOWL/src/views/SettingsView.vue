@@ -490,7 +490,7 @@ onMounted(async() => {
 function handleAvatarUpload(event) {
   const file = event.target.files[0];
   if (file) {
-    avatarFile.value = file; // File object
+    avatarFile.value = file; 
 
     const reader = new FileReader();
     reader.onload = (e) => {
@@ -511,7 +511,6 @@ async function saveProfile() {
   try {
     const updates = { ...editedProfile.value };
 
-    // Upload avatar si modifié
     if (avatarFile.value) {
       updates.photo = await uploadImage(avatarFile.value);
     }
