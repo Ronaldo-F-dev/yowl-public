@@ -10,7 +10,7 @@
             <div class="flex items-center justify-between mb-6">
               <h1 class="text-2xl font-bold text-gray-900">Mes Amis</h1>
               <span class="text-sm text-gray-500">
-                {{ userStore.friendsCount }} ami{{ userStore.friendsCount > 1 ? 's' : '' }}
+                {{ userStore.friendsCount }} ami{{ userStore.friendsCount > 1 ? "s" : "" }}
               </span>
             </div>
 
@@ -21,19 +21,40 @@
                 placeholder="Rechercher un ami..."
                 class="w-full pl-10 pr-4 py-3 rounded-lg bg-gray-50 border border-gray-200 focus:outline-none focus:ring-2 focus:ring-purple-500 focus:bg-white text-sm"
               />
-              <svg class="w-5 h-5 text-gray-400 absolute left-3 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path>
+              <svg
+                class="w-5 h-5 text-gray-400 absolute left-3 top-1/2 -translate-y-1/2"
+                fill="none"
+                stroke="currentColor"
+                viewBox="0 0 24 24"
+              >
+                <path
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  stroke-width="2"
+                  d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"
+                ></path>
               </svg>
             </div>
 
             <div class="flex gap-4 border-b border-gray-200">
+              <button
+                @click="activeTab = 'allUsers'"
+                :class="[
+                  'px-4 py-2 font-medium transition border-b-2 hover:cursor-pointer',
+                  activeTab === 'allUsers'
+                    ? 'text-purple-600 border-purple-600'
+                    : 'text-gray-500 border-transparent hover:text-gray-700',
+                ]"
+              >
+                Tous les Utilisateurs
+              </button>
               <button
                 @click="activeTab = 'all'"
                 :class="[
                   'px-4 py-2 font-medium transition border-b-2 hover:cursor-pointer',
                   activeTab === 'all'
                     ? 'text-purple-600 border-purple-600'
-                    : 'text-gray-500 border-transparent hover:text-gray-700'
+                    : 'text-gray-500 border-transparent hover:text-gray-700',
                 ]"
               >
                 Tous les amis
@@ -44,12 +65,14 @@
                   'px-4 py-2 font-medium transition border-b-2 flex items-center gap-2 hover:cursor-pointer',
                   activeTab === 'requests'
                     ? 'text-purple-600 border-purple-600'
-                    : 'text-gray-500 border-transparent hover:text-gray-700'
+                    : 'text-gray-500 border-transparent hover:text-gray-700',
                 ]"
               >
                 Demandes
-                <span v-if="userStore.pendingRequestsCount > 0"
-                      class="bg-red-500 text-white text-xs font-bold px-2 py-0.5 rounded-full">
+                <span
+                  v-if="userStore.pendingRequestsCount > 0"
+                  class="bg-red-500 text-white text-xs font-bold px-2 py-0.5 rounded-full"
+                >
                   {{ userStore.pendingRequestsCount }}
                 </span>
               </button>
@@ -57,11 +80,33 @@
           </div>
 
           <div class="space-y-4">
+            <template v-if="activeTab === 'allUsers'">
+              <div
+                v-if="userStore.searchUsers(searchQuery).length === 0"
+                class="text-center py-12 text-gray-500 bg-white rounded-2xl"
+              >
+                <p class="text-lg">Aucun Utilisateur trouvé</p>
+                <p class="text-sm mt-2">
+                  Invitez des amis à s'inscrire pour agrandir votre réseau !
+                </p>
+              </div>
+
+              <UserCard
+                v-for="user in userStore.searchUsers(searchQuery)"
+                :key="user._id"
+                :user="user"
+                type="user"
+              />
+            </template>
             <template v-if="activeTab === 'all'">
-              <div v-if="userStore.searchFriends(searchQuery).length === 0"
-                   class="text-center py-12 text-gray-500 bg-white rounded-2xl">
+              <div
+                v-if="userStore.searchFriends(searchQuery).length === 0"
+                class="text-center py-12 text-gray-500 bg-white rounded-2xl"
+              >
                 <p class="text-lg">Aucun ami trouvé</p>
-                <p class="text-sm mt-2">Commencez à ajouter des amis pour agrandir votre réseau !</p>
+                <p class="text-sm mt-2">
+                  Commencez à ajouter des amis pour agrandir votre réseau !
+                </p>
               </div>
 
               <FriendCard
@@ -73,8 +118,10 @@
             </template>
 
             <template v-if="activeTab === 'requests'">
-              <div v-if="userStore.friendRequests.length === 0"
-                   class="text-center py-12 text-gray-500 bg-white rounded-2xl">
+              <div
+                v-if="userStore.friendRequests.length === 0"
+                class="text-center py-12 text-gray-500 bg-white rounded-2xl"
+              >
                 <p class="text-lg">Aucune demande en attente</p>
               </div>
 
@@ -99,7 +146,9 @@
       class="fixed inset-0 backdrop-blur-sm bg-white/30 flex items-center justify-center z-50"
       @click.self="selectedProfile = null"
     >
-      <div class="bg-white rounded-2xl shadow-xl max-w-2xl w-full mx-4 max-h-[90vh] overflow-y-auto">
+      <div
+        class="bg-white rounded-2xl shadow-xl max-w-2xl w-full mx-4 max-h-[90vh] overflow-y-auto"
+      >
         <div class="relative">
           <div class="h-20 bg-gradient-to-r from-purple-500 to-cyan-500"></div>
           <button
@@ -107,7 +156,12 @@
             class="absolute top-4 right-4 bg-white rounded-full p-2 hover:bg-gray-100"
           >
             <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="2"
+                d="M6 18L18 6M6 6l12 12"
+              ></path>
             </svg>
           </button>
         </div>
@@ -126,11 +180,15 @@
 
           <div class="grid grid-cols-2 gap-4 mb-6 p-4 bg-gray-50 rounded-lg">
             <div class="text-center">
-              <p class="text-2xl font-bold text-purple-600">{{ selectedProfile.stats?.posts || 0 }}</p>
+              <p class="text-2xl font-bold text-purple-600">
+                {{ selectedProfile.stats?.posts || 0 }}
+              </p>
               <p class="text-sm text-gray-500">Posts</p>
             </div>
             <div class="text-center">
-              <p class="text-2xl font-bold text-purple-600">{{ selectedProfile.stats?.friends || 0 }}</p>
+              <p class="text-2xl font-bold text-purple-600">
+                {{ selectedProfile.stats?.friends || 0 }}
+              </p>
               <p class="text-sm text-gray-500">Amis</p>
             </div>
           </div>
@@ -180,28 +238,29 @@
 </template>
 
 <script setup>
-import { ref, onMounted } from 'vue';
+import { ref, onMounted } from "vue";
 import SideBarLeft from "@/components/SidebarLeft.vue";
 import SidebarRight from "@/components/SidebarRight.vue";
 import Header from "@/components/HeaderHome.vue";
 import FriendCard from "@/components/FriendCard.vue";
 import { useUserStore } from "@/stores/UserStore";
 import { useSettingsStore } from "@/stores/SettingsStore";
+import UserCard from "@/components/UserCard.vue";
 
 const userStore = useUserStore();
 const settingsStore = useSettingsStore();
-const searchQuery = ref('');
-const activeTab = ref('all');
+const searchQuery = ref("");
+const activeTab = ref("all");
 const selectedProfile = ref(null);
 
 function sendFriendRequest(userId) {
   userStore.sendFriendRequest(userId);
   selectedProfile.value = null;
-  alert('Demande d\'ami envoyée !');
+  alert("Demande d'ami envoyée !");
 }
 
 function removeFriend(friendId) {
-  if (confirm('Êtes-vous sûr de vouloir retirer cet ami ?')) {
+  if (confirm("Êtes-vous sûr de vouloir retirer cet ami ?")) {
     userStore.removeFriend(friendId);
     selectedProfile.value = null;
   }
@@ -210,16 +269,17 @@ function removeFriend(friendId) {
 function viewFriendProfile(friend) {
   selectedProfile.value = {
     ...friend,
-    stats: friend.stats || { posts: 12, friends: 45, likes: 234 },
-    bio: friend.bio || 'Aucune biographie disponible'
+    stats: friend.stats,
+    bio: friend.bio || "Aucune biographie disponible",
   };
 }
 
-if (typeof window !== 'undefined') {
+if (typeof window !== "undefined") {
   window.viewFriendProfile = viewFriendProfile;
 }
 
 onMounted(async () => {
+  await userStore.fetchUsers();
   await userStore.loadFriends();
   await userStore.loadFriendRequests();
 });
