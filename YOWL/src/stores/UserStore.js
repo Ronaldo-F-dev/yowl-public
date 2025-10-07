@@ -3,6 +3,7 @@ import api from "@/services/api";
 
 export const useUserStore = defineStore("users", {
   state: () => ({
+    users: [],
     currentUser: null,
     isAuthenticated: false,
 
@@ -10,62 +11,123 @@ export const useUserStore = defineStore("users", {
     friendRequests: [],
     sentRequests: [],
     isLoading: false,
-    error: null
+    error: null,
   }),
 
   getters: {
     currentUserName: (state) => {
       return state.currentUser
         ? `${state.currentUser.firstName} ${state.currentUser.lastName}`
-        : 'Utilisateur';
+        : "Utilisateur";
+    },
+
+    currentUserId: (state) => {
+      return state.currentUser ? `${state.currentUser.id}` : null;
     },
 
     currentUserAvatar: (state) => {
-      return state.currentUser?.photo || 'https://i.pravatar.cc/150?img=10';
+      return state.currentUser?.photo || "https://i.pravatar.cc/150?img=10";
     },
 
     friendsCount: (state) => state.friends.length,
 
     pendingRequestsCount: (state) => state.friendRequests.length,
 
+    searchUsers: (state) => (searchTerm) => {
+      if (!searchTerm) return state.users;
+      const term = searchTerm.toLowerCase();
+      return state.users.filter((user) => user.name.toLowerCase().includes(term));
+    },
+
     searchFriends: (state) => (searchTerm) => {
       if (!searchTerm) return state.friends;
       const term = searchTerm.toLowerCase();
-      return state.friends.filter(friend =>
-        friend.name.toLowerCase().includes(term)
-      );
+      return state.friends.filter((friend) => friend.name.toLowerCase().includes(term));
     },
 
     isFriend: (state) => (userId) => {
-      return state.friends.some(friend => friend._id === userId);
+      return state.friends.some((friend) => friend._id === userId);
     },
 
     hasPendingRequest: (state) => (userId) => {
-      return state.friendRequests.some(req => req.user._id === userId) ||
-             state.sentRequests.some(req => req._id === userId);
-    }
+      return (
+        state.friendRequests.some((req) => req.user._id === userId) ||
+        state.sentRequests.some((req) => req._id === userId)
+      );
+    },
   },
 
   actions: {
+    async fetchUsers() {
+      this.isLoading = true;
+      this.error = null;
+      try {
+        const { data } = await api.get("/users");
+        this.users = data.data.map((users) => ({
+          _id: users.id,
+          name: users.name,
+          work: users.work || "Membre",
+          photo: users.photo || "https://i.pravatar.cc/150?img=10",
+          email: users.email,
+          phone: users.phone,
+          bio: users.bio,
+          stats: {
+            posts: users.posts?.length || 0,
+            friends: data.count || 0,
+            likes: 0,
+          },
+        }));
+      } catch (error) {
+        this.error = error.response?.data?.message || error.message;
+        console.error("Erreur lors du chargement des utilisateurs:", error);
+      } finally {
+        this.isLoading = false;
+      }
+    },
     setCurrentUser(user) {
       this.currentUser = {
         id: user.id,
-        firstName: user.firstName || user.name?.split(' ')[0] || 'Utilisateur',
-        lastName: user.lastName || user.name?.split(' ')[1] || '',
+        firstName: user.firstName || user.name?.split(" ")[0] || "Utilisateur",
+        lastName: user.lastName || user.name?.split(" ")[1] || "",
         email: user.email,
-        phone: user.phone || '',
-        work: user.work || 'Membre',
-        bio: user.bio || '',
-        photo: user.photo || 'https://i.pravatar.cc/150?img=10',
-        role: user.role || 'Membre'
+        phone: user.phone || "",
+        work: user.work || "Membre",
+        bio: user.bio || "",
+        photo: user.photo || "https://i.pravatar.cc/150?img=10",
+        role: user.role || "Membre",
       };
       this.isAuthenticated = true;
-      console.log('User set:', this.currentUser);
+      console.log("User set:", this.currentUser);
     },
 
+    // async fetchCurrentUser() {
+    //   const token = localStorage.getItem("authToken");
+    //   if (token) {
+    //     api
+    //       .get("/me")
+    //       .then(({ data }) => {
+    //         console.log("API Response:", data.data);
+    //         this.setCurrentUser({
+    //           id: data.data.id,
+    //           name: data.data.name,
+    //           email: data.data.email,
+    //           phone: data.data.phone,
+    //           work: data.data.work,
+    //           bio: data.data.bio,
+    //           photo: data.data.photo,
+    //           dateOfBirth: data.data.dateOfBirth,
+    //         });
+    //       })
+    //       .catch((error) => {
+    //         console.error("Erreur chargement user:", error);
+    //         localStorage.removeItem("authToken");
+    //       });
+    //   }
+    // },
+
     async logout() {
-      if (confirm('Êtes-vous sûr de vouloir vous déconnecter ?')) {
-        localStorage.removeItem('authToken');
+      if (confirm("Êtes-vous sûr de vouloir vous déconnecter ?")) {
+        localStorage.removeItem("authToken");
         this.currentUser = null;
         this.isAuthenticated = false;
         this.friends = [];
@@ -81,27 +143,27 @@ export const useUserStore = defineStore("users", {
         const payload = {
           name: `${userData.firstName} ${userData.lastName}`,
           email: userData.email,
-          work: userData.work || ''
+          work: userData.work || "",
         };
 
-        if (userData.photo && !userData.photo.startsWith('data:')) {
+        if (userData.photo && !userData.photo.startsWith("data:")) {
           payload.photo = userData.photo;
         }
 
-        console.log('Payload envoyé:', payload);
+        console.log("Payload envoyé:", payload);
 
         const { data } = await api.put(`/users/${this.currentUser.id}`, payload);
 
         this.currentUser = {
           ...this.currentUser,
-          firstName: data.data.name.split(' ')[0],
-          lastName: data.data.name.split(' ')[1] || '',
+          firstName: data.data.name.split(" ")[0],
+          lastName: data.data.name.split(" ")[1] || "",
           email: data.data.email,
           work: data.data.work,
-          photo: data.data.photo
+          photo: data.data.photo,
         };
       } catch (error) {
-        console.error('Erreur complète:', error.response?.data);
+        console.error("Erreur complète:", error.response?.data);
         this.error = error.response?.data?.message || error.message;
         throw error;
       } finally {
@@ -113,24 +175,23 @@ export const useUserStore = defineStore("users", {
       this.isLoading = true;
       this.error = null;
       try {
-        const { data } = await api.get('/friends');
-        this.friends = data.data.map(friend => ({
+        const { data } = await api.get("/friends");
+        this.friends = data.data.map((friend) => ({
           _id: friend.id,
           name: friend.name,
-          work: friend.work || 'Membre',
-          photo: friend.photo || 'https://i.pravatar.cc/150?img=10',
+          work: friend.work || "Membre",
+          photo: friend.photo || "https://i.pravatar.cc/150?img=10",
           email: friend.email,
           phone: friend.phone,
           bio: friend.bio,
           stats: {
             posts: friend.posts?.length || 0,
-            friends: data.count || 0,
-            likes: 0
-          }
+            friends: data.data.count || 0,
+          },
         }));
       } catch (error) {
         this.error = error.response?.data?.message || error.message;
-        console.error('Erreur lors du chargement des amis:', error);
+        console.error("Erreur lors du chargement des amis:", error);
       } finally {
         this.isLoading = false;
       }
@@ -140,21 +201,21 @@ export const useUserStore = defineStore("users", {
       this.isLoading = true;
       this.error = null;
       try {
-        const { data } = await api.get('/friends/pending');
-        this.friendRequests = data.data.map(req => ({
+        const { data } = await api.get("/friends/pending");
+        this.friendRequests = data.data.map((req) => ({
           _id: req.id,
           user: {
             _id: req.sender.id,
             name: req.sender.name,
-            work: req.sender.work || 'Membre',
-            photo: req.sender.photo || 'https://i.pravatar.cc/150?img=10',
-            bio: req.sender.bio
+            work: req.sender.work || "Membre",
+            photo: req.sender.photo || "https://i.pravatar.cc/150?img=10",
+            bio: req.sender.bio,
           },
-          sentAt: new Date(req.created_at)
+          sentAt: new Date(req.created_at),
         }));
       } catch (error) {
         this.error = error.response?.data?.message || error.message;
-        console.error('Erreur lors du chargement des demandes:', error);
+        console.error("Erreur lors du chargement des demandes:", error);
       } finally {
         this.isLoading = false;
       }
@@ -171,10 +232,10 @@ export const useUserStore = defineStore("users", {
       this.error = null;
       try {
         await api.delete(`/friends/${friendId}`);
-        this.friends = this.friends.filter(f => f._id !== friendId);
+        this.friends = this.friends.filter((f) => f._id !== friendId);
       } catch (error) {
         this.error = error.response?.data?.message || error.message;
-        console.error('Erreur lors de la suppression de l\'ami:', error);
+        console.error("Erreur lors de la suppression de l'ami:", error);
         throw error;
       } finally {
         this.isLoading = false;
@@ -185,15 +246,15 @@ export const useUserStore = defineStore("users", {
       this.isLoading = true;
       this.error = null;
       try {
-        const request = this.friendRequests.find(r => r._id === requestId);
+        const request = this.friendRequests.find((r) => r._id === requestId);
         if (request) {
           await api.post(`/friends/accept/${requestId}`);
           this.addFriend(request.user);
-          this.friendRequests = this.friendRequests.filter(r => r._id !== requestId);
+          this.friendRequests = this.friendRequests.filter((r) => r._id !== requestId);
         }
       } catch (error) {
         this.error = error.response?.data?.message || error.message;
-        console.error('Erreur lors de l\'acceptation:', error);
+        console.error("Erreur lors de l'acceptation:", error);
         throw error;
       } finally {
         this.isLoading = false;
@@ -205,10 +266,10 @@ export const useUserStore = defineStore("users", {
       this.error = null;
       try {
         await api.post(`/friends/reject/${requestId}`);
-        this.friendRequests = this.friendRequests.filter(r => r._id !== requestId);
+        this.friendRequests = this.friendRequests.filter((r) => r._id !== requestId);
       } catch (error) {
         this.error = error.response?.data?.message || error.message;
-        console.error('Erreur lors du refus:', error);
+        console.error("Erreur lors du refus:", error);
         throw error;
       } finally {
         this.isLoading = false;
@@ -219,15 +280,15 @@ export const useUserStore = defineStore("users", {
       this.isLoading = true;
       this.error = null;
       try {
-        const { data } = await api.post('/friends/request', { friend_id: userId });
+        const { data } = await api.post("/friends/request", { friend_id: userId });
         this.sentRequests.push(data.data);
       } catch (error) {
         this.error = error.response?.data?.message || error.message;
-        console.error('Erreur lors de l\'envoi de la demande:', error);
+        console.error("Erreur lors de l'envoi de la demande:", error);
         throw error;
       } finally {
         this.isLoading = false;
       }
     },
-  }
+  },
 });
