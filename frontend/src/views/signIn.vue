@@ -32,7 +32,7 @@
             <div>
               <label for="email" class="block text-md font-bold text-orange-900">Email</label>
               <input v-model="email" type="email" name="email" id="email" autocomplete="email" placeholder="Votre email"
-                class="mt-2 block w-full rounded-xl bg-white/60 px-4 py-3 text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-pink-400 transition"
+                class="mt-2 block w-full rounded-xl bg-white/60 px-4 py-3 text-black placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-pink-400 transition"
                 required />
             </div>
 
@@ -40,7 +40,7 @@
               <label for="password" class="block text-md font-bold text-orange-900">Mot de passe</label>
               <input v-model="password" type="password" name="password" id="password" autocomplete="current-password"
                 placeholder="********"
-                class="mt-2 block w-full rounded-xl bg-white/60 px-4 py-3 text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-pink-400 transition"
+                class="mt-2 block w-full rounded-xl bg-white/60 px-4 py-3 text-black placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-pink-400 transition"
                 required />
             </div>
 
@@ -78,7 +78,7 @@ import router from "@/router";
 
 const email = ref("");
 const password = ref("");
-const remember = ref(false); 
+const remember = ref(false);
 const errors = ref({});
 const loading = ref(false);
 
@@ -121,7 +121,7 @@ async function SeConnecter() {
         localStorage.setItem("userToken", response.data.token);
         localStorage.setItem("rememberEmail", cleanEmail);
         localStorage.setItem("rememberChecked", true);
-      } 
+      }
       else {
         sessionStorage.setItem("userToken", response.data.token);
         localStorage.removeItem("rememberEmail");
@@ -129,14 +129,14 @@ async function SeConnecter() {
       }
 
       router.push("/home");
-    } 
+    }
     else if (response.data?.error === "invalid_credentials") {
       errors.value.general = "Email ou mot de passe incorrect.";
-    } 
+    }
     else {
       throw new Error("Réponse du serveur invalide.");
     }
-  } 
+  }
   catch (error) {
     console.error("Erreur de connexion :", error);
 
@@ -152,7 +152,7 @@ async function SeConnecter() {
     } else {
       errors.value.general = "Impossible de se connecter au serveur.";
     }
-  } 
+  }
   finally {
     loading.value = false;
   }
