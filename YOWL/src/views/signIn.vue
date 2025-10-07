@@ -40,7 +40,7 @@
               <label for="password" class="block text-md font-bold text-orange-900">Mot de passe</label>
               <input v-model="password" type="password" name="password" id="password" autocomplete="current-password"
                 placeholder="********"
-                class="mt-2 block w-full rounded-xl bg-white/60 px-4 py-3 text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-pink-400 transition"
+                class="mt-2 block w-full rounded-xl bg-white/60 px-4 py-3 text-gray-400 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-pink-400 transition"
                 required />
             </div>
 
@@ -111,7 +111,7 @@ async function SeConnecter() {
   }
 
   try {
-    const response = await axios.post("/api/login", {
+    const response = await axios.post("https://api-yowl.coding-academy.website/api/v1/login", {
       email: cleanEmail,
       password: cleanPassword,
     });

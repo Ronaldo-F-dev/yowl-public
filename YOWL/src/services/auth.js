@@ -26,7 +26,7 @@ export const authServices = {
                 work : "string"
 
             }
-            const response = await api.post("/register", newUser)
+            const response = await api.post('/register', newUser)
             return response.data
         }
         catch (error) {
@@ -36,11 +36,7 @@ export const authServices = {
 
     async signIn() {
         try {
-            const userSignIn = {
-                email: "string",
-                password: "string"
-            }
-            const response = await api.post(`/login`)
+            const response = await api.post('/login')
             return response.data
         }
         catch (error) {
@@ -56,5 +52,5 @@ export const authServices = {
         catch (error) {
             console.error(error.message)
         }
-    },
+    }
 }

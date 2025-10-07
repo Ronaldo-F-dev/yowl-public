@@ -25,21 +25,20 @@
 
           <div class="text-center mb-10">
             <h4 class="text-3xl font-semibold text-orange-900">S'inscrire</h4>
-            <p class="mt-4 text-lg font-semibold text-orange-900">Accède à des milliers de commentaires sur différents
-              sujets</p>
+            <p class="mt-4 text-lg font-semibold text-orange-900">Accède à des milliers de commentaires sur différents sujets</p>
           </div>
 
           <form @submit.prevent="Inscription" class="space-y-7">
 
-            <div>
+           <!-- <div>
               <label for="photo">Photo</label>
               <input type="file" id="photo" name="photo" accept="image/*">
-            </div>
+            </div> -->
 
             <div>
               <label for="nom" class="block text-md font-bold text-orange-900">Nom</label>
               <input v-model="nom" type="text" id="nom" placeholder="Votre nom"
-                class="mt-2 block w-full rounded-xl bg-white/60 px-4 py-3.5 text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-pink-400 transition"
+                class="mt-2 block w-full rounded-xl bg-white/60 px-4 py-3.5 text-gray-600 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-pink-400 transition"
                 required />
               <p v-if="errors.nom" class="text-pink-400 text-sm mt-1">{{ errors.nom }}</p>
             </div>
@@ -47,7 +46,7 @@
             <div>
               <label for="prénom" class="block text-md font-bold text-orange-900">Prénom</label>
               <input v-model="prénom" type="text" id="prénom" placeholder="Votre prénom"
-                class="mt-2 block w-full rounded-xl bg-white/60 px-4 py-3.5 text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-pink-400 transition"
+                class="mt-2 block w-full rounded-xl bg-white/60 px-4 py-3.5 text-gray-600 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-pink-400 transition"
                 required />
               <p v-if="errors.prénom" class="text-pink-400 text-sm mt-1">{{ errors.prénom }}</p>
             </div>
@@ -55,7 +54,7 @@
             <div>
               <label for="work" class="block text-md font-bold text-orange-900">Profession</label>
               <input v-model="work" type="text" id="work" placeholder="Votre profession"
-                class="mt-2 block w-full rounded-xl bg-white/60 px-4 py-3.5 text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-pink-400 transition"
+                class="mt-2 block w-full rounded-xl bg-white/60 px-4 py-3.5 text-gray-600 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-pink-400 transition"
                 required />
               <p v-if="errors.work" class="text-pink-400 text-sm mt-1">{{ errors.work }}</p>
             </div>
@@ -63,7 +62,7 @@
             <div>
               <label for="dateOfBirth" class="block text-md font-bold text-orange-900">Date de naissance</label>
               <input v-model="dateOfBirth" type="date" id="dateOfBirth"
-                class="mt-2 block w-full rounded-xl bg-white/60 px-4 py-3.5 text-gray-400 focus:outline-none focus:ring-2 focus:ring-pink-400 transition"
+                class="mt-2 block w-full rounded-xl bg-white/60 px-4 py-3.5 text-gray-600 focus:outline-none focus:ring-2 focus:ring-pink-400 transition"
                 required />
               <p v-if="errors.dateOfBirth" class="text-pink-400 text-sm mt-1">{{ errors.dateOfBirth }}</p>
             </div>
@@ -71,7 +70,7 @@
             <div>
               <label for="téléphone" class="block text-md font-bold text-orange-900">Numéro de téléphone</label>
               <input v-model="téléphone" type="string" id="téléphone" placeholder="+229 01-02-03-04-05"
-                class="mt-2 block w-full rounded-xl bg-white/60 px-4 py-3.5 text-gray-400 focus:outline-none focus:ring-2 focus:ring-pink-400 transition"
+                class="mt-2 block w-full rounded-xl bg-white/60 px-4 py-3.5 text-gray-600 focus:outline-none focus:ring-2 focus:ring-pink-400 transition"
                 required />
               <p v-if="errors.téléphone" class="text-pink-400 text-sm mt-1">{{ errors.téléphone }}</p>
             </div>
@@ -79,7 +78,7 @@
             <div>
               <label for="email" class="block text-md font-bold text-orange-900">Email</label>
               <input v-model="email" type="email" id="email" placeholder="unexemple@email.com"
-                class="mt-2 block w-full rounded-xl bg-white/60 px-4 py-3.5 text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-pink-400 transition"
+                class="mt-2 block w-full rounded-xl bg-white/60 px-4 py-3.5 text-gray-600 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-pink-400 transition"
                 required />
               <p v-if="errors.email" class="text-pink-400 text-sm mt-1">{{ errors.email }}</p>
             </div>
@@ -87,7 +86,7 @@
             <div>
               <label for="password" class="block text-md font-bold text-orange-900">Mot de passe</label>
               <input v-model="password" type="password" id="password" placeholder="********"
-                class="mt-2 block w-full rounded-xl bg-white/60 px-4 py-3.5 text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-pink-400 transition"
+                class="mt-2 block w-full rounded-xl bg-white/60 px-4 py-3.5 text-gray-600 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-pink-400 transition"
                 required />
               <p v-if="errors.password" class="text-pink-400 text-sm mt-1">{{ errors.password }}</p>
             </div>
@@ -95,7 +94,7 @@
             <div>
               <label for="password_confirmation" class="block text-md font-bold text-orange-900">Confirmation du mot de passe</label>
               <input v-model="password_confirmation" type="password" id="password_confirmation" placeholder="********"
-                class="mt-2 block w-full rounded-xl bg-white/60 px-4 py-3.5 text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-pink-400 transition"
+                class="mt-2 block w-full rounded-xl bg-white/60 px-4 py-3.5 text-gray-600 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-pink-400 transition"
                 required />
               <p v-if="errors.password_confirmation" class="text-pink-400 text-sm mt-1">{{ errors.password_confirmation }}</p>
             </div>
@@ -107,8 +106,7 @@
 
             <p class="text-sm text-gray-700 text-center">
               Vous avez déjà un compte?
-              <router-link to='/signIn' class="text-green-600 font-medium hover:underline">Se connecter
-                ici</router-link>
+              <router-link to='/signIn' class="text-green-600 font-medium hover:underline">Se connecter ici</router-link>
             </p>
           </form>
         </div>
