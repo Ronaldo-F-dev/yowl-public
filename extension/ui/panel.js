@@ -176,7 +176,6 @@ class YowlPanel {
     async submitComment() {
         const text = document.getElementById('comment-text').value.trim();
         const scope = document.getElementById('comment-scope').value;
-        const authorName = document.getElementById('author-name').value.trim();
         
         if (!text) {
             this.showError('Veuillez saisir un commentaire');
@@ -192,7 +191,6 @@ class YowlPanel {
                 url: this.currentUrl,
                 text: text,
                 scope: scope,
-                author_name: authorName || null,
                 selector: this.selectedText ? this.generateSelector() : null
             };
             
@@ -225,15 +223,10 @@ class YowlPanel {
     
     clearForm() {
         const textEl = document.getElementById('comment-text');
-        const authorEl = document.getElementById('author-name');
         const scopeEl = document.getElementById('comment-scope');
         if (textEl) {
             textEl.value = '';
             textEl.blur();
-        }
-        if (authorEl) {
-            authorEl.value = '';
-            authorEl.blur();
         }
         if (scopeEl) {
             scopeEl.value = 'page';
