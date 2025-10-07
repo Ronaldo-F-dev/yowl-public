@@ -1,0 +1,102 @@
+<template>
+  <div class="w-80 bg-white border-l border-gray-200 p-6">
+    <div class="mb-6">
+      <h2 class="text-xl font-bold text-gray-900 mb-4">Hashtags populaires</h2>
+
+      <div v-if="popularHashtags.length === 0" class="text-center py-8 text-gray-500">
+        <p class="text-sm">Aucun hashtag pour le moment</p>
+      </div>
+
+      <div v-else class="space-y-2">
+        <button
+          v-for="tag in popularHashtags"
+          :key="tag.name"
+          @click="filterByHashtag(tag.name)"
+          class="w-full text-left px-4 py-3 rounded-lg hover:bg-purple-50 transition group"
+        >
+          <div class="flex items-center justify-between">
+            <div class="flex-1">
+              <p class="text-purple-600 font-semibold group-hover:text-purple-700">
+                {{ tag.name }}
+              </p>
+              <p class="text-xs text-gray-500 mt-1">
+                {{ tag.count }} post{{ tag.count > 1 ? 's' : '' }}
+              </p>
+            </div>
+            <svg class="w-5 h-5 text-gray-400 group-hover:text-purple-600 transition" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path>
+            </svg>
+          </div>
+        </button>
+      </div>
+    </div>
+
+    <!-- Badge filtre actif -->
+    <div v-if="activeHashtag" class="mt-4 p-3 bg-purple-100 rounded-lg">
+      <div class="flex items-center justify-between">
+        <div class="flex items-center gap-2">
+          <svg class="w-4 h-4 text-purple-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2.586a1 1 0 01-.293.707l-6.414 6.414a1 1 0 00-.293.707V17l-4 4v-6.586a1 1 0 00-.293-.707L3.293 7.293A1 1 0 013 6.586V4z"></path>
+          </svg>
+          <span class="text-sm font-medium text-purple-900">
+            Filtré : {{ activeHashtag }}
+          </span>
+        </div>
+        <button
+          @click="clearFilter"
+          class="text-purple-600 hover:text-purple-800"
+        >
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+          </svg>
+        </button>
+      </div>
+    </div>
+  </div>
+</template>
+
+<script setup>
+import { computed, ref } from 'vue';
+import { usePostStore } from '@/stores/PostsStore';
+import { useRouter } from 'vue-router';
+
+const postStore = usePostStore();
+const router = useRouter();
+const activeHashtag = ref(null);
+
+const popularHashtags = computed(() => {
+  const hashtagMap = new Map();
+
+  postStore.posts.forEach(post => {
+    const hashtags = extractHashtags(post.content.description);
+    hashtags.forEach(tag => {
+      hashtagMap.set(tag, (hashtagMap.get(tag) || 0) + 1);
+    });
+  });
+
+  return Array.from(hashtagMap.entries())
+    .map(([name, count]) => ({ name, count }))
+    .sort((a, b) => b.count - a.count)
+    .slice(0, 8);
+});
+
+function extractHashtags(text) {
+  const regex = /#[\wÀ-ÿ]+/g;
+  const matches = text.match(regex);
+  return matches ? matches.map(tag => tag.toLowerCase()) : [];
+}
+
+function filterByHashtag(hashtag) {
+  activeHashtag.value = hashtag;
+  postStore.setHashtagFilter(hashtag);
+
+  if (router.currentRoute.value.path !== '/') {
+    router.push('/');
+  }
+}
+
+function clearFilter() {
+  activeHashtag.value = null;
+  postStore.clearHashtagFilter();
+}
+</script>
