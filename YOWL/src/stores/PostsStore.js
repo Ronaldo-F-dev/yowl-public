@@ -67,6 +67,7 @@ export const usePostStore = defineStore("posts", {
           },
           link: post.link,
           likes: post.likes,
+          likes_users: post.likes_users,
           comments: post.commentaires || [],
           shares: post.shares,
           createdAt: new Date(post.created_at)
@@ -167,7 +168,11 @@ export const usePostStore = defineStore("posts", {
         const { data } = await api.get(`/post/${postId}/like`);
         const post = this.posts.find(p => p._id === postId);
         if (post) {
-          post.likes = data.data.likes;
+          if(data.success === false && data.message === "Vous avez déjà liker ce post") return;
+          else{
+
+            post.likes = data.data.likes;
+          }
         }
       } catch (error) {
         console.error('Erreur lors du like:', error);
@@ -206,36 +211,47 @@ export const usePostStore = defineStore("posts", {
     },
 
     async addComment(postId, commentData) {
-      try {
-        const { data } = await api.post(`/posts/${postId}/comments`, {
-          contenu: commentData.content,
-          user_id: commentData.author.id
-        });
+  try {
+    const { data } = await api.post(`/posts/${postId}/comments`, {
+      contenu: commentData.content,
+      user_id: commentData.author.id
+    });
 
-        const post = this.posts.find(p => p._id === postId);
-        if (post) {
-          post.comments.push({
-            id: data.comment.id,
-            author: commentData.author,
-            content: data.comment.contenu,
-            createdAt: new Date(data.comment.created_at)
-          });
+    const post = this.posts.find(p => p._id === postId);
+    if (post) {
+      // Structure cohérente avec l'API
+      post.comments.push({
+        id: data.comment.id,
+        contenu: data.comment.contenu,
+        status: data.comment.status,
+        created_at: data.comment.created_at,
+        user: {
+          id: commentData.author.id,
+          name: `${commentData.author.firstName} ${commentData.author.lastName}`,
+          photo: commentData.author.photo
         }
-      } catch (error) {
-        console.log('erreur : ', error);
+      });
+    }
+  } catch (error) {
+    console.log('erreur : ', error);
 
-        console.warn('API commentaires indisponible, ajout local');
-        const post = this.posts.find(p => p._id === postId);
-        if (post) {
-          post.comments.push({
-            id: Date.now().toString(),
-            author: commentData.author,
-            content: commentData.content,
-            createdAt: new Date()
-          });
+    console.warn('API commentaires indisponible, ajout local');
+    const post = this.posts.find(p => p._id === postId);
+    if (post) {
+      post.comments.push({
+        id: Date.now().toString(),
+        contenu: commentData.content,
+        status: 'active',
+        created_at: new Date().toISOString(),
+        user: {
+          id: commentData.author.id,
+          name: `${commentData.author.firstName} ${commentData.author.lastName}`,
+          photo: commentData.author.photo
         }
-      }
-    },
+      });
+    }
+  }
+},
 
     async deleteComment(commentId) {
       try {
