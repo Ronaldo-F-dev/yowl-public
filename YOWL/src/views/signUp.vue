@@ -101,12 +101,12 @@
 
             <button type="submit"
               class="w-full rounded-xl bg-gradient-to-r from-yellow-300 via-red-500 to-yellow-300 px-5 py-3.5 text-white font-semibold shadow-lg hover:opacity-90 focus:ring-2 focus:ring-indigo-300 transform hover:scale-[1.03] transition duration-300">
-              Creer un compte
+              Créer un compte
             </button>
 
             <p class="text-sm text-gray-700 text-center">
-              Vous avez dejà un compte?
-              <router-link to='/signIn' class="text-green-600 font-medium hover:underline">Se connecter ici</router-link>
+              Vous avez déjà un compte?
+              <router-link to="/signIn" class="text-green-600 font-medium hover:underline">Se connecter ici</router-link>
             </p>
           </form>
         </div>
@@ -115,8 +115,6 @@
   </div>
 </template>
 
-
-
 <script setup>
 import { ref } from "vue";
 import axios from "axios";
@@ -124,6 +122,7 @@ import axios from "axios";
 const nom = ref("");
 const prenom = ref("");
 const work = ref("");
+const telephone = ref ("");
 const email = ref("");
 const password = ref("");
 const password_confirmation = ref("");
@@ -160,10 +159,11 @@ async function Inscription() {
 
   const cleanNom = sanitizeInput(nom.value);
   const cleanPrenom = sanitizeInput(prenom.value);
+  //const cleanTelephone = sanitizeInput(telephone.value);
   const cleanWork = sanitizeInput(work.value);
   const cleanEmail = sanitizeInput(email.value);
   const cleanPassword = sanitizeInput(password.value);
-  const cleanPassword_confirmation = sanitizeInput(cleanPassword_confirmation.value);
+  const cleanPassword_confirmation = sanitizeInput(password_confirmation.value);
 
   if (!validateEmail(cleanEmail)) {
     errors.value.email = "Email invalide.";
@@ -185,7 +185,7 @@ async function Inscription() {
   }
 
   if (age < 13 || age > 35) {
-    errors.value.dateOfBirth = "Vous ne remplissez pas les conditions pour acceder à ce site.";
+    errors.value.dateOfBirth = "Vous ne remplissez pas les conditions pour accéder à ce site.";
   }
 
   else if ((Object.keys(errors.value).length === 0) && (validateEmail(cleanEmail)) && (validateNom(cleanNom)) && (validatePrenom(cleanPrenom)) && (validateWork(cleanWork))) {
@@ -197,8 +197,8 @@ async function Inscription() {
       name:cleanNom + " "+ cleanPrenom,
       work: cleanWork,
       dateOfBirth : dateOfBirth.value,
-
     }
+
     const api = axios.create({
       baseURL: 'https://api-yowl.coding-academy.website/api/v1',
       headers: {

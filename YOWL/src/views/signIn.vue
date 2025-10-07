@@ -61,7 +61,7 @@
 
             <p class="text-sm text-gray-700 text-center">
               Vous n'avez pas un compte?
-              <router-link to="signUp" class="text-brand-brown1 font-medium hover:underline text-green-600">Créer un compte ici</router-link>
+              <router-link to="/signUp" class="text-brand-brown1 font-medium hover:underline text-green-600">Créer un compte ici</router-link>
 
             </p>
           </form>
