@@ -34,9 +34,19 @@ export const useUserStore = defineStore("users", {
     pendingRequestsCount: (state) => state.friendRequests.length,
 
     searchUsers: (state) => (searchTerm) => {
-      if (!searchTerm) return state.users;
-      const term = searchTerm.toLowerCase();
-      return state.users.filter((user) => user.name.toLowerCase().includes(term));
+      let filtered = state.users.filter(
+        (user) =>
+          user._id !== state.currentUser?.id &&
+          !state.friends.some((friend) => friend._id === user._id) &&
+          !state.friendRequests.some((req) => req.user._id === user._id) &&
+          !state.sentRequests.some((req) => req.userId === user._id)
+      );
+
+      if (searchTerm) {
+        const term = searchTerm.toLowerCase();
+        filtered = filtered.filter((user) => user.name.toLowerCase().includes(term));
+      }
+      return filtered;
     },
 
     searchFriends: (state) => (searchTerm) => {
@@ -52,12 +62,29 @@ export const useUserStore = defineStore("users", {
     hasPendingRequest: (state) => (userId) => {
       return (
         state.friendRequests.some((req) => req.user._id === userId) ||
-        state.sentRequests.some((req) => req._id === userId)
+        state.sentRequests.some((req) => req.userId === userId)
+      );
+    },
+
+    hasSentRequest: (state) => (userId) => {
+      const localSentRequests = JSON.parse(localStorage.getItem("sentFriendRequests") || "[]");
+      return (
+        localSentRequests.includes(userId) ||
+        state.sentRequests.some((req) => req.userId === userId)
       );
     },
   },
 
   actions: {
+    initializeSentRequests() {
+      const localSentRequests = JSON.parse(localStorage.getItem("sentFriendRequests") || "[]");
+      this.sentRequests = localSentRequests.map((userId) => ({
+        _id: `local-${userId}`,
+        userId: userId,
+        name: this.users.find((u) => u._id === userId)?.name || "Utilisateur",
+      }));
+    },
+
     async fetchUsers() {
       this.isLoading = true;
       this.error = null;
@@ -97,42 +124,46 @@ export const useUserStore = defineStore("users", {
         role: user.role || "Membre",
       };
       this.isAuthenticated = true;
-      console.log("User set:", this.currentUser);
+//      console.log("User set:", this.currentUser);
     },
 
-    // async fetchCurrentUser() {
-    //   const token = localStorage.getItem("authToken");
-    //   if (token) {
-    //     api
-    //       .get("/me")
-    //       .then(({ data }) => {
-    //         console.log("API Response:", data.data);
-    //         this.setCurrentUser({
-    //           id: data.data.id,
-    //           name: data.data.name,
-    //           email: data.data.email,
-    //           phone: data.data.phone,
-    //           work: data.data.work,
-    //           bio: data.data.bio,
-    //           photo: data.data.photo,
-    //           dateOfBirth: data.data.dateOfBirth,
-    //         });
-    //       })
-    //       .catch((error) => {
-    //         console.error("Erreur chargement user:", error);
-    //         localStorage.removeItem("authToken");
-    //       });
-    //   }
-    // },
+    async fetchCurrentUser() {
+      const token = localStorage.getItem("authToken");
+      if (!token) return;
+
+      try {
+        const { data } = await api.get("/me");
+        this.setCurrentUser({
+          id: data.data.id,
+          name: data.data.name,
+          email: data.data.email,
+          phone: data.data.phone,
+          work: data.data.work,
+          bio: data.data.bio,
+          photo: data.data.photo,
+          dateOfBirth: data.data.dateOfBirth,
+        });
+      } catch (error) {
+        localStorage.removeItem("authToken");
+        this.currentUser = null;
+        this.isAuthenticated = false;
+      }
+    },
 
     async logout() {
       if (confirm("Êtes-vous sûr de vouloir vous déconnecter ?")) {
         localStorage.removeItem("authToken");
+        localStorage.removeItem("rememberEmail");
+        localStorage.removeItem("rememberChecked");
+        localStorage.removeItem("sentFriendRequests");
         this.currentUser = null;
         this.isAuthenticated = false;
         this.friends = [];
         this.friendRequests = [];
         this.sentRequests = [];
+
+        const router = await import("@/router");
+        router.default.push("/signIn");
       }
     },
 
@@ -150,7 +181,7 @@ export const useUserStore = defineStore("users", {
           payload.photo = userData.photo;
         }
 
-        console.log("Payload envoyé:", payload);
+//        console.log("Payload envoyé:", payload);
 
         const { data } = await api.put(`/users/${this.currentUser.id}`, payload);
 
@@ -186,7 +217,7 @@ export const useUserStore = defineStore("users", {
           bio: friend.bio,
           stats: {
             posts: friend.posts?.length || 0,
-            friends: data.data.count || 0,
+            friends: data.count || 0,
           },
         }));
       } catch (error) {
@@ -205,11 +236,11 @@ export const useUserStore = defineStore("users", {
         this.friendRequests = data.data.map((req) => ({
           _id: req.id,
           user: {
-            _id: req.sender.id,
-            name: req.sender.name,
-            work: req.sender.work || "Membre",
-            photo: req.sender.photo || "https://i.pravatar.cc/150?img=10",
-            bio: req.sender.bio,
+            _id: req.sender?.id || req.user_id,
+            name: req.sender?.name || req.name,
+            work: req.sender?.work || req.work || "Membre",
+            photo: req.sender?.photo || req.photo || "https://i.pravatar.cc/150?img=10",
+            bio: req.sender?.bio || req.bio,
           },
           sentAt: new Date(req.created_at),
         }));
@@ -224,6 +255,9 @@ export const useUserStore = defineStore("users", {
     addFriend(friend) {
       if (!this.isFriend(friend._id)) {
         this.friends.push(friend);
+        const localSentRequests = JSON.parse(localStorage.getItem("sentFriendRequests") || "[]");
+        const updatedRequests = localSentRequests.filter((id) => id !== friend._id);
+        localStorage.setItem("sentFriendRequests", JSON.stringify(updatedRequests));
       }
     },
 
@@ -248,13 +282,25 @@ export const useUserStore = defineStore("users", {
       try {
         const request = this.friendRequests.find((r) => r._id === requestId);
         if (request) {
-          await api.post(`/friends/accept/${requestId}`);
-          this.addFriend(request.user);
-          this.friendRequests = this.friendRequests.filter((r) => r._id !== requestId);
+          const response = await api.post("/friends/request", {
+            friend_id: request.user._id,
+          });
+
+          console.log("Réponse API friends/request:", response.data);
+
+          if (response.data.success) {
+            this.addFriend(request.user);
+            this.friendRequests = this.friendRequests.filter((r) => r._id !== requestId);
+
+            await Promise.all([this.loadFriends(), this.loadFriendRequests()]);
+
+            console.log("Demande d'ami acceptée avec succès !");
+          }
         }
       } catch (error) {
-        this.error = error.response?.data?.message || error.message;
-        console.error("Erreur lors de l'acceptation:", error);
+        console.error("Erreur lors de l'acceptation de la demande:", error);
+        this.error =
+          error.response?.data?.message || "Erreur lors de l'acceptation de la demande d'ami";
         throw error;
       } finally {
         this.isLoading = false;
@@ -267,9 +313,9 @@ export const useUserStore = defineStore("users", {
       try {
         await api.post(`/friends/reject/${requestId}`);
         this.friendRequests = this.friendRequests.filter((r) => r._id !== requestId);
+        await this.loadFriendRequests();
       } catch (error) {
         this.error = error.response?.data?.message || error.message;
-        console.error("Erreur lors du refus:", error);
         throw error;
       } finally {
         this.isLoading = false;
@@ -281,10 +327,18 @@ export const useUserStore = defineStore("users", {
       this.error = null;
       try {
         const { data } = await api.post("/friends/request", { friend_id: userId });
-        this.sentRequests.push(data.data);
+        this.sentRequests.push({
+          _id: data.data?.id || Date.now(),
+          userId: userId,
+          name: this.users.find((u) => u._id === userId)?.name || "Utilisateur",
+        });
+        const localSentRequests = JSON.parse(localStorage.getItem("sentFriendRequests") || "[]");
+        if (!localSentRequests.includes(userId)) {
+          localSentRequests.push(userId);
+          localStorage.setItem("sentFriendRequests", JSON.stringify(localSentRequests));
+        }
       } catch (error) {
         this.error = error.response?.data?.message || error.message;
-        console.error("Erreur lors de l'envoi de la demande:", error);
         throw error;
       } finally {
         this.isLoading = false;
