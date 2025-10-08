@@ -38,11 +38,7 @@
               @click="selectSearchResult(result)"
               class="w-full text-left px-3 py-2 rounded hover:bg-gray-50 flex items-center gap-3"
             >
-              <img
-                v-if="result.type === 'user'"
-                :src="result.photo"
-                class="w-8 h-8 rounded-full"
-              />
+              <img v-if="result.type === 'user'" :src="result.photo" class="w-8 h-8 rounded-full" />
               <div class="flex-1">
                 <p class="font-medium text-sm">{{ result.name }}</p>
                 <p class="text-xs text-gray-500">{{ result.subtitle }}</p>
@@ -201,7 +197,12 @@
           <button
             class="w-10 h-10 rounded-full bg-gray-100 flex items-center justify-center hover:bg-gray-200 transition hover:cursor-pointer"
           >
-            <svg class="w-5 h-5 text-gray-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <svg
+              class="w-5 h-5 text-gray-600"
+              fill="none"
+              stroke="currentColor"
+              viewBox="0 0 24 24"
+            >
               <path
                 stroke-linecap="round"
                 stroke-linejoin="round"
@@ -226,7 +227,9 @@
       class="fixed inset-0 backdrop-blur-sm bg-white/30 flex items-center justify-center z-50"
       @click.self="showPostModal = false"
     >
-      <div class="bg-white rounded-2xl shadow-xl max-w-2xl w-full mx-4 max-h-[90vh] overflow-y-auto">
+      <div
+        class="bg-white rounded-2xl shadow-xl max-w-2xl w-full mx-4 max-h-[90vh] overflow-y-auto"
+      >
         <div class="p-6 border-b border-gray-200 flex items-center justify-between">
           <h2 class="text-xl font-bold">Créer un post</h2>
           <button @click="showPostModal = false" class="text-gray-400 hover:text-gray-600">
@@ -283,7 +286,9 @@
           </div>
 
           <div class="flex items-center justify-between mt-4 pt-4 border-t border-gray-200">
-            <label class="flex items-center gap-2 text-gray-600 hover:text-purple-600 cursor-pointer">
+            <label
+              class="flex items-center gap-2 text-gray-600 hover:text-purple-600 cursor-pointer"
+            >
               <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path
                   stroke-linecap="round"
@@ -303,7 +308,7 @@
                 'px-6 py-2.5 rounded-lg font-medium transition',
                 newPost.description.trim()
                   ? 'bg-gradient-to-r from-purple-500 to-cyan-500 text-white hover:shadow-lg'
-                  : 'bg-gray-200 text-gray-400 cursor-not-allowed'
+                  : 'bg-gray-200 text-gray-400 cursor-not-allowed',
               ]"
             >
               Publier
@@ -340,21 +345,19 @@
 </template>
 
 <script setup>
-import { ref, onMounted } from 'vue';
-import { useUserStore } from '@/stores/UserStore';
-import { usePostStore } from '@/stores/PostsStore';
-import { useRouter } from 'vue-router';
-import { uploadImage } from '@/services/imageUpload';
+import { ref, onMounted } from "vue";
+import { useUserStore } from "@/stores/UserStore";
+import { usePostStore } from "@/stores/PostsStore";
+import { useRouter } from "vue-router";
+import { uploadImage } from "@/services/imageUpload";
 
 const isUploading = ref(false);
-
-
 
 const userStore = useUserStore();
 const postStore = usePostStore();
 const router = useRouter();
 
-const searchQuery = ref('');
+const searchQuery = ref("");
 const searchResults = ref([]);
 
 const showPostModal = ref(false);
@@ -363,10 +366,10 @@ const showNotifications = ref(false);
 const showProfileMenu = ref(false);
 
 const newPost = ref({
-  description: '',
-  link: '',
+  description: "",
+  link: "",
   image: null,
-  imagePreview: null
+  imagePreview: null,
 });
 
 // const notifications = ref([
@@ -407,42 +410,43 @@ function handleSearch() {
   const query = searchQuery.value.toLowerCase();
 
   const friendResults = userStore.friends
-    .filter(f => f.name.toLowerCase().includes(query))
-    .map(f => ({
+    .filter((f) => f.name.toLowerCase().includes(query))
+    .map((f) => ({
       id: f._id,
-      type: 'user',
+      type: "user",
       name: f.name,
       subtitle: f.work,
-      photo: f.photo
+      photo: f.photo,
     }));
 
   const postResults = postStore.posts
-    .filter(p =>
-      p.content.description.toLowerCase().includes(query) ||
-      (p.link && p.link.toLowerCase().includes(query)) ||
-      p.author.name.toLowerCase().includes(query)
+    .filter(
+      (p) =>
+        p.content.description.toLowerCase().includes(query) ||
+        (p.link && p.link.toLowerCase().includes(query)) ||
+        p.author.name.toLowerCase().includes(query)
     )
-    .map(p => ({
+    .map((p) => ({
       id: p._id,
-      type: 'post',
-      name: p.content.description.substring(0, 50) + '...',
+      type: "post",
+      name: p.content.description.substring(0, 50) + "...",
       subtitle: `Par ${p.author.name}`,
-      photo: p.author.photo
+      photo: p.author.photo,
     }));
 
   searchResults.value = [...friendResults, ...postResults].slice(0, 8);
 }
 
 function selectSearchResult(result) {
-  if (result.type === 'user') {
-    router.push('/friends');
-  } else if (result.type === 'post') {
+  if (result.type === "user") {
+    router.push("/friends");
+  } else if (result.type === "post") {
     postStore.setSearchQuery(searchQuery.value);
-    if (router.currentRoute.value.path !== '/') {
-      router.push('/');
+    if (router.currentRoute.value.path !== "/") {
+      router.push("/");
     }
   }
-  searchQuery.value = '';
+  searchQuery.value = "";
   searchResults.value = [];
 }
 
@@ -477,29 +481,29 @@ async function createPost() {
     const post = {
       author: {
         name: userStore.currentUserName,
-        work: userStore.currentUser?.work || 'Membre',
+        work: userStore.currentUser?.work || "Membre",
         photo: userStore.currentUserAvatar,
-        userId: userStore.currentUser?.id
+        userId: userStore.currentUser?.id,
       },
       content: {
         description: newPost.value.description,
-        image: imageUrl
+        image: imageUrl,
       },
-      link: newPost.value.link || null
+      link: newPost.value.link || null,
     };
 
     await postStore.addPost(post);
 
     newPost.value = {
-      description: '',
-      link: '',
+      description: "",
+      link: "",
       image: null,
-      imagePreview: null
+      imagePreview: null,
     };
     showPostModal.value = false;
   } catch (error) {
-    console.error('Erreur création post:', error);
-    alert('Erreur lors de la création du post');
+    console.error("Erreur création post:", error);
+    alert("Erreur lors de la création du post");
   } finally {
     isUploading.value = false;
   }
@@ -517,12 +521,11 @@ async function createPost() {
 function handleLogout() {
   showProfileMenu.value = false;
   userStore.logout();
-  router.push('/');
 }
 
 onMounted(() => {
-  document.addEventListener('click', (e) => {
-    if (!e.target.closest('.relative')) {
+  document.addEventListener("click", (e) => {
+    if (!e.target.closest(".relative")) {
       showNotifications.value = false;
       showProfileMenu.value = false;
     }
