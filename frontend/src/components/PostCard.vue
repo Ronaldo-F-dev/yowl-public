@@ -386,14 +386,10 @@ if(props.post.likes_users && UserStore.currentUserId){
 
   const valTab = Object.values(likersList)
   const userId = Object?.values(UserStore?.currentUserId)
-  console.log("valtab : ",valTab);
-  console.log("userId : ", userId);
 
       if(valTab.includes(parseInt(userId)))
       {
         isLiked.value = true
-        console.log('true');
-
       }
       else{
         console.log('false');
