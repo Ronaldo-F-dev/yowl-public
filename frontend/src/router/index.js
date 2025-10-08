@@ -68,20 +68,13 @@ router.beforeEach((to, _from, next) => {
   const userStore = useUserStore()
   const token = localStorage.getItem('authToken') || sessionStorage.getItem('authToken')
   
+  if (token && !userStore.isAuthenticated) {
+    userStore.isAuthenticated = true
+  }
+  
   if (to.meta.requiresAuth) {
-    if (!token) {
+    if (!token || !userStore.isAuthenticated) {
       next('/signin')
-      return
-    }
-    
-    if (!userStore.isAuthenticated) {
-      setTimeout(() => {
-        if (!userStore.isAuthenticated) {
-          next('/signin')
-        } else {
-          next()
-        }
-      }, 100)
       return
     }
   }

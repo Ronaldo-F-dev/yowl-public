@@ -137,11 +137,15 @@ export const useUserStore = defineStore("users", {
     async logout() {
       if (confirm("Êtes-vous sûr de vouloir vous déconnecter ?")) {
         localStorage.removeItem("authToken");
+        sessionStorage.removeItem("authToken");
         this.currentUser = null;
         this.isAuthenticated = false;
         this.friends = [];
         this.friendRequests = [];
         this.sentRequests = [];
+        
+        // Redirection vers la page de connexion
+        window.location.href = '/signin';
       }
     },
 
