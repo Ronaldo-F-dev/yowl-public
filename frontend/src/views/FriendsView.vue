@@ -81,8 +81,30 @@
 
           <div class="space-y-4">
             <template v-if="activeTab === 'allUsers'">
+              <div v-if="userStore.isLoading" class="flex justify-center py-12">
+                <svg
+                  class="animate-spin h-8 w-8 text-purple-600"
+                  xmlns="http://www.w3.org/2000/svg"
+                  fill="none"
+                  viewBox="0 0 24 24"
+                >
+                  <circle
+                    class="opacity-25"
+                    cx="12"
+                    cy="12"
+                    r="10"
+                    stroke="currentColor"
+                    stroke-width="4"
+                  ></circle>
+                  <path
+                    class="opacity-75"
+                    fill="currentColor"
+                    d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"
+                  ></path>
+                </svg>
+              </div>
               <div
-                v-if="userStore.searchUsers(searchQuery).length === 0"
+                v-else-if="userStore.searchUsers(searchQuery).length === 0"
                 class="text-center py-12 text-gray-500 bg-white rounded-2xl"
               >
                 <p class="text-lg">Aucun Utilisateur trouvé</p>
@@ -92,6 +114,7 @@
               </div>
 
               <UserCard
+                v-else
                 v-for="user in userStore.searchUsers(searchQuery)"
                 :key="user._id"
                 :user="user"
@@ -99,8 +122,30 @@
               />
             </template>
             <template v-if="activeTab === 'all'">
+              <div v-if="userStore.isLoading" class="flex justify-center py-12">
+                <svg
+                  class="animate-spin h-8 w-8 text-purple-600"
+                  xmlns="http://www.w3.org/2000/svg"
+                  fill="none"
+                  viewBox="0 0 24 24"
+                >
+                  <circle
+                    class="opacity-25"
+                    cx="12"
+                    cy="12"
+                    r="10"
+                    stroke="currentColor"
+                    stroke-width="4"
+                  ></circle>
+                  <path
+                    class="opacity-75"
+                    fill="currentColor"
+                    d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"
+                  ></path>
+                </svg>
+              </div>
               <div
-                v-if="userStore.searchFriends(searchQuery).length === 0"
+                v-else-if="userStore.searchFriends(searchQuery).length === 0"
                 class="text-center py-12 text-gray-500 bg-white rounded-2xl"
               >
                 <p class="text-lg">Aucun ami trouvé</p>
@@ -110,6 +155,7 @@
               </div>
 
               <FriendCard
+                v-else
                 v-for="friend in userStore.searchFriends(searchQuery)"
                 :key="friend._id"
                 :friend="friend"
@@ -118,14 +164,37 @@
             </template>
 
             <template v-if="activeTab === 'requests'">
+              <div v-if="userStore.isLoading" class="flex justify-center py-12">
+                <svg
+                  class="animate-spin h-8 w-8 text-purple-600"
+                  xmlns="http://www.w3.org/2000/svg"
+                  fill="none"
+                  viewBox="0 0 24 24"
+                >
+                  <circle
+                    class="opacity-25"
+                    cx="12"
+                    cy="12"
+                    r="10"
+                    stroke="currentColor"
+                    stroke-width="4"
+                  ></circle>
+                  <path
+                    class="opacity-75"
+                    fill="currentColor"
+                    d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"
+                  ></path>
+                </svg>
+              </div>
               <div
-                v-if="userStore.friendRequests.length === 0"
+                v-else-if="userStore.friendRequests.length === 0"
                 class="text-center py-12 text-gray-500 bg-white rounded-2xl"
               >
                 <p class="text-lg">Aucune demande en attente</p>
               </div>
 
               <FriendCard
+                v-else
                 v-for="request in userStore.friendRequests"
                 :key="request._id"
                 :friend="request.user"
@@ -178,18 +247,36 @@
             </div>
           </div>
 
-          <div class="grid grid-cols-2 gap-4 mb-6 p-4 bg-gray-50 rounded-lg">
+          <div class="flex justify-center mb-6 p-4 bg-gray-50 rounded-lg">
             <div class="text-center">
-              <p class="text-2xl font-bold text-purple-600">
-                {{ selectedProfile.stats?.posts || 0 }}
-              </p>
-              <p class="text-sm text-gray-500">Posts</p>
-            </div>
-            <div class="text-center">
-              <p class="text-2xl font-bold text-purple-600">
-                {{ selectedProfile.stats?.friends || 0 }}
-              </p>
-              <p class="text-sm text-gray-500">Amis</p>
+              <div v-if="isLoadingProfile" class="flex justify-center">
+                <svg
+                  class="animate-spin h-6 w-6 text-purple-600"
+                  xmlns="http://www.w3.org/2000/svg"
+                  fill="none"
+                  viewBox="0 0 24 24"
+                >
+                  <circle
+                    class="opacity-25"
+                    cx="12"
+                    cy="12"
+                    r="10"
+                    stroke="currentColor"
+                    stroke-width="4"
+                  ></circle>
+                  <path
+                    class="opacity-75"
+                    fill="currentColor"
+                    d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"
+                  ></path>
+                </svg>
+              </div>
+              <div v-else>
+                <p class="text-2xl font-bold text-purple-600">
+                  {{ selectedProfile.stats?.posts || 0 }}
+                </p>
+                <p class="text-sm text-gray-500">Posts</p>
+              </div>
             </div>
           </div>
 
@@ -214,16 +301,60 @@
             <button
               v-if="!userStore.isFriend(selectedProfile._id)"
               @click="sendFriendRequest(selectedProfile._id)"
-              class="flex-1 px-6 py-3 bg-gradient-to-r from-purple-500 to-cyan-500 text-white rounded-lg hover:shadow-lg transition font-medium"
+              :disabled="isLoadingFriendAction"
+              class="flex-1 px-6 py-3 bg-gradient-to-r from-purple-500 to-cyan-500 text-white rounded-lg hover:shadow-lg transition font-medium disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center"
             >
-              Ajouter comme ami
+              <svg
+                v-if="isLoadingFriendAction"
+                class="animate-spin -ml-1 mr-2 h-4 w-4 text-white"
+                xmlns="http://www.w3.org/2000/svg"
+                fill="none"
+                viewBox="0 0 24 24"
+              >
+                <circle
+                  class="opacity-25"
+                  cx="12"
+                  cy="12"
+                  r="10"
+                  stroke="currentColor"
+                  stroke-width="4"
+                ></circle>
+                <path
+                  class="opacity-75"
+                  fill="currentColor"
+                  d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"
+                ></path>
+              </svg>
+              {{ isLoadingFriendAction ? "Envoi..." : "Ajouter comme ami" }}
             </button>
             <button
               v-else
               @click="removeFriend(selectedProfile._id)"
-              class="flex-1 px-6 py-3 bg-gray-100 text-gray-600 rounded-lg hover:bg-gray-200 transition font-medium"
+              :disabled="isLoadingFriendAction"
+              class="flex-1 px-6 py-3 bg-gray-100 text-gray-600 rounded-lg hover:bg-gray-200 transition font-medium disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center"
             >
-              Retirer des amis
+              <svg
+                v-if="isLoadingFriendAction"
+                class="animate-spin -ml-1 mr-2 h-4 w-4 text-gray-600"
+                xmlns="http://www.w3.org/2000/svg"
+                fill="none"
+                viewBox="0 0 24 24"
+              >
+                <circle
+                  class="opacity-25"
+                  cx="12"
+                  cy="12"
+                  r="10"
+                  stroke="currentColor"
+                  stroke-width="4"
+                ></circle>
+                <path
+                  class="opacity-75"
+                  fill="currentColor"
+                  d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"
+                ></path>
+              </svg>
+              {{ isLoadingFriendAction ? "Suppression..." : "Retirer des amis" }}
             </button>
             <button
               class="px-6 py-3 bg-purple-100 text-purple-600 rounded-lg hover:bg-purple-200 transition font-medium"
@@ -245,6 +376,7 @@ import Header from "@/components/HeaderHome.vue";
 import FriendCard from "@/components/FriendCard.vue";
 import { useUserStore } from "@/stores/UserStore";
 import { useSettingsStore } from "@/stores/SettingsStore";
+import { getUserById } from "@/services/api";
 import UserCard from "@/components/UserCard.vue";
 
 const userStore = useUserStore();
@@ -252,26 +384,68 @@ const settingsStore = useSettingsStore();
 const searchQuery = ref("");
 const activeTab = ref("all");
 const selectedProfile = ref(null);
+const isLoadingProfile = ref(false);
+const isLoadingFriendAction = ref(false);
 
-function sendFriendRequest(userId) {
-  userStore.sendFriendRequest(userId);
-  selectedProfile.value = null;
-  alert("Demande d'ami envoyée !");
-}
-
-function removeFriend(friendId) {
-  if (confirm("Êtes-vous sûr de vouloir retirer cet ami ?")) {
-    userStore.removeFriend(friendId);
+async function sendFriendRequest(userId) {
+  isLoadingFriendAction.value = true;
+  try {
+    await userStore.sendFriendRequest(userId);
     selectedProfile.value = null;
+    alert("Demande d'ami envoyée !");
+  } catch (error) {
+    if (error.status === 422) {
+      alert("Vous avez déjà envoyé une demande d'ami à cet utilisateur.");
+    } else {
+      alert("Erreur lors de l'invitation.");
+    }
+  } finally {
+    isLoadingFriendAction.value = false;
   }
 }
 
-function viewFriendProfile(friend) {
-  selectedProfile.value = {
-    ...friend,
-    stats: friend.stats,
-    bio: friend.bio || "Aucune biographie disponible",
-  };
+async function removeFriend(friendId) {
+  if (confirm("Êtes-vous sûr de vouloir retirer cet ami ?")) {
+    isLoadingFriendAction.value = true;
+    try {
+      await userStore.removeFriend(friendId);
+      selectedProfile.value = null;
+    } catch (error) {
+      console.error("Erreur lors de la suppression:", error);
+      alert("Erreur lors de la suppression de l'ami");
+    } finally {
+      isLoadingFriendAction.value = false;
+    }
+  }
+}
+
+async function viewFriendProfile(friend) {
+  isLoadingProfile.value = true;
+  try {
+    const userResponse = await getUserById(friend._id);
+
+    const postsCount =
+      userResponse.success && userResponse.data.posts ? userResponse.data.posts.length : 0;
+
+    selectedProfile.value = {
+      ...friend,
+      stats: {
+        posts: postsCount,
+      },
+      bio: friend.bio || userResponse.data?.bio || "Aucune biographie disponible",
+    };
+  } catch (error) {
+    console.error("Erreur lors du chargement du profil:", error);
+    selectedProfile.value = {
+      ...friend,
+      stats: {
+        posts: 0,
+      },
+      bio: friend.bio || "Aucune biographie disponible",
+    };
+  } finally {
+    isLoadingProfile.value = false;
+  }
 }
 
 if (typeof window !== "undefined") {
