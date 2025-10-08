@@ -2,9 +2,7 @@
   <div class="bg-gradient-to-br from-pink-50 via-purple-50 to-blue-50 h-screen">
     <Header />
     <div class="flex h-[calc(100vh-77px)]">
-      <SideBarLeft
-      @logout="handlelogout"
-      />
+      <SideBarLeft @logout="handlelogout" />
 
       <main class="flex-1 overflow-y-auto">
         <div class="max-w-4xl mx-auto py-6 px-4">
@@ -122,9 +120,16 @@
                           alt="Avatar"
                           class="w-20 h-20 rounded-full object-cover"
                         />
-                        <label class="px-4 py-2 bg-purple-100 text-purple-600 rounded-lg hover:bg-purple-200 transition font-medium text-sm hover:cursor-pointer">
+                        <label
+                          class="px-4 py-2 bg-purple-100 text-purple-600 rounded-lg hover:bg-purple-200 transition font-medium text-sm hover:cursor-pointer"
+                        >
                           Changer la photo
-                          <input type="file" accept="image/*" @change="handleAvatarUpload" class="hidden" />
+                          <input
+                            type="file"
+                            accept="image/*"
+                            @change="handleAvatarUpload"
+                            class="hidden"
+                          />
                         </label>
                         <button
                           v-if="avatarPreview"
@@ -441,17 +446,15 @@
 </template>
 
 <script setup>
-import { ref, onMounted, reactive } from "vue";
+import { ref, onMounted, reactive, watch } from "vue";
 import SideBarLeft from "@/components/SidebarLeft.vue";
 import SidebarRight from "@/components/SidebarRight.vue";
 import Header from "@/components/HeaderHome.vue";
 import { useSettingsStore } from "@/stores/SettingsStore";
 import { useUserStore } from "@/stores/UserStore";
-import { uploadImage } from '@/services/imageUpload';
-
+import { uploadImage } from "@/services/imageUpload";
 
 const isSaving = ref(false);
-
 
 const settingsStore = useSettingsStore();
 const userStore = useUserStore();
@@ -460,37 +463,56 @@ const activeTab = ref("profile");
 const avatarPreview = ref(null);
 const avatarFile = ref(null);
 
-
 const editedProfile = reactive({
-  firstName: userStore.currentUser?.firstName || "",
-  lastName: userStore.currentUser?.lastName || "",
-  email: userStore.currentUser?.email || "",
-  phone: userStore.currentUser?.phone || "",
-  bio: userStore.currentUser?.bio || "",
-  work: userStore.currentUser?.work || "",
+  firstName: "",
+  lastName: "",
+  email: "",
+  phone: "",
+  bio: "",
+  work: "",
 });
-console.log(editedProfile);
 
+function initializeProfile() {
+  if (userStore.currentUser) {
+    editedProfile.firstName = userStore.currentUser.firstName || "";
+    editedProfile.lastName = userStore.currentUser.lastName || "";
+    editedProfile.email = userStore.currentUser.email || "";
+    editedProfile.phone = userStore.currentUser.phone || "";
+    editedProfile.bio = userStore.currentUser.bio || "";
+    editedProfile.work = userStore.currentUser.work || "";
+  }
+}
 
-function handlelogout(){
-    editedProfile.value = {
+function handlelogout() {
+  Object.assign(editedProfile, {
     firstName: "",
     lastName: "",
     email: "",
     phone: "",
     bio: "",
     work: "",
-  };
+  });
 }
 
-onMounted(async() => {
+watch(
+  () => userStore.currentUser,
+  (newUser) => {
+    if (newUser) {
+      initializeProfile();
+    }
+  },
+  { immediate: true }
+);
+
+onMounted(async () => {
+  await userStore.fetchCurrentUser();
   await settingsStore.loadSettings();
 });
 
 function handleAvatarUpload(event) {
   const file = event.target.files[0];
   if (file) {
-    avatarFile.value = file; 
+    avatarFile.value = file;
 
     const reader = new FileReader();
     reader.onload = (e) => {
@@ -509,7 +531,7 @@ async function saveProfile() {
   isSaving.value = true;
 
   try {
-    const updates = { ...editedProfile.value };
+    const updates = { ...editedProfile };
 
     if (avatarFile.value) {
       updates.photo = await uploadImage(avatarFile.value);
@@ -521,7 +543,7 @@ async function saveProfile() {
     avatarFile.value = null;
     alert("Profil mis à jour avec succès !");
   } catch (error) {
-    console.error('Erreur mise à jour:', error);
+    console.error("Erreur mise à jour:", error);
     alert("Erreur lors de la mise à jour du profil");
   } finally {
     isSaving.value = false;
@@ -529,14 +551,7 @@ async function saveProfile() {
 }
 
 function cancelProfileEdit() {
-  editedProfile.value = {
-    firstName: userStore.currentUser?.firstName || "",
-    lastName: userStore.currentUser?.lastName || "",
-    email: userStore.currentUser?.email || "",
-    phone: userStore.currentUser?.phone || "",
-    bio: userStore.currentUser?.bio || "",
-    work: userStore.currentUser?.work || "",
-  };
+  initializeProfile();
   removeAvatar();
 }
 
@@ -554,7 +569,7 @@ function changeTheme(theme) {
 }
 
 function saveDisplaySettings() {
-  console.log("Paramètres d\'affichage sauvegardés:", settingsStore.display);
+  console.log("Paramètres d'affichage sauvegardés:", settingsStore.display);
 }
 
 function resetSettings() {
