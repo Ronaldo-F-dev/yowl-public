@@ -1,5 +1,5 @@
 <template>
-  <div class="w-80 bg-white border-l border-gray-200 p-6">
+  <div class="h-screen bg-white border-l border-gray-200 p-6">
     <div class="mb-6">
       <h2 class="text-xl font-bold text-gray-900 mb-4">Hashtags populaires</h2>
 

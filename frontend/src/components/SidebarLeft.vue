@@ -1,8 +1,14 @@
 
 
 <template>
-  <aside class="w-auto max-w-70 bg-white border-r border-gray-200 p-4 flex flex-col">
-    <nav class="space-y-2 flex-2">
+  <aside class="h-screen bg-white flex flex-col">
+    <div class="p-4.5 border-b border-gray-200">
+      <div class="flex items-center">
+        <img src="/src/assets/Logo YOWL.png" alt="YOWL" class="h-10 w-auto" />
+      </div>
+    </div>
+
+    <nav class="flex-1 p-4 space-y-2">
       <button
         @click="navigateTo('/')"
         :class="[
@@ -88,34 +94,37 @@
       </button>
     </nav>
 
-    <div class="flex items-center gap-3 p-3 border-t border-gray-200 mt-auto">
-      <img
-        :src="userStore.currentUserAvatar"
-        alt="Avatar"
-        class="w-10 h-10 rounded-full object-cover"
-      />
-      <div class="flex-1">
-        <p class="text-sm font-semibold text-gray-800">
-          {{ userStore.currentUserName }}
-        </p>
-        <p class="text-xs text-gray-500">
-          {{ userStore.currentUser?.work || 'Membre' }}
-        </p>
+    <!-- Profil utilisateur en bas -->
+    <div class="p-4 border-t border-gray-200">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-full bg-gradient-to-r from-orange-400 to-red-400 flex items-center justify-center">
+          <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"></path>
+          </svg>
+        </div>
+        <div class="flex-1">
+          <p class="text-sm font-semibold text-gray-800">
+            {{ userStore.currentUserName }}
+          </p>
+          <p class="text-xs text-gray-500">
+            {{ userStore.currentUser?.work || 'Membre' }}
+          </p>
+        </div>
+        <button
+          @click="logout"
+          class="hover:text-red-500 transition hover:cursor-pointer"
+          title="Déconnexion"
+        >
+          <svg class="w-5 h-5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              stroke-width="2"
+              d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"
+            ></path>
+          </svg>
+        </button>
       </div>
-      <button
-        @click="logout"
-        class="hover:text-red-500 transition hover:cursor-pointer"
-        title="Déconnexion"
-      >
-        <svg class="w-5 h-5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-          <path
-            stroke-linecap="round"
-            stroke-linejoin="round"
-            stroke-width="2"
-            d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"
-          ></path>
-        </svg>
-      </button>
     </div>
   </aside>
 </template>

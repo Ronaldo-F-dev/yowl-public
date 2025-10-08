@@ -1,68 +1,99 @@
 <template>
-  <div class="relative min-h-screen flex items-center justify-center bg-green-200 overflow-hidden">
+  <div class="relative min-h-screen flex items-center justify-center bg-gradient-to-br from-green-200 via-blue-100 to-purple-200 overflow-hidden">
+    <div class="absolute -top-40 -left-40 w-96 h-96 bg-gradient-to-r from-yellow-300/30 to-orange-400/30 rounded-full blur-3xl animate-[pulse_8s_ease-in-out_infinite]"></div>
+    <div class="absolute top-20 right-20 w-72 h-72 bg-gradient-to-r from-pink-300/30 to-red-400/30 rounded-full blur-3xl animate-[spin_20s_linear_infinite]"></div>
+    <div class="absolute bottom-10 left-2/3 w-100 h-100 bg-gradient-to-r from-blue-300/30 to-purple-400/30 rounded-full blur-3xl animate-[bounce_10s_infinite]"></div>
+    <div class="absolute top-1/2 left-1/4 w-64 h-64 bg-gradient-to-r from-green-300/20 to-teal-400/20 rounded-full blur-2xl animate-[float_6s_ease-in-out_infinite]"></div>
 
-    <div
-      class="absolute -top-40 -left-40 w-96 h-96 bg-white/40 rounded-full blur-3xl animate-[pulse_8s_ease-in-out_infinite]">
-    </div>
-    <div
-      class="absolute top-20 right-20 w-72 h-72 bg-white/40 rounded-full blur-3xl animate-[spin_20s_linear_infinite]">
-    </div>
-    <div
-      class="absolute bottom-10 left-2/3 w-100 h-100 bg-white/40 rounded-full blur-3xl animate-[bounce_10s_infinite]">
-    </div>
-
-    <section class="relative w-full max-w-6xl p-1">
+    <section class="relative w-full max-w-4xl p-1">
       <div
-        class="backdrop-blur-2xl bg-white/10 rounded-3xl shadow-2xl border border-white/20 flex flex-col md:flex-row overflow-hidden motion-safe:animate-[fadeInUp_1s_ease-out]">
+        class="backdrop-blur-2xl bg-white/10 rounded-3xl border border-white/20 flex flex-col md:flex-row overflow-hidden motion-safe:animate-[fadeInUp_1s_ease-out]">
 
         <div class="hidden md:block md:w-1/2">
           <img src="/jeune.jpg" alt="jeune homme en tenue orange"
             class="h-full w-full object-cover rounded-l-3xl saturate-150 hover:scale-105 transition-transform duration-700 ease-in-out">
         </div>
 
-        <section class="flex-1 p-10 flex flex-col justify-center bg-orange-100 blur-1xl">
-          <h2 class="text-4xl font-bold tracking-tight text-orange-900 sm:text-5xl mb-15">YOWL</h2>
+        <section class="flex-1 p-8 md:p-12 flex flex-col justify-center bg-gradient-to-br from-orange-50/90 to-yellow-50/90 backdrop-blur-sm">
+          <div class="text-center mb-8">
+            <h2 class="text-5xl md:text-6xl font-bold tracking-tight bg-gradient-to-r from-orange-600 to-red-600 bg-clip-text text-transparent mb-4">
+              YOWL
+            </h2>
+            <div class="w-16 h-1 bg-gradient-to-r from-orange-400 to-red-400 mx-auto rounded-full"></div>
+          </div>
 
-          <div class="text-center mb-10">
-            <h4 class="text-3xl sm:text-3xl font-semibold text-orange-900">Se connecter</h4>
-            <p class="mt-10 text-lg font-semibold text-orange-900">Rejoins la communauté pour partager ton vibe</p>
+          <div class="text-center mb-8">
+            <h4 class="text-2xl md:text-3xl font-bold text-gray-800 mb-3">Bienvenue de retour !</h4>
+            <p class="text-gray-600 text-base md:text-lg">Rejoins la communauté pour partager ton vibe</p>
           </div>
 
           <form @submit.prevent="SeConnecter" method="POST" class="space-y-6">
-            <div>
-              <label for="email" class="block text-md font-bold text-orange-900">Email</label>
-              <input v-model="email" type="email" name="email" id="email" autocomplete="email" placeholder="Votre email"
-                class="mt-2 block w-full rounded-xl bg-white/60 px-4 py-3 text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-pink-400 transition"
-                required />
+            <div class="space-y-2">
+              <label for="email" class="block text-sm font-semibold text-gray-700">Email</label>
+              <div class="relative">
+                <input v-model="email" type="email" name="email" id="email" autocomplete="email" placeholder="Votre email"
+                  class="w-full rounded-xl bg-white/80 backdrop-blur-sm px-4 py-3 text-gray-800 placeholder-gray-500 border border-gray-200/50 focus:outline-none focus:ring-2 focus:ring-orange-400 focus:border-transparent transition-all duration-300"
+                  required />
+                <div class="absolute inset-y-0 right-0 flex items-center pr-3">
+                  <svg class="w-5 h-5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 12a4 4 0 10-8 0 4 4 0 008 0zm0 0v1.5a2.5 2.5 0 005 0V12a9 9 0 10-9 9m4.5-1.206a8.959 8.959 0 01-4.5 1.207"></path>
+                  </svg>
+                </div>
+                    </div>
+                  </div>
+
+            <div class="space-y-2">
+              <label for="password" class="block text-sm font-semibold text-gray-700">Mot de passe</label>
+              <div class="relative">
+                <input v-model="password" type="password" name="password" id="password" autocomplete="current-password"
+                  placeholder="Votre mot de passe"
+                  class="w-full rounded-xl bg-white/80 backdrop-blur-sm px-4 py-3 text-gray-800 placeholder-gray-500 border border-gray-200/50 focus:outline-none focus:ring-2 focus:ring-orange-400 focus:border-transparent transition-all duration-300"
+                  required />
+                <div class="absolute inset-y-0 right-0 flex items-center pr-3">
+                  <svg class="w-5 h-5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"></path>
+                  </svg>
+                </div>
+                    </div>
+                  </div>
+
+            <div class="flex items-center justify-between">
+              <div class="flex items-center gap-3">
+                <input id="remember" v-model="remember" name="remember" type="checkbox"
+                  class="h-4 w-4 rounded border-gray-300 text-orange-500 focus:ring-orange-400 focus:ring-2" />
+                <label for="remember" class="text-sm text-gray-600 font-medium">Se souvenir de moi</label>
+              </div>
+              <router-link to="/resetPassword" class="text-sm text-orange-600 font-medium hover:text-orange-700 hover:underline transition-colors">
+                Mot de passe oublié ?
+              </router-link>
             </div>
 
-            <div>
-              <label for="password" class="block text-md font-bold text-orange-900">Mot de passe</label>
-              <input v-model="password" type="password" name="password" id="password" autocomplete="current-password"
-                placeholder="********"
-                class="mt-2 block w-full rounded-xl bg-white/60 px-4 py-3 text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-pink-400 transition"
-                required />
+            <div v-if="errors.general" class="bg-red-50 border border-red-200 rounded-lg p-3 text-red-600 text-sm text-center">
+              {{ errors.general }}
             </div>
 
-            <div class="flex items-center gap-3">
-              <input id="remember" name="remember" type="checkbox"
-                class="h-4 w-4 rounded border-gray-600 bg-gray-800 text-pink-400 focus:ring-pink-50" />
-              <label for="remember" class="text-sm text-orange-900">Se souvenir de moi</label>
-            </div>
-
-            <div class="text-right">
-              <router-link to="/resetPassword" class="text-sm text-orange-900 font-medium hover:underline transition"> Mot de passe oublié ? </router-link>
-            </div>
-
-            <button type="submit"
-              class="w-full rounded-xl bg-gradient-to-r from-yellow-300 via-red-500 to-yellow-300 px-4 py-3 text-white font-semibold shadow-lg hover:opacity-90 focus:ring-2 focus:ring-indigo-300 transform hover:scale-[1.03] transition duration-300">
-              Se connecter
+            <button type="submit" :disabled="loading"
+              class="w-full rounded-xl bg-gradient-to-r from-orange-500 to-red-500 hover:from-orange-600 hover:to-red-600 px-6 py-3 text-white font-semibold focus:ring-2 focus:ring-orange-400 focus:ring-offset-2 transition-all duration-300 disabled:opacity-50 disabled:cursor-not-allowed">
+              <span v-if="loading" class="flex items-center justify-center gap-2">
+                <svg class="animate-spin h-4 w-4" fill="none" viewBox="0 0 24 24">
+                  <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                  <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                </svg>
+                Connexion en cours...
+              </span>
+              <span v-else class="flex items-center justify-center gap-2">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 16l-4-4m0 0l4-4m-4 4h14m-5 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h7a3 3 0 013 3v1"></path>
+                </svg>
+                Se connecter
+              </span>
             </button>
 
-            <p class="text-sm text-gray-700 text-center">
-              Vous n'avez pas un compte?
-              <router-link to="signUp" class="text-brand-brown1 font-medium hover:underline text-green-600">Créer unncompte ici</router-link>
-
+            <p class="text-sm text-gray-600 text-center">
+              Vous n'avez pas de compte ?
+              <router-link to="signUp" class="text-orange-600 font-semibold hover:text-orange-700 hover:underline transition-colors">
+                Créer un compte ici
+              </router-link>
             </p>
           </form>
         </section>
@@ -76,7 +107,9 @@ import { ref, onMounted } from "vue";
 import axios from "axios";
 import router from "@/router";
 
+import { useUserStore } from "@/stores/UserStore";
 const email = ref("");
+const userStore = useUserStore();
 const password = ref("");
 const remember = ref(false); 
 const errors = ref({});
@@ -111,27 +144,28 @@ async function SeConnecter() {
   }
 
   try {
-    const response = await axios.post("/api/login", {
+    const response = await axios.post("https://api-yowl.coding-academy.website/api/v1/login", {
       email: cleanEmail,
       password: cleanPassword,
     });
 
-    if (response.data?.token) {
+    if (response.data?.success && response.data?.data?.token) {
       if (remember.value) {
-        localStorage.setItem("userToken", response.data.token);
+        localStorage.setItem("authToken", response.data.data.token);
         localStorage.setItem("rememberEmail", cleanEmail);
         localStorage.setItem("rememberChecked", true);
       } 
       else {
-        sessionStorage.setItem("userToken", response.data.token);
+        sessionStorage.setItem("authToken", response.data.data.token);
         localStorage.removeItem("rememberEmail");
         localStorage.removeItem("rememberChecked");
       }
 
+      userStore.isAuthenticated = true;
       router.push("/home");
     } 
-    else if (response.data?.error === "invalid_credentials") {
-      errors.value.general = "Email ou mot de passe incorrect.";
+    else if (response.data?.message) {
+      errors.value.general = response.data.message;
     } 
     else {
       throw new Error("Réponse du serveur invalide.");
@@ -168,3 +202,29 @@ onMounted(() => {
   }
 });
 </script>
+
+<style scoped>
+@keyframes float {
+  0%, 100% { transform: translateY(0px) rotate(0deg); }
+  50% { transform: translateY(-20px) rotate(5deg); }
+}
+
+.animate-float {
+  animation: float 6s ease-in-out infinite;
+}
+
+@keyframes fadeInUp {
+  from {
+    opacity: 0;
+    transform: translateY(30px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.motion-safe\:animate-\[fadeInUp_1s_ease-out\] {
+  animation: fadeInUp 1s ease-out;
+}
+</style>

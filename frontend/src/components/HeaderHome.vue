@@ -1,15 +1,15 @@
 <template>
   <header
-    class="bg-white border-b border-gray-200 px-8 py-4 flex justify-between items-center sticky top-0 z-10"
+    class="bg-white border-b border-gray-200 px-4 lg:px-8 py-4 flex justify-between items-center"
   >
-    <div class="flex max-w-xl gap-20 mx-auto">
-      <div class="relative">
+    <div class="hidden lg:flex flex-1 max-w-xl">
+      <div class="relative w-full">
         <input
           v-model="searchQuery"
           @input="handleSearch"
           type="text"
           placeholder="Rechercher des sujets, personnes ..."
-          class="w-xl pl-4 pr-10 py-2.5 rounded-full bg-gray-100 border border-gray-200 focus:outline-none focus:ring-2 focus:ring-purple-500 focus:bg-white text-sm"
+          class="w-full pl-4 pr-10 py-2.5 rounded-full bg-gray-100 border border-gray-200 focus:outline-none focus:ring-2 focus:ring-purple-500 focus:bg-white text-sm"
         />
         <svg
           class="w-5 h-5 text-gray-400 absolute right-3 top-1/2 -translate-y-1/2 hover:cursor-pointer"
@@ -57,170 +57,29 @@
           <p class="text-sm text-gray-500 text-center">Aucun résultat trouvé</p>
         </div>
       </div>
-
-      <button
-        @click="showPostModal = true"
-        class="bg-gradient-to-r from-purple-500 to-cyan-500 text-white px-6 py-2.5 rounded-full font-medium flex items-center gap-2 hover:shadow-lg transition hover:cursor-pointer"
-      >
-        <span>Poster</span>
-        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-          <path
-            stroke-linecap="round"
-            stroke-linejoin="round"
-            stroke-width="2"
-            d="M12 4v16m8-8H4"
-          ></path>
-        </svg>
-      </button>
     </div>
 
-    <div class="flex items-center gap-4 ml-8 justify-end">
-      <div class="flex gap-4">
-        <div class="mr-16 relative">
-          <button @click="showProfileMenu = !showProfileMenu">
-            <img
-              :src="userStore.currentUserAvatar"
-              alt="Avatar"
-              class="w-10 h-10 rounded-full object-cover hover:ring-2 hover:ring-purple-500 transition"
-            />
-          </button>
+    <button
+      @click="showPostModal = true"
+      class="bg-gradient-to-r from-orange-500 to-red-500 text-white px-4 py-2 rounded-full font-medium flex items-center gap-2 hover:shadow-lg transition hover:cursor-pointer"
+    >
+      <span>Poster</span>
+      <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <path
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          stroke-width="2"
+          d="M12 4v16m8-8H4"
+        ></path>
+      </svg>
+    </button>
 
-          <!-- Menu profil -->
-          <div
-            v-if="showProfileMenu"
-            class="absolute right-0 mt-2 w-56 bg-white rounded-lg shadow-lg border border-gray-200 py-2"
-          >
-            <router-link
-              to="/settings"
-              @click="showProfileMenu = false"
-              class="block px-4 py-2 hover:bg-gray-50 text-sm"
-            >
-              <div class="flex items-center gap-2">
-                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path
-                    stroke-linecap="round"
-                    stroke-linejoin="round"
-                    stroke-width="2"
-                    d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"
-                  ></path>
-                </svg>
-                Mon profil
-              </div>
-            </router-link>
-            <button
-              @click="handleLogout"
-              class="w-full text-left px-4 py-2 hover:bg-gray-50 text-sm text-red-600"
-            >
-              <div class="flex items-center gap-2">
-                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path
-                    stroke-linecap="round"
-                    stroke-linejoin="round"
-                    stroke-width="2"
-                    d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"
-                  ></path>
-                </svg>
-                Se déconnecter
-              </div>
-            </button>
-          </div>
-        </div>
+    <button class="lg:hidden p-2 text-gray-600 hover:text-purple-600 transition">
+      <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path>
+      </svg>
+    </button>
 
-        <!-- <button
-          @click="showMessagesModal = true"
-          class="w-10 h-10 rounded-full bg-gray-100 flex items-center justify-center hover:bg-gray-200 transition hover:cursor-pointer"
-        >
-          <svg class="w-5 h-5 text-gray-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path
-              stroke-linecap="round"
-              stroke-linejoin="round"
-              stroke-width="2"
-              d="M8 10h.01M12 10h.01M16 10h.01M9 16H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-5l-5 5v-5z"
-            ></path>
-          </svg>
-        </button>
-
-        <button
-          @click="showNotifications = !showNotifications"
-          class="relative w-10 h-10 rounded-full bg-gray-100 flex items-center justify-center hover:bg-gray-200 transition hover:cursor-pointer"
-        >
-          <svg class="w-5 h-5 text-gray-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path
-              stroke-linecap="round"
-              stroke-linejoin="round"
-              stroke-width="2"
-              d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"
-            ></path>
-          </svg>
-          <span
-            v-if="unreadNotifications > 0"
-            class="absolute -top-1 -right-1 w-5 h-5 bg-red-500 text-white text-xs font-bold rounded-full flex items-center justify-center"
-          >
-            {{ unreadNotifications }}
-          </span>
-
-
-          <div
-            v-if="showNotifications"
-            class="absolute right-0 top-full mt-2 w-80 bg-white rounded-lg shadow-lg border border-gray-200 max-h-96 overflow-y-auto"
-          >
-            <div class="p-4 border-b border-gray-200 flex items-center justify-between">
-              <h3 class="font-semibold">Notifications</h3>
-              <button
-                v-if="unreadNotifications > 0"
-                @click="markAllAsRead"
-                class="text-xs text-purple-600 hover:underline"
-              >
-                Tout marquer comme lu
-              </button>
-            </div>
-            <div v-if="notifications.length === 0" class="p-8 text-center text-gray-500">
-              <p class="text-sm">Aucune notification</p>
-            </div>
-            <button
-              v-for="notif in notifications"
-              :key="notif.id"
-              @click="handleNotificationClick(notif)"
-              :class="[
-                'w-full text-left p-4 border-b border-gray-100 hover:bg-gray-50 transition',
-                !notif.read ? 'bg-purple-50' : ''
-              ]"
-            >
-              <div class="flex gap-3">
-                <img :src="notif.avatar" class="w-10 h-10 rounded-full" />
-                <div class="flex-1">
-                  <p class="text-sm">{{ notif.message }}</p>
-                  <p class="text-xs text-gray-500 mt-1">{{ notif.time }}</p>
-                </div>
-              </div>
-            </button>
-          </div>
-        </button> -->
-
-        <router-link to="/settings" class="group">
-          <button
-            class="w-10 h-10 rounded-full bg-gray-100 flex items-center justify-center hover:bg-gray-200 transition hover:cursor-pointer"
-          >
-            <svg class="w-5 h-5 text-gray-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path
-                stroke-linecap="round"
-                stroke-linejoin="round"
-                stroke-width="2"
-                d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"
-              ></path>
-              <path
-                stroke-linecap="round"
-                stroke-linejoin="round"
-                stroke-width="2"
-                d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"
-              ></path>
-            </svg>
-          </button>
-        </router-link>
-      </div>
-    </div>
-
-    <!-- Modale pour créer un post -->
     <div
       v-if="showPostModal"
       class="fixed inset-0 backdrop-blur-sm bg-white/30 flex items-center justify-center z-50"
@@ -243,7 +102,8 @@
 
         <div class="p-6">
           <div class="flex items-center gap-3 mb-4">
-            <img :src="userStore.currentUserAvatar" class="w-12 h-12 rounded-full" />
+            <div class="w-12 h-12 rounded-full bg-gradient-to-r from-orange-400 to-red-400 flex items-center justify-center">
+            </div>
             <div>
               <p class="font-semibold">{{ userStore.currentUserName }}</p>
               <p class="text-sm text-gray-500">{{ userStore.currentUser?.work }}</p>
@@ -313,7 +173,6 @@
       </div>
     </div>
 
-    <!-- Modale Messages -->
     <div
       v-if="showMessagesModal"
       class="fixed inset-0 backdrop-blur-sm bg-white/30 flex items-center justify-center z-50"
@@ -340,7 +199,7 @@
 </template>
 
 <script setup>
-import { ref, onMounted } from 'vue';
+import { ref } from 'vue';
 import { useUserStore } from '@/stores/UserStore';
 import { usePostStore } from '@/stores/PostsStore';
 import { useRouter } from 'vue-router';
@@ -358,9 +217,6 @@ const searchQuery = ref('');
 const searchResults = ref([]);
 
 const showPostModal = ref(false);
-const showMessagesModal = ref(false);
-const showNotifications = ref(false);
-const showProfileMenu = ref(false);
 
 const newPost = ref({
   description: '',
@@ -514,18 +370,4 @@ async function createPost() {
 //   showNotifications.value = false;
 // }
 
-function handleLogout() {
-  showProfileMenu.value = false;
-  userStore.logout();
-  router.push('/');
-}
-
-onMounted(() => {
-  document.addEventListener('click', (e) => {
-    if (!e.target.closest('.relative')) {
-      showNotifications.value = false;
-      showProfileMenu.value = false;
-    }
-  });
-});
 </script>

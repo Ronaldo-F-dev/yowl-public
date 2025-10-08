@@ -58,6 +58,15 @@ export const useUserStore = defineStore("users", {
   },
 
   actions: {
+    initializeAuth() {
+      const token = localStorage.getItem('authToken') || sessionStorage.getItem('authToken')
+      if (token) {
+        this.isAuthenticated = true
+        return true
+      }
+      return false
+    },
+
     async fetchUsers() {
       this.isLoading = true;
       this.error = null;

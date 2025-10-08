@@ -1,5 +1,5 @@
 <template>
-  <article class="bg-white rounded-2xl shadow-sm p-6">
+  <article class="bg-white rounded-2xl shadow-sm border border-gray-100 p-6 hover:shadow-md transition-shadow duration-200">
     <div class="flex items-start justify-between mb-4">
       <div class="flex items-center gap-3">
         <img :src="post.author.photo" alt="Avatar" class="w-12 h-12 rounded-full object-cover" />
@@ -93,8 +93,8 @@
       <button
         @click="toggleLike"
         :class="[
-          'flex items-center gap-2 transition hover:cursor-pointer',
-          isLiked ? 'text-purple-600' : 'text-gray-500 hover:text-purple-600',
+          'flex items-center gap-2 px-3 py-2 rounded-lg transition-all duration-200 hover:cursor-pointer',
+          isLiked ? 'text-purple-600 bg-purple-50' : 'text-gray-500 hover:text-purple-600 hover:bg-gray-50',
         ]"
       >
         <svg
@@ -117,7 +117,7 @@
 
       <button
         @click="showComments = !showComments"
-        class="flex items-center gap-2 text-gray-500 hover:text-purple-600 transition hover:cursor-pointer"
+        class="flex items-center gap-2 px-3 py-2 rounded-lg text-gray-500 hover:text-purple-600 hover:bg-gray-50 transition-all duration-200 hover:cursor-pointer"
       >
         <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
           <path
@@ -134,7 +134,7 @@
 
       <button
         @click="sharePost"
-        class="flex items-center gap-2 text-gray-500 hover:text-purple-600 transition hover:cursor-pointer"
+        class="flex items-center gap-2 px-3 py-2 rounded-lg text-gray-500 hover:text-purple-600 hover:bg-gray-50 transition-all duration-200 hover:cursor-pointer"
       >
         <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
           <path
@@ -152,8 +152,8 @@
       <button
         @click="toggleBookmark"
         :class="[
-          'transition hover:cursor-pointer',
-          isBookmarked ? 'text-purple-600' : 'text-gray-400 hover:text-purple-600',
+          'px-3 py-2 rounded-lg transition-all duration-200 hover:cursor-pointer',
+          isBookmarked ? 'text-purple-600 bg-purple-50' : 'text-gray-400 hover:text-purple-600 hover:bg-gray-50',
         ]"
       >
         <svg

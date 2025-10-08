@@ -12,9 +12,10 @@ const pinia = createPinia()
 app.use(pinia)
 app.use(router)
 
-const token = localStorage.getItem('authToken')
-if (token) {
-  const userStore = useUserStore()
+const userStore = useUserStore()
+const isAuthenticated = userStore.initializeAuth()
+
+if (isAuthenticated) {
   api.get('/me')
     .then(({ data }) => {
       console.log('API Response:', data.data) 
@@ -31,7 +32,10 @@ if (token) {
     })
     .catch((error) => {
       console.error('Erreur chargement user:', error)
+      userStore.isAuthenticated = false
+      userStore.currentUser = null
       localStorage.removeItem('authToken')
+      sessionStorage.removeItem('authToken')
     })
 }
 
