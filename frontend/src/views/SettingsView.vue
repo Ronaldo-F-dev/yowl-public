@@ -473,14 +473,7 @@ console.log(editedProfile);
 
 
 function handlelogout(){
-    editedProfile.value = {
-    firstName: "",
-    lastName: "",
-    email: "",
-    phone: "",
-    bio: "",
-    work: "",
-  };
+    userStore.logout();
 }
 
 onMounted(async() => {

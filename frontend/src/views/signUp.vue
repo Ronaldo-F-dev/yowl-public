@@ -7,7 +7,7 @@
 
     <section class="relative w-full max-w-4xl p-4">
       <div
-        class="backdrop-blur-2xl bg-white/10 rounded-3xl border border-white/20 flex flex-col md:flex-row overflow-hidden motion-safe:animate-[fadeInUp_1s_ease-out]">
+        class="backdrop-blur-xl bg-white/10 rounded-3xl border border-white/20 flex flex-col md:flex-row overflow-hidden motion-safe:animate-[fadeInUp_1s_ease-out]">
 
         <div class="hidden md:block md:w-1/2 lg:w-[45%]">
           <img src="/femmes.jpg" alt="deux femmes joyeuses en orange"
