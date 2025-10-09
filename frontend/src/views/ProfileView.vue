@@ -87,7 +87,7 @@
                           >Téléphone</label
                         >
                         <input
-                          v-model="editedProfile.phone"
+                          v-model="editedProfile.telephone"
                           type="tel"
                           class="w-full px-4 py-2.5 rounded-lg border border-gray-200 focus:outline-none focus:ring-2 focus:ring-orange-500 focus:border-none"
                         />
@@ -179,11 +179,10 @@ const editedProfile = reactive({
   firstName: userStore.currentUser?.firstName || "",
   lastName: userStore.currentUser?.lastName || "",
   email: userStore.currentUser?.email || "",
-  phone: userStore.currentUser?.phone || "",
+  telephone: userStore.currentUser?.telephone || "",
   bio: userStore.currentUser?.bio || "",
   work: userStore.currentUser?.work || "",
 });
-console.log(editedProfile);
 
 function handlelogout() {
   userStore.logout();
@@ -238,7 +237,7 @@ function cancelProfileEdit() {
   editedProfile.firstName = userStore.currentUser?.firstName || "";
   editedProfile.lastName = userStore.currentUser?.lastName || "";
   editedProfile.email = userStore.currentUser?.email || "";
-  editedProfile.phone = userStore.currentUser?.phone || "";
+  editedProfile.telephone = userStore.currentUser?.telephone || "";
   editedProfile.bio = userStore.currentUser?.bio || "";
   editedProfile.work = userStore.currentUser?.work || "";
   removeAvatar();
