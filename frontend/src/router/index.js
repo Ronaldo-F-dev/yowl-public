@@ -61,6 +61,7 @@ const router = createRouter({
       component: AdminUsers,
       meta: { requiresAuth: true, requiresAdmin: true }
     },
+
     {
       path: '/admin/stats',
       name: 'AdminStats',
