@@ -1,10 +1,10 @@
 <template>
   <div class="h-screen bg-white border-l border-gray-200 p-6">
     <div class="mb-6">
-      <h2 class="text-xl font-bold text-gray-900 mb-4">Hashtags populaires</h2>
+      <h2 class="flex text-xl font-bold text-gray-900 justify-center">Tendances</h2>
 
       <div v-if="popularHashtags.length === 0" class="text-center py-8 text-gray-500">
-        <p class="text-sm">Aucun hashtag pour le moment</p>
+        <p class="text-sm">Aucune tendance pour le moment</p>
       </div>
 
       <div v-else class="space-y-2">
