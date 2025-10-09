@@ -1,10 +1,19 @@
 <template>
-  <div class="bg-gradient-to-br from-pink-50 via-purple-50 to-blue-50 h-screen">
-    <Header />
-    <div class="flex h-[calc(100vh-77px)]">
-      <SideBarLeft />
+  <div class="bg-gray-50 min-h-screen">
+    <div class="flex h-screen">
+      <div class="hidden lg:block w-64 bg-white border-r border-gray-200 h-screen fixed left-0 top-0 z-20">
+        <SideBarLeft />
+      </div>
 
-      <main class="flex-1 overflow-y-auto">
+      <div class="fixed top-0 left-64 right-0 z-40 hidden lg:block">
+        <Header />
+      </div>
+
+      <div class="lg:hidden fixed top-0 left-0 right-0 z-40">
+        <Header />
+      </div>
+
+      <main class="flex-1 overflow-y-auto ml-40">
         <div class="max-w-4xl mx-auto py-6 px-4">
           <div class="bg-white rounded-2xl shadow-sm p-6 mb-6">
             <div class="flex items-center justify-between mb-6">
@@ -136,8 +145,6 @@
           </div>
         </div>
       </main>
-
-      <SidebarRight />
     </div>
 
     <!-- Modal Profil -->
@@ -240,15 +247,12 @@
 <script setup>
 import { ref, onMounted } from "vue";
 import SideBarLeft from "@/components/SidebarLeft.vue";
-import SidebarRight from "@/components/SidebarRight.vue";
 import Header from "@/components/HeaderHome.vue";
 import FriendCard from "@/components/FriendCard.vue";
 import { useUserStore } from "@/stores/UserStore";
-import { useSettingsStore } from "@/stores/SettingsStore";
 import UserCard from "@/components/UserCard.vue";
 
 const userStore = useUserStore();
-const settingsStore = useSettingsStore();
 const searchQuery = ref("");
 const activeTab = ref("all");
 const selectedProfile = ref(null);
