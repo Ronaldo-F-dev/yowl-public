@@ -155,9 +155,9 @@
           </div>
 
           <TransitionGroup name="post" tag="div" class="space-y-4">
-            <PostCard 
-              v-for="post in postStore.sortedPosts" 
-              :key="post._id" 
+            <PostCard
+              v-for="post in postStore.sortedPosts"
+              :key="post._id"
               :post="post"
               class="post-item"
             />
@@ -213,11 +213,11 @@ const userStore = useUserStore();
 const loading = ref(true);
 
 onMounted(async () => {
-  await postStore.fetchPosts();
-  loading.value = false
   if (userStore.isAuthenticated) {
+    await postStore.fetchPosts();
     await userStore.loadFriends();
     await userStore.loadFriendRequests();
+    loading.value = false
   }
 });
 </script>
