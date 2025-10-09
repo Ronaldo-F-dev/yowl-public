@@ -230,7 +230,6 @@ export const useUserStore = defineStore("users", {
         console.log("API Response for friend requests:", data); // Debug log
         this.friendRequests = data.data
           .map((req) => {
-            // Vérification de sécurité pour éviter les erreurs
             if (!req.sender) {
               console.warn("Demande d'ami sans sender:", req);
               return null;

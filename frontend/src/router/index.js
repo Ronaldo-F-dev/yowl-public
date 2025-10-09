@@ -4,7 +4,7 @@ import Home from "@/views/HomeView.vue";
 import Friends from "@/views/FriendsView.vue";
 import Profile from "@/views/ProfileView.vue"
 import AdminUsers from "@/views/AdminUsers.vue"
-
+import AdminStats from "@/views/AdminStats.vue"
 import SignUp from '@/views/SignUp.vue'
 import SignIn from '@/views/SignIn.vue'
 import ResetPassword from '@/views/ResetPassword.vue'
@@ -59,6 +59,12 @@ const router = createRouter({
       path: '/admin/users',
       name: 'AdminUsers',
       component: AdminUsers,
+      meta: { requiresAuth: true, requiresAdmin: true }
+    },
+    {
+      path: '/admin/stats',
+      name: 'AdminStats',
+      component: AdminStats,
       meta: { requiresAuth: true, requiresAdmin: true }
     }
   ],
