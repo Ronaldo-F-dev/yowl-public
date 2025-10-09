@@ -16,6 +16,9 @@ export const useUserStore = defineStore("users", {
   }),
 
   getters: {
+      //admin
+    isAdmin: (state)=> state.currentUser?.role === 'admin',
+
     currentUserName: (state) => {
       return state.currentUser
         ? `${state.currentUser.firstName} ${state.currentUser.lastName}`
@@ -131,6 +134,8 @@ export const useUserStore = defineStore("users", {
               bio: data.data.bio,
               photo: data.data.photo,
               dateOfBirth: data.data.dateOfBirth,
+              role: data.data.role
+
             });
           })
           .catch((error) => {
