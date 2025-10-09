@@ -25,10 +25,11 @@
 
           <div class="text-center mb-10">
             <h2 class="text-3xl sm:text-3xl font-semibold text-orange-900"> Réinitialiser le mot de passe </h2>
-            <p class="mt-10 text-lg font-semibold text-orange-900"> Entrez votre adresse email et votre nouveau mot de passe </p>
+            <p class="mt-10 text-lg font-semibold text-orange-900"> Entrez votre adresse email et votre nouveau mot de passe
+            </p>
           </div>
 
-          <form @submit.prevent="resetPassword" class="space-y-7">
+          <form @submit.prevent="sendLink" class="space-y-7">
 
             <div>
               <label for="resetEmail" class="block text-md font-bold text-orange-900">Email</label>
@@ -37,17 +38,11 @@
                 placeholder="exemple@email.com" required />
             </div>
 
-            <div>
-              <label for="newPassword" class="block text-md font-bold text-orange-900">Nouveau mot de passe</label>
-              <input v-model="newPassword" type="password" id="newPassword"
-                class="mt-2 block w-full rounded-xl bg-white/60 px-4 py-3 text-black placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-pink-400 transition"
-                placeholder="********" required />
-              <p v-if="errors.newPassword" class="text-pink-400 text-sm mt-1">{{ errors.newPassword }}</p>
-            </div>
 
-            <button type="submit"
+            <button type="submit" :disabled="loading"
               class="w-full rounded-xl bg-gradient-to-r from-yellow-300 via-red-500 to-yellow-300 px-5 py-3 text-white font-semibold shadow-lg hover:opacity-90 focus:ring-2 focus:ring-indigo-300 transform hover:scale-[1.03] transition duration-300">
-              Réinitialiser le mot de passe
+              <span v-if="loading">Réinitialisation en cours...</span>
+              <span v-else>Réinitialiser le mot de passe</span>
             </button>
 
             <p class="text-sm text-gray-700 text-center mt-4">
@@ -55,6 +50,10 @@
               <router-link to="/SignIn" class="text-green-600 font-medium hover:underline">Se connecter
                 ici</router-link>
             </p>
+
+            <div v-if="successMessage" class="text-center text-green-700 font-semibold">{{ successMessage }}</div>
+
+            <div v-if="errors.general" class="text-center text-pink-600">{{ errors.general }}</div>
 
           </form>
         </section>
@@ -67,25 +66,33 @@
 
 <script setup>
 import { ref } from "vue";
+import api from "@/services/api";
+import { useRouter, useRoute } from 'vue-router';
+import axios from "axios";
 
 const resetEmail = ref("");
 const newPassword = ref("");
+const passwordConfirm = ref("");
 const errors = ref({});
+const loading = ref(false);
+const successMessage = ref("");
+
+const router = useRouter();
+const route = useRoute();
 
 function sanitizeInput(input) {
   return input.replace(/[<>"'`;(){}]/g, "");
 }
 
-function resetPassword() {
-  errors.value = {};
-  const cleanPassword = sanitizeInput(newPassword.value);
+async function sendLink() {
+  /*const response = await axios.post("https://api-yowl.coding-academy.website/api/v1/password/reset", {
+    "email": resetEmail.value
+  });*/
+  const response = await axios.post("http://127.0.0.1:8000/api/v1/password/reset", {
+    "email": resetEmail.value
+  });
+  console.log(response.data);
 
-  if (cleanPassword.length < 6) {
-    errors.value.newPassword = "Le mot de passe doit contenir au moins 6 caractères.";
-  }
 
-  if (Object.keys(errors.value).length === 0) {
-    alert("Mot de passe réinitialisé avec succès !");
-  }
 }
 </script>
