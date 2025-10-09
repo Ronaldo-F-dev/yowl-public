@@ -281,11 +281,8 @@ export const usePostStore = defineStore("posts", {
 
     clearSearchQuery() {
       this.searchQuery = null;
-    }
-  },
+    },
 
-//LES ACTIONS DE L'ADMIN
-  actions:{
     async admindeletePost(postId) {
       this.isAdmin === true;
       this.isLoading = true;
