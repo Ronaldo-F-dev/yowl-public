@@ -1,7 +1,6 @@
 import { defineStore } from "pinia";
 import api from "@/services/api";
 
-
 export const useUserStore = defineStore("users", {
   state: () => ({
     users: [],
@@ -60,12 +59,12 @@ export const useUserStore = defineStore("users", {
 
   actions: {
     initializeAuth() {
-      const token = localStorage.getItem('authToken') || sessionStorage.getItem('authToken')
+      const token = localStorage.getItem("authToken") || sessionStorage.getItem("authToken");
       if (token) {
-        this.isAuthenticated = true
-        return true
+        this.isAuthenticated = true;
+        return true;
       }
-      return false
+      return false;
     },
 
     async fetchUsers() {
@@ -107,33 +106,31 @@ export const useUserStore = defineStore("users", {
         role: user.role || "Membre",
       };
       this.isAuthenticated = true;
-      console.log("User set:", this.currentUser);
     },
 
-     async fetchCurrentUser() {
-       const token = localStorage.getItem("authToken");
-       if (token) {
-         await api
-           .get("/me")
-           .then(({ data }) => {
-             console.log("API Response:", data.data);
-             this.setCurrentUser({
-               id: data.data.id,
-               name: data.data.name,
-               email: data.data.email,
-               phone: data.data.phone,
-               work: data.data.work,
-               bio: data.data.bio,
-               photo: data.data.photo,
-               dateOfBirth: data.data.dateOfBirth,
-             });
-           })
-           .catch((error) => {
-             console.error("Erreur chargement user:", error);
-             localStorage.removeItem("authToken");
-           });
-       }
-     },
+    async fetchCurrentUser() {
+      const token = localStorage.getItem("authToken");
+      if (token) {
+        await api
+          .get("/me")
+          .then(({ data }) => {
+            this.setCurrentUser({
+              id: data.data.id,
+              name: data.data.name,
+              email: data.data.email,
+              phone: data.data.phone,
+              work: data.data.work,
+              bio: data.data.bio,
+              photo: data.data.photo,
+              dateOfBirth: data.data.dateOfBirth,
+            });
+          })
+          .catch((error) => {
+            console.error("Erreur chargement user:", error);
+            localStorage.removeItem("authToken");
+          });
+      }
+    },
 
     async logout() {
       if (confirm("Êtes-vous sûr de vouloir vous déconnecter ?")) {
@@ -145,7 +142,7 @@ export const useUserStore = defineStore("users", {
         this.friendRequests = [];
         this.sentRequests = [];
 
-        window.location.href = '/Signin';
+        window.location.href = "/Signin";
       }
     },
 
@@ -162,8 +159,6 @@ export const useUserStore = defineStore("users", {
         if (userData.photo && !userData.photo.startsWith("data:")) {
           payload.photo = userData.photo;
         }
-
-        console.log("Payload envoyé:", payload);
 
         const { data } = await api.put(`/users/${this.currentUser.id}`, payload);
 
@@ -305,8 +300,7 @@ export const useUserStore = defineStore("users", {
     },
   },
   persist: {
-      key: 'users',
-      paths: ['currentUser'],
-  }
+    key: "users",
+    paths: ["currentUser"],
+  },
 });
-
