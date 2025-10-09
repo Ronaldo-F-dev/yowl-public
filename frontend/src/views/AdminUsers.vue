@@ -18,9 +18,9 @@
       <div class="flex-1 flex flex-col bg-gray-50 lg:ml-64 lg:pt-16 pt-16">
         <div class="flex-1 flex bg-gray-50">
           <main class="flex-1 overflow-y-auto max-w-6xl mx-auto">
-            <div class="max-w-7xl mx-auto py-8 px-2">
+            <div class="max-w-7xl mx-auto py-4 px-2">
               <div class="mb-8">
-                <h1 class="text-2xl font-bold text-gray-900 px-2">Utilisateurs</h1>
+                <h1 class="text-2xl font-bold text-gray-900 px-2 pt-4">Utilisateurs</h1>
               </div>
 
               <div class="p-2 mb-6">
@@ -147,7 +147,10 @@
                           <div class="flex items-center">
                             <div class="flex-shrink-0 h-10 w-10">
                               <img
-                                :src="user.photo || 'https://static.vecteezy.com/system/resources/previews/046/010/545/non_2x/user-icon-simple-design-free-vector.jpg' + user.id"
+                                :src="
+                                  user.photo ||
+                                  'https://static.vecteezy.com/system/resources/previews/046/010/545/non_2x/user-icon-simple-design-free-vector.jpg'
+                                "
                                 :alt="user.name"
                                 class="h-10 w-10 rounded-full object-cover"
                               />
@@ -298,7 +301,9 @@
             </div>
 
             <div v-if="formData.password">
-              <label class="block text-sm font-medium text-gray-700 mb-1">Confirmer le mot de passe</label>
+              <label class="block text-sm font-medium text-gray-700 mb-1"
+                >Confirmer le mot de passe</label
+              >
               <input
                 v-model="formData.password_confirmation"
                 type="password"
@@ -441,18 +446,16 @@ const submitForm = async () => {
   loading.value = true;
   try {
     let dataToSend = { ...formData.value };
-    
-    // Pour la modification, ne pas envoyer le mot de passe s'il est vide
+
     if (showEditModal.value && !dataToSend.password) {
       delete dataToSend.password;
       delete dataToSend.password_confirmation;
     }
-    
+
     if (showCreateModal.value && !dataToSend.password_confirmation) {
       dataToSend.password_confirmation = dataToSend.password;
     }
-    
-    console.log("Données envoyées:", dataToSend);
+
     if (showCreateModal.value) {
       await api.post("/users", dataToSend);
     } else {
@@ -463,7 +466,7 @@ const submitForm = async () => {
   } catch (error) {
     console.error("Erreur lors de la soumission:", error);
     console.error("Détails de l'erreur:", error.response?.data);
-    
+
     if (error.response?.status === 422) {
       const errors = error.response.data.errors;
       let errorMessage = "Erreurs de validation:\n";
