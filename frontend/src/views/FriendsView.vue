@@ -14,7 +14,7 @@
       </div>
 
       <main class="flex-1 overflow-y-auto pt-20">
-        <div class="max-w-6xl mx-auto py-6 px-4 ml-64">
+        <div class="max-w-6xl mx-auto py-4 px-4 ml-64">
           <div class="p-6 mb-6">
             <div class="flex items-center justify-between mb-6">
               <h1 class="text-2xl font-bold text-gray-900">Vos amis</h1>

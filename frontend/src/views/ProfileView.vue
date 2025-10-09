@@ -17,7 +17,7 @@
       </div>
 
       <main class="flex-1 pt-20 overflow-y-auto">
-        <div class="max-w-6xl mx-auto py-6 px-4 ml-64">
+        <div class="max-w-6xl mx-auto py-4 px-2 ml-64">
           <div class="overflow-hidden w-full px-4">
             <div class="p-4 border-b border-gray-200">
               <h1 class="text-2xl font-bold text-gray-900">Profil</h1>
