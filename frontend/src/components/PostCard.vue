@@ -115,8 +115,11 @@
     <div v-if="showComments" class="mt-4 pt-4 border-t border-gray-100">
       <div v-if="post.comments.length > 0" class="space-y-3 mb-4">
         <div v-for="comment in post.comments" :key="comment.id" class="flex gap-3">
-          <img :src="comment.user?.photo || 'https://i.pravatar.cc/150?img=10'" alt="Avatar"
-            class="w-8 h-8 rounded-full object-cover flex-shrink-0" />
+          <img
+            :src="comment.user?.photo || 'https://i.pravatar.cc/150?img=2'"
+            alt="Avatar"
+            class="w-8 h-8 rounded-full object-cover flex-shrink-0"
+          />
           <div class="flex-1 bg-gray-50 rounded-lg px-4 py-2">
             <div class="flex items-center justify-between mb-1">
               <p class="font-semibold text-sm">{{ comment.user?.name || "Utilisateur" }}</p>

@@ -4,7 +4,7 @@
       <div class="flex items-center gap-4 flex-1">
         <div class="relative">
           <img
-            :src="friend.photo"
+            :src="friend.photo || 'https://i.pravatar.cc/150?img=2'"
             alt="Avatar"
             class="w-16 h-16 rounded-full object-cover"
           />
@@ -20,7 +20,7 @@
         <template v-if="type === 'friend'">
           <button
             @click="viewProfile"
-            class="px-4 py-2 bg-purple-100 text-purple-600 rounded-lg hover:bg-purple-200 transition font-medium text-sm hover:cursor-pointer"
+            class="px-4 py-2 bg-orange-100 text-orange-600 rounded-lg hover:bg-orange-200 transition font-medium text-sm hover:cursor-pointer"
           >
             Voir le profil
           </button>
@@ -35,7 +35,7 @@
         <template v-if="type === 'request'">
           <button
             @click="acceptRequest"
-            class="px-4 py-2 bg-gradient-to-r from-purple-500 to-cyan-500 text-white rounded-lg hover:shadow-lg transition font-medium text-sm hover:cursor-pointer"
+            class="px-4 py-2 bg-gradient-to-r from-orange-500 to-cyan-500 text-white rounded-lg hover:shadow-lg transition font-medium text-sm hover:cursor-pointer"
           >
             Accepter
           </button>

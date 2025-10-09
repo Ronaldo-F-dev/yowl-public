@@ -1,5 +1,6 @@
 import { defineStore } from "pinia";
 import api from "@/services/api";
+import { toRaw } from "vue";
 
 export const useUserStore = defineStore("users", {
   state: () => ({
@@ -15,6 +16,9 @@ export const useUserStore = defineStore("users", {
   }),
 
   getters: {
+      //admin
+    isAdmin: (state)=> state.currentUser?.role === 'admin',
+
     currentUserName: (state) => {
       return state.currentUser
         ? `${state.currentUser.firstName} ${state.currentUser.lastName}`
@@ -33,16 +37,23 @@ export const useUserStore = defineStore("users", {
 
     pendingRequestsCount: (state) => state.friendRequests.length,
 
-    searchUsers: (state) => (searchTerm) => {
-      if (!searchTerm) return state.users;
-      const term = searchTerm.toLowerCase();
-      return state.users.filter((user) => user.name.toLowerCase().includes(term));
-    },
 
     searchFriends: (state) => (searchTerm) => {
       if (!searchTerm) return state.friends;
       const term = searchTerm.toLowerCase();
       return state.friends.filter((friend) => friend.name.toLowerCase().includes(term));
+    },
+    searchUsers: (state) => (searchTerm) => {
+      const friends = toRaw(state.friends)
+      const valfriends = Object.values(friends)
+      const id = []
+      valfriends.forEach((element) => id.unshift(element["_id"]))
+
+      if (!searchTerm) {
+        return state.users.filter((user)=> !id.includes(user._id));
+      }
+      const term = searchTerm.toLowerCase();
+      return state.users.filter((user) => user.name.toLowerCase().includes(term)).filter((user)=> !id.includes(user._id));
     },
 
     isFriend: (state) => (userId) => {
@@ -125,7 +136,8 @@ export const useUserStore = defineStore("users", {
               bio: data.data.bio,
               photo: data.data.photo,
               dateOfBirth: data.data.dateOfBirth,
-              role: data.data.role, // Ajouter le rôle
+              role: data.data.role
+
             });
           })
           .catch((error) => {
@@ -307,6 +319,10 @@ export const useUserStore = defineStore("users", {
         this.sentRequests.push(data.data);
       } catch (error) {
         this.error = error.response?.data?.message || error.message;
+        if(error.response?.data?.message === "Vous avez déjà envoyé une demande d'ami à cet utilisateur.")
+        {
+          alert("Demande d'ami déjà envoyée")
+        }
         console.error("Erreur lors de l'envoi de la demande:", error);
         throw error;
       } finally {
