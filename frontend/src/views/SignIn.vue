@@ -22,7 +22,7 @@
           </div>
 
           <div class="text-center mb-8">
-            <h4 class="text-2xl md:text-3xl font-bold text-gray-800 mb-3">Bienvenue de retour !</h4>
+            <h4 class="text-2xl md:text-3xl font-bold text-gray-800 mb-3">Bienvenue !</h4>
             <p class="text-gray-600 text-base md:text-lg">Rejoins la communauté pour partager ton vibe</p>
           </div>
 

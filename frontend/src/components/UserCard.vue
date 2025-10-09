@@ -3,7 +3,14 @@
     <div class="flex items-start justify-between">
       <div class="flex items-center gap-4 flex-1">
         <div class="relative">
-          <img :src="user.photo || 'https://static.vecteezy.com/system/resources/previews/046/010/545/non_2x/user-icon-simple-design-free-vector.jpg'" alt="Avatar" class="w-16 h-16 rounded-full object-cover" />
+          <img
+            :src="
+              user.photo ||
+              'https://static.vecteezy.com/system/resources/previews/046/010/545/non_2x/user-icon-simple-design-free-vector.jpg'
+            "
+            alt="Avatar"
+            class="w-16 h-16 rounded-full object-cover"
+          />
         </div>
 
         <div class="flex-1">
@@ -45,7 +52,8 @@
         <template v-if="type === 'user'">
           <button
             @click="sendRequest"
-            class="px-4 py-2 bg-gradient-to-r from-orange-500 to-red-500 text-white rounded-lg hover:shadow-lg transition font-medium text-sm hover:cursor-pointer"
+            class="px-4 py-2 bg-gradient-to-r from-orange-500 to-red-500 text-white rounded-lg hover:shadow-lg transition font-medium text-sm hover:cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed  "
+            :disabled="userStore.sentRequests.some(req => req._id === user._id) || loading"
             >
             <span v-if="loading" class="flex items-center justify-center gap-2">
               <svg class="animate-spin h-4 w-4" fill="none" viewBox="0 0 24 24">
@@ -64,7 +72,8 @@
                 ></path>
               </svg>
             </span>
-              <span v-else> Inviter </span>
+            <span v-else-if="userStore.sentRequests.some(req => req._id === user._id)">Invitation envoyée</span>
+            <span v-else> Inviter </span>
           </button>
           <button
             @click="viewProfile"
@@ -80,7 +89,7 @@
 
 <script setup>
 import { useUserStore } from "@/stores/UserStore";
-import { ref } from "vue";
+import { ref, onMounted } from "vue";
 const loading = ref(false);
 const userStore = useUserStore();
 
@@ -123,10 +132,15 @@ async function sendRequest() {
   try {
     loading.value = true;
     await userStore.sendFriendRequest(props.user._id);
+    await userStore.fetchSentRequests();
   } catch (error) {
     console.error("Error sending friend request:", error);
   } finally {
     loading.value = false;
   }
 }
+onMounted(async () => {
+  await userStore.fetchUsers();
+  await userStore.fetchSentRequests();
+});
 </script>
