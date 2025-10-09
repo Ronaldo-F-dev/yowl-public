@@ -20,13 +20,6 @@ const router = createRouter({
     },
 
     {
-      path: "/home",
-      name: "HomePage",
-      component: Home,
-      meta: { requiresAuth: true }
-    },
-
-    {
       path: "/friends",
       name: "Friends",
       component: Friends,
