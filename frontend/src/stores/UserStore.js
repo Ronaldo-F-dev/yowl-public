@@ -106,6 +106,7 @@ export const useUserStore = defineStore("users", {
         role: user.role || "Membre",
       };
       this.isAuthenticated = true;
+      console.log("User set:", this.currentUser);
     },
 
     async fetchCurrentUser() {
@@ -114,6 +115,7 @@ export const useUserStore = defineStore("users", {
         await api
           .get("/me")
           .then(({ data }) => {
+            console.log("API Response:", data.data);
             this.setCurrentUser({
               id: data.data.id,
               name: data.data.name,
@@ -123,6 +125,7 @@ export const useUserStore = defineStore("users", {
               bio: data.data.bio,
               photo: data.data.photo,
               dateOfBirth: data.data.dateOfBirth,
+              role: data.data.role, // Ajouter le rôle
             });
           })
           .catch((error) => {
@@ -159,6 +162,8 @@ export const useUserStore = defineStore("users", {
         if (userData.photo && !userData.photo.startsWith("data:")) {
           payload.photo = userData.photo;
         }
+
+        console.log("Payload envoyé:", payload);
 
         const { data } = await api.put(`/users/${this.currentUser.id}`, payload);
 
@@ -210,17 +215,27 @@ export const useUserStore = defineStore("users", {
       this.error = null;
       try {
         const { data } = await api.get("/friends/pending");
-        this.friendRequests = data.data.map((req) => ({
-          _id: req.id,
-          user: {
-            _id: req.sender.id,
-            name: req.sender.name,
-            work: req.sender.work || "Membre",
-            photo: req.sender.photo,
-            bio: req.sender.bio,
-          },
-          sentAt: new Date(req.created_at),
-        }));
+        console.log("API Response for friend requests:", data); // Debug log
+        this.friendRequests = data.data
+          .map((req) => {
+            // Vérification de sécurité pour éviter les erreurs
+            if (!req.sender) {
+              console.warn("Demande d'ami sans sender:", req);
+              return null;
+            }
+            return {
+              _id: req.id,
+              user: {
+                _id: req.sender.id,
+                name: req.sender.name,
+                work: req.sender.work || "Membre",
+                photo: req.sender.photo,
+                bio: req.sender.bio,
+              },
+              sentAt: new Date(req.created_at),
+            };
+          })
+          .filter(Boolean); // Supprime les entrées null
       } catch (error) {
         this.error = error.response?.data?.message || error.message;
         console.error("Erreur lors du chargement des demandes:", error);

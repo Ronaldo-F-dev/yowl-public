@@ -13,9 +13,9 @@
         <Header />
       </div>
 
-      <main class="flex-1 overflow-y-auto ml-40">
+      <main class="flex-1 overflow-y-auto">
         <div class="max-w-4xl mx-auto py-6 px-4">
-          <div class="bg-white rounded-2xl shadow-sm p-6 mb-6">
+          <div class="bg-white rounded-2xl p-6 mb-6">
             <div class="flex items-center justify-between mb-6">
               <h1 class="text-2xl font-bold text-gray-900">Mes Amis</h1>
               <span class="text-sm text-gray-500">
@@ -154,7 +154,7 @@
       @click.self="selectedProfile = null"
     >
       <div
-        class="bg-white rounded-2xl shadow-xl max-w-2xl w-full mx-4 max-h-[90vh] overflow-y-auto"
+        class="bg-white rounded-2xl max-w-2xl w-full mx-4 max-h-[90vh] overflow-y-auto"
       >
         <div class="relative">
           <div class="h-20 bg-gradient-to-r from-purple-500 to-cyan-500"></div>
@@ -177,7 +177,7 @@
           <div class="flex items-end gap-4 -mt-12 mb-4">
             <img
               :src="selectedProfile.photo"
-              class="w-32 h-32 rounded-full border-4 border-white object-cover shadow-lg"
+              class="w-32 h-32 rounded-full border-4 border-white object-cover"
             />
             <div class="flex-1 pb-2">
               <h2 class="text-2xl font-bold text-gray-900">{{ selectedProfile.name }}</h2>
@@ -221,7 +221,7 @@
             <button
               v-if="!userStore.isFriend(selectedProfile._id)"
               @click="sendFriendRequest(selectedProfile._id)"
-              class="flex-1 px-6 py-3 bg-gradient-to-r from-purple-500 to-cyan-500 text-white rounded-lg hover:shadow-lg transition font-medium"
+              class="flex-1 px-6 py-3 bg-gradient-to-r from-purple-500 to-cyan-500 text-white rounded-lg transition font-medium"
             >
               Ajouter comme ami
             </button>
