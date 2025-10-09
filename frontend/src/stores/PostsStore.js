@@ -219,7 +219,6 @@ export const usePostStore = defineStore("posts", {
 
     const post = this.posts.find(p => p._id === postId);
     if (post) {
-      // Structure cohérente avec l'API
       post.comments.push({
         id: data.comment.id,
         contenu: data.comment.contenu,
