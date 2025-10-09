@@ -183,7 +183,7 @@
       <div v-if="post.comments.length > 0" class="space-y-3 mb-4">
         <div v-for="comment in post.comments" :key="comment.id" class="flex gap-3">
           <img
-            :src="comment.user?.photo || 'https://i.pravatar.cc/150?img=10'"
+            :src="comment.user?.photo || 'https://i.pravatar.cc/150?img=2'"
             alt="Avatar"
             class="w-8 h-8 rounded-full object-cover flex-shrink-0"
           />
