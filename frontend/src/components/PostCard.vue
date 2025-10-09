@@ -1,5 +1,7 @@
 <template>
-  <article class="bg-white rounded-2xl shadow-sm border border-gray-100 p-6 hover:shadow-md transition-shadow duration-200">
+  <article
+    class="bg-white rounded-2xl shadow-sm border border-gray-100 p-6 hover:shadow-md transition-shadow duration-200"
+  >
     <div class="flex items-start justify-between mb-4">
       <div class="flex items-center gap-3">
         <img :src="post.author.photo" alt="Avatar" class="w-12 h-12 rounded-full object-cover" />
@@ -94,7 +96,9 @@
         @click="toggleLike"
         :class="[
           'flex items-center gap-2 px-3 py-2 rounded-lg transition-all duration-200 hover:cursor-pointer',
-          isLiked ? 'text-purple-600 bg-purple-50' : 'text-gray-500 hover:text-purple-600 hover:bg-gray-50',
+          isLiked
+            ? 'text-purple-600 bg-purple-50'
+            : 'text-gray-500 hover:text-purple-600 hover:bg-gray-50',
         ]"
       >
         <svg
@@ -153,7 +157,9 @@
         @click="toggleBookmark"
         :class="[
           'px-3 py-2 rounded-lg transition-all duration-200 hover:cursor-pointer',
-          isBookmarked ? 'text-purple-600 bg-purple-50' : 'text-gray-400 hover:text-purple-600 hover:bg-gray-50',
+          isBookmarked
+            ? 'text-purple-600 bg-purple-50'
+            : 'text-gray-400 hover:text-purple-600 hover:bg-gray-50',
         ]"
       >
         <svg
@@ -205,19 +211,7 @@
               placeholder="Ajouter un commentaire..."
               class="w-full px-4 py-2.5 pr-24 rounded-full bg-gray-50 border border-gray-200 focus:outline-none focus:ring-2 focus:ring-purple-500 text-sm"
             />
-            <div class="absolute right-2 top-1/2 -translate-y-1/2 flex items-center gap-2">
-              <label class="text-gray-400 hover:text-purple-600 hover:cursor-pointer">
-                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path
-                    stroke-linecap="round"
-                    stroke-linejoin="round"
-                    stroke-width="2"
-                    d="M15.172 7l-6.586 6.586a2 2 0 102.828 2.828l6.414-6.586a4 4 0 00-5.656-5.656l-6.415 6.585a6 6 0 108.486 8.486L20.5 13"
-                  ></path>
-                </svg>
-                <input type="file" class="hidden" @change="handleFileUpload" />
-              </label>
-
+            <div class="absolute right-2 top-1/2 -translate-y-1/2 flex items-center gap-5">
               <button
                 type="button"
                 @click="showEmojiPicker = !showEmojiPicker"
@@ -353,6 +347,7 @@
 import { ref, computed, toRaw, onMounted } from "vue";
 import { usePostStore } from "@/stores/PostsStore";
 import { useUserStore } from "@/stores/UserStore";
+import { uploadImage } from "@/services/imageUpload";
 
 const PostStore = usePostStore();
 const UserStore = useUserStore();
@@ -374,34 +369,28 @@ const editedLink = ref("");
 const editedImage = ref(null);
 const editedImagePreview = ref(null);
 
-
 const likedPosts = JSON.parse(localStorage.getItem("likedPosts") || "{}");
 const isLiked = ref(likedPosts[props.post._id] || false);
 const isBookmarked = ref(false);
 
-function userLiked(){
+function userLiked() {
+  const likersList = toRaw(props.post.likes_users);
+  if (props.post.likes_users && UserStore.currentUserId) {
+    const valTab = Object.values(likersList);
+    const userId = Object?.values(UserStore?.currentUserId);
+    console.log("valtab : ", valTab);
+    console.log("userId : ", userId);
 
-const likersList = toRaw(props.post.likes_users)
-if(props.post.likes_users && UserStore.currentUserId){
-
-  const valTab = Object.values(likersList)
-  const userId = Object?.values(UserStore?.currentUserId)
-  console.log("valtab : ",valTab);
-  console.log("userId : ", userId);
-
-      if(valTab.includes(parseInt(userId)))
-      {
-        isLiked.value = true
-        console.log('true');
-
-      }
-      else{
-        console.log('false');
-      }
-}
+    if (valTab.includes(parseInt(userId))) {
+      isLiked.value = true;
+      console.log("true");
+    } else {
+      console.log("false");
+    }
+  }
 }
 
-userLiked()
+userLiked();
 
 const emojis = ["😊", "😂", "❤️", "👍", "🎉", "🔥", "👏", "💯"];
 
@@ -469,15 +458,23 @@ function editPost() {
   showMenu.value = false;
 }
 
-function saveEdit() {
-  PostStore.updatePost(props.post._id, {
-    content: {
-      description: editedDescription.value,
-      image: editedImagePreview.value,
-    },
-    link: editedLink.value || null,
-  });
-  showEditModal.value = false;
+async function saveEdit() {
+  let imageUrl = null;
+  try {
+    if (editedImagePreview.value) {
+      imageUrl = await uploadImage(editedImage.value);
+    }
+    PostStore.updatePost(props.post._id, {
+      content: {
+        description: editedDescription.value,
+        image: imageUrl,
+      },
+      link: editedLink.value || null,
+    });
+    showEditModal.value = false;
+  } catch (error) {
+    console.log("erreur :", error);
+  }
 }
 
 function deletePost() {
@@ -512,13 +509,6 @@ function handleCommentPost() {
 
 function addEmoji(emoji) {
   comment.value += emoji;
-}
-
-function handleFileUpload(event) {
-  const file = event.target.files[0];
-  if (file) {
-    console.log("Fichier sélectionné:", file.name);
-  }
 }
 
 function handleEditImageUpload(event) {
