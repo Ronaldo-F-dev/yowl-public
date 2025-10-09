@@ -172,7 +172,9 @@ function handlelogout() {
   userStore.logout();
 }
 
-onMounted(async () => {});
+onMounted(async () => {
+  await userStore.fetchCurrentUser()
+});
 
 function handleAvatarUpload(event) {
   const file = event.target.files[0];
@@ -196,7 +198,7 @@ async function saveProfile() {
   isSaving.value = true;
 
   try {
-    const updates = { ...editedProfile.value };
+    const updates = { ...editedProfile };
 
     if (avatarFile.value) {
       updates.photo = await uploadImage(avatarFile.value);
@@ -216,14 +218,12 @@ async function saveProfile() {
 }
 
 function cancelProfileEdit() {
-  editedProfile.value = {
-    firstName: userStore.currentUser?.firstName || "",
-    lastName: userStore.currentUser?.lastName || "",
-    email: userStore.currentUser?.email || "",
-    phone: userStore.currentUser?.phone || "",
-    bio: userStore.currentUser?.bio || "",
-    work: userStore.currentUser?.work || "",
-  };
+  editedProfile.firstName = userStore.currentUser?.firstName || ""
+  editedProfile.lastName = userStore.currentUser?.lastName || ""
+  editedProfile.email = userStore.currentUser?.email || ""
+  editedProfile.phone = userStore.currentUser?.phone || ""
+  editedProfile.bio = userStore.currentUser?.bio || ""
+  editedProfile.work = userStore.currentUser?.work || ""
   removeAvatar();
 }
 </script>
