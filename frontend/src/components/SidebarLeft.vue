@@ -186,6 +186,7 @@ function logout() {
 
 onMounted(async () => {
   if (userStore.isAuthenticated) {
+    await postStore.fetchPosts();
     await userStore.fetchCurrentUser();
   }
 });
