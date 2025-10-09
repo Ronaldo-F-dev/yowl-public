@@ -170,7 +170,7 @@
       <div class="bg-white rounded-2xl shadow-xl max-w-2xl w-full mx-4 p-6">
         <div class="flex items-center justify-between mb-4">
           <h2 class="text-xl font-bold">Modifier le post</h2>
-          <button @click="showEditModal = false" class="text-gray-400 hover:text-gray-600">
+          <button @click="showEditModal = false" class="text-gray-400 hover:text-gray-600 hover:cursor-pointer">
             <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
             </svg>
@@ -178,23 +178,23 @@
         </div>
 
         <textarea v-model="editedDescription" rows="5"
-          class="w-full px-4 py-3 rounded-lg border border-gray-200 focus:outline-none focus:ring-2 focus:ring-purple-500 resize-none mb-3"></textarea>
+          class="w-full px-4 py-3 rounded-lg border border-gray-200 focus:outline-none focus:ring-2 focus:ring-orange-500 resize-none mb-3"></textarea>
 
         <input v-model="editedLink" type="url" placeholder="Lien"
-          class="w-full px-4 py-3 rounded-lg border border-gray-200 focus:outline-none focus:ring-2 focus:ring-purple-500 mb-4" />
+          class="w-full px-4 py-3 rounded-lg border border-gray-200 focus:outline-none focus:ring-2 focus:ring-orange-500 mb-4" />
 
         <!-- Gestion d'image -->
         <div v-if="editedImagePreview" class="mb-4 relative">
           <img :src="editedImagePreview" class="w-full rounded-lg max-h-80 object-cover" />
           <button @click="removeEditImage" type="button"
-            class="absolute top-2 right-2 bg-red-500 text-white p-2 rounded-full hover:bg-red-600 transition">
+            class="absolute top-2 right-2 bg-red-500 text-white p-2 rounded-full hover:bg-red-600 hover:cursor-pointer transition">
             <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
             </svg>
           </button>
         </div>
 
-        <label class="flex items-center gap-2 text-gray-600 hover:text-purple-600 cursor-pointer mb-4">
+        <label class="flex items-center gap-2 text-gray-600 hover:text-orange-600 cursor-pointer mb-4">
           <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
               d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z">
@@ -212,7 +212,7 @@
             Annuler
           </button>
           <button @click="saveEdit"
-            class="px-6 py-2.5 bg-gradient-to-r from-purple-500 to-cyan-500 text-white rounded-lg hover:shadow-lg transition font-medium">
+            class="px-6 py-2.5 bg-gradient-to-r from-orange-500 to-red-500 text-white rounded-lg hover:shadow-lg transition font-medium">
             Enregistrer
           </button>
         </div>
