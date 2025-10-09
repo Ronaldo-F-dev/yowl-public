@@ -3,7 +3,7 @@
     <div class="flex items-start justify-between">
       <div class="flex items-center gap-4 flex-1">
         <div class="relative">
-          <img :src="user.photo" alt="Avatar" class="w-16 h-16 rounded-full object-cover" />
+          <img :src="user.photo || 'https://cdn.dribbble.com/userupload/17081295/file/original-457ba68e823a6be7626e6a795e47437b.jpg?resize=752x752&vertical=center'" alt="Avatar" class="w-16 h-16 rounded-full object-cover" />
         </div>
 
         <div class="flex-1">
@@ -16,7 +16,7 @@
         <template v-if="type === 'friend'">
           <button
             @click="viewProfile"
-            class="px-4 py-2 bg-purple-100 text-purple-600 rounded-lg hover:bg-purple-200 transition font-medium text-sm hover:cursor-pointer"
+            class="px-4 py-2 bg-orange-100 text-orange-600 rounded-lg hover:bg-orange-200 transition font-medium text-sm hover:cursor-pointer"
           >
             Voir le profil
           </button>
@@ -31,7 +31,7 @@
         <template v-if="type === 'request'">
           <button
             @click="acceptRequest"
-            class="px-4 py-2 bg-gradient-to-r from-purple-500 to-cyan-500 text-white rounded-lg hover:shadow-lg transition font-medium text-sm hover:cursor-pointer"
+            class="px-4 py-2 bg-gradient-to-r from-orange-500 to-red-500 text-white rounded-lg hover:shadow-lg transition font-medium text-sm hover:cursor-pointer"
           >
             Accepter
           </button>
@@ -45,13 +45,13 @@
         <template v-if="type === 'user'">
           <button
             @click="sendRequest"
-            class="px-4 py-2 bg-gradient-to-r from-purple-500 to-cyan-500 text-white rounded-lg hover:shadow-lg transition font-medium text-sm hover:cursor-pointer"
-          >
+            class="px-4 py-2 bg-gradient-to-r from-orange-500 to-red-500 text-white rounded-lg hover:shadow-lg transition font-medium text-sm hover:cursor-pointer"
+            >
             Inviter
           </button>
           <button
             @click="viewProfile"
-            class="px-4 py-2 bg-purple-100 text-purple-600 rounded-lg hover:bg-purple-200 transition font-medium text-sm hover:cursor-pointer"
+            class="px-4 py-2 bg-orange-100 text-orange-600 rounded-lg hover:bg-orange-200 transition font-medium text-sm hover:cursor-pointer"
           >
             Voir le profil
           </button>
@@ -63,7 +63,6 @@
 
 <script setup>
 import { useUserStore } from "@/stores/UserStore";
-
 const userStore = useUserStore();
 
 const props = defineProps({
@@ -101,7 +100,8 @@ function acceptRequest() {
 function rejectRequest() {
   userStore.rejectFriendRequest(props.requestId);
 }
-function sendRequest() {
-  userStore.sendFriendRequest(props.user._id);
+async function sendRequest() {
+    await userStore.sendFriendRequest(props.user._id);
+
 }
 </script>
