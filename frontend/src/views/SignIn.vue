@@ -156,7 +156,7 @@ async function SeConnecter() {
         localStorage.setItem("rememberChecked", true);
       }
       else {
-        sessionStorage.setItem("authToken", response.data.data.token);
+        localStorage.setItem("authToken", response.data.data.token);
         localStorage.removeItem("rememberEmail");
         localStorage.removeItem("rememberChecked");
       }
