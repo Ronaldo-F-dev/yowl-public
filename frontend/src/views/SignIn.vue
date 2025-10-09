@@ -162,7 +162,7 @@ async function SeConnecter() {
       }
 
       userStore.isAuthenticated = true;
-      router.push("/home");
+      router.push("/");
     }
     else if (response.data?.message) {
       errors.value.general = response.data.message;
