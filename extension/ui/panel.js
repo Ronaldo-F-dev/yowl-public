@@ -10,7 +10,6 @@ class YowlPanel {
     }
     
     init() {
-        console.log('Initialisation du panel YOWL');
         this.parseUrlParams();
         this.setupEventListeners();
         this.loadUserInfo();
