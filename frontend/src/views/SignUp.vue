@@ -246,7 +246,7 @@ async function Inscription() {
     if (response.data?.success && response.data?.data?.token) {
       localStorage.setItem("authToken", response.data.data.token);
       userStore.isAuthenticated = true;
-      router.push("/home");
+      router.push("/");
     } else {
       throw new Error("Réponse du serveur invalide.");
     }
