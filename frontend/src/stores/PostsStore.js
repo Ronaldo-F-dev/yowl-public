@@ -59,7 +59,7 @@ export const usePostStore = defineStore("posts", {
           author: {
             name: post.user.name,
             work: post.user.work || 'Membre',
-            photo: post.user.photo || 'https://i.pravatar.cc/150?img=10'
+            photo: post.user.photo
           },
           content: {
             description: post.description,
