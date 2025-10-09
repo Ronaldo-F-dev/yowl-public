@@ -83,11 +83,11 @@
 
     <div
       v-if="showPostModal"
-      class="fixed inset-0 backdrop-blur-sm bg-white/30 flex items-center justify-center z-50"
+      class="fixed inset-0 bg-black/70 flex items-center justify-center z-50"
       @click.self="showPostModal = false"
     >
       <div
-        class="bg-white rounded-2xl shadow-xl max-w-2xl w-full mx-4 max-h-[90vh] overflow-y-auto"
+        class="bg-white rounded-lg shadow-xl max-w-2xl w-full mx-4 max-h-[90vh] overflow-y-auto"
       >
         <div class="p-6 border-b border-gray-200 flex items-center justify-between">
           <h2 class="text-xl font-bold">Créer un post</h2>
@@ -142,14 +142,14 @@
             v-model="newPost.description"
             placeholder="Donnez votre avis ..."
             rows="5"
-            class="w-full px-4 py-3 rounded-lg border border-gray-200 focus:outline-none focus:ring-2 focus:ring-purple-500 resize-none"
+            class="w-full px-4 py-3 rounded-lg border border-gray-200 focus:outline-none focus:ring-2 focus:ring-orange-500 resize-none"
           ></textarea>
 
           <input
             v-model="newPost.link"
             type="url"
             placeholder="Ajouter un lien"
-            class="w-full px-4 py-3 mt-3 rounded-lg border border-gray-200 focus:outline-none focus:ring-2 focus:ring-purple-500"
+            class="w-full px-4 py-3 mt-3 rounded-lg border border-gray-200 focus:outline-none focus:ring-2 focus:ring-orange-500"
             required
           />
 
@@ -172,7 +172,7 @@
 
           <div class="flex items-center justify-between mt-4 pt-4 border-t border-gray-200">
             <label
-              class="flex items-center gap-2 text-gray-600 hover:text-purple-600 cursor-pointer"
+              class="flex items-center gap-2 text-gray-600 hover:text-orange-600 cursor-pointer"
             >
               <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path
@@ -192,7 +192,7 @@
               :class="[
                 'px-6 py-2.5 rounded-lg font-medium transition',
                 newPost.description.trim() && newPost.link.trim()
-                  ? 'bg-gradient-to-r from-purple-500 to-cyan-500 text-white hover:shadow-lg hover:cursor-pointer'
+                  ? 'bg-gradient-to-r from-orange-500 to-red-500 text-white hover:shadow-lg hover:cursor-pointer'
                   : 'bg-gray-200 text-gray-400 cursor-not-allowed',
               ]"
             >
