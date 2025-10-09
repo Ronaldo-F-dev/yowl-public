@@ -50,10 +50,10 @@ export const useUserStore = defineStore("users", {
       valfriends.forEach((element) => id.unshift(element["_id"]))
 
       if (!searchTerm) {
-        return state.users.filter((user)=> !id.includes(user._id));
+        return state.users.filter((user)=> !id.includes(user._id)).filter(user => user._id !== state.currentUser.id);
       }
       const term = searchTerm.toLowerCase();
-      return state.users.filter((user) => user.name.toLowerCase().includes(term)).filter((user)=> !id.includes(user._id));
+      return state.users.filter((user) => user.name.toLowerCase().includes(term)).filter((user)=> !id.includes(user._id)).filter(user => user._id !== state.currentUser.id);
     },
 
     isFriend: (state) => (userId) => {
@@ -76,6 +76,34 @@ export const useUserStore = defineStore("users", {
         return true;
       }
       return false;
+    },
+
+    async fetchSentRequests() {
+      this.isLoading = true;
+      this.error = null;
+      try {
+        const { data } = await api.get("/friends/sending");
+        const data2 = toRaw(data)
+        const data3 = Object.values(data2["data"])
+        console.log(data3)
+        this.sentRequests = data3.map((req) => ({
+          _id: req.receiver.id,
+          name: req.receiver.name,
+          email: req.receiver.email,
+          work: req.receiver.work || "Membre",
+          photo: req.receiver.photo,
+          telephone: req.receiver.telephone,
+          bio: req.receiver.bio,
+        }));
+
+        console.log(this.sentRequests);
+
+      } catch (error) {
+        this.error = error.response?.data?.message || error.message;
+        console.error("Erreur lors du chargement des demandes envoyées:", error);
+      } finally {
+        this.isLoading = false;
+      }
     },
 
     async fetchUsers() {
@@ -326,6 +354,7 @@ export const useUserStore = defineStore("users", {
   },
   persist: {
     key: "users",
-    paths: ["currentUser"],
+    paths: ["currentUser","sentRequests","isAuthenticated","friends","friendRequests","sentRequests"],
+    storage: window.localStorage,
   },
 });
