@@ -1,6 +1,7 @@
 import { defineStore } from "pinia";
 import api from "@/services/api";
 
+
 export const useUserStore = defineStore("users", {
   state: () => ({
     users: [],
@@ -26,7 +27,7 @@ export const useUserStore = defineStore("users", {
     },
 
     currentUserAvatar: (state) => {
-      return state.currentUser?.photo || "https://i.pravatar.cc/150?img=10";
+      return state.currentUser?.photo;
     },
 
     friendsCount: (state) => state.friends.length,
@@ -76,7 +77,7 @@ export const useUserStore = defineStore("users", {
           _id: users.id,
           name: users.name,
           work: users.work || "Membre",
-          photo: users.photo || "https://i.pravatar.cc/150?img=10",
+          photo: users.photo,
           email: users.email,
           phone: users.phone,
           bio: users.bio,
@@ -102,37 +103,37 @@ export const useUserStore = defineStore("users", {
         phone: user.phone || "",
         work: user.work || "Membre",
         bio: user.bio || "",
-        photo: user.photo || "https://i.pravatar.cc/150?img=10",
+        photo: user.photo,
         role: user.role || "Membre",
       };
       this.isAuthenticated = true;
       console.log("User set:", this.currentUser);
     },
 
-    // async fetchCurrentUser() {
-    //   const token = localStorage.getItem("authToken");
-    //   if (token) {
-    //     api
-    //       .get("/me")
-    //       .then(({ data }) => {
-    //         console.log("API Response:", data.data);
-    //         this.setCurrentUser({
-    //           id: data.data.id,
-    //           name: data.data.name,
-    //           email: data.data.email,
-    //           phone: data.data.phone,
-    //           work: data.data.work,
-    //           bio: data.data.bio,
-    //           photo: data.data.photo,
-    //           dateOfBirth: data.data.dateOfBirth,
-    //         });
-    //       })
-    //       .catch((error) => {
-    //         console.error("Erreur chargement user:", error);
-    //         localStorage.removeItem("authToken");
-    //       });
-    //   }
-    // },
+     async fetchCurrentUser() {
+       const token = localStorage.getItem("authToken");
+       if (token) {
+         await api
+           .get("/me")
+           .then(({ data }) => {
+             console.log("API Response:", data.data);
+             this.setCurrentUser({
+               id: data.data.id,
+               name: data.data.name,
+               email: data.data.email,
+               phone: data.data.phone,
+               work: data.data.work,
+               bio: data.data.bio,
+               photo: data.data.photo,
+               dateOfBirth: data.data.dateOfBirth,
+             });
+           })
+           .catch((error) => {
+             console.error("Erreur chargement user:", error);
+             localStorage.removeItem("authToken");
+           });
+       }
+     },
 
     async logout() {
       if (confirm("Êtes-vous sûr de vouloir vous déconnecter ?")) {
@@ -143,9 +144,8 @@ export const useUserStore = defineStore("users", {
         this.friends = [];
         this.friendRequests = [];
         this.sentRequests = [];
-        
-        // Redirection vers la page de connexion
-        window.location.href = '/signin';
+
+        window.location.href = '/Signin';
       }
     },
 
@@ -193,7 +193,7 @@ export const useUserStore = defineStore("users", {
           _id: friend.id,
           name: friend.name,
           work: friend.work || "Membre",
-          photo: friend.photo || "https://i.pravatar.cc/150?img=10",
+          photo: friend.photo,
           email: friend.email,
           phone: friend.phone,
           bio: friend.bio,
@@ -221,7 +221,7 @@ export const useUserStore = defineStore("users", {
             _id: req.sender.id,
             name: req.sender.name,
             work: req.sender.work || "Membre",
-            photo: req.sender.photo || "https://i.pravatar.cc/150?img=10",
+            photo: req.sender.photo,
             bio: req.sender.bio,
           },
           sentAt: new Date(req.created_at),
@@ -304,4 +304,9 @@ export const useUserStore = defineStore("users", {
       }
     },
   },
+  persist: {
+      key: 'users',
+      paths: ['currentUser'],
+  }
 });
+
