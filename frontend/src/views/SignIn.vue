@@ -103,7 +103,7 @@
 
 <script setup>
 import { ref, onMounted } from "vue";
-import axios from "axios";
+import api from "@/services/api";
 import router from "@/router";
 
 import { useUserStore } from "@/stores/UserStore";
@@ -143,7 +143,7 @@ async function SeConnecter() {
   }
 
   try {
-    const response = await axios.post("https://api-yowl.coding-academy.website/api/v1/login", {
+    const response = await api.post("/login", {
       email: cleanEmail,
       password: cleanPassword,
     });
