@@ -33,14 +33,14 @@
             <div>
               <label for="resetEmail" class="block text-md font-bold text-orange-900">Email</label>
               <input v-model="resetEmail" type="email" id="resetEmail"
-                class="mt-2 block w-full rounded-xl bg-white/60 px-4 py-3 text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-pink-400 transition"
+                class="mt-2 block w-full rounded-xl bg-white/60 px-4 py-3 text-black placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-pink-400 transition"
                 placeholder="exemple@email.com" required />
             </div>
 
             <div>
               <label for="newPassword" class="block text-md font-bold text-orange-900">Nouveau mot de passe</label>
               <input v-model="newPassword" type="password" id="newPassword"
-                class="mt-2 block w-full rounded-xl bg-white/60 px-4 py-3 text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-pink-400 transition"
+                class="mt-2 block w-full rounded-xl bg-white/60 px-4 py-3 text-black placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-pink-400 transition"
                 placeholder="********" required />
               <p v-if="errors.newPassword" class="text-pink-400 text-sm mt-1">{{ errors.newPassword }}</p>
             </div>
@@ -52,7 +52,7 @@
 
             <p class="text-sm text-gray-700 text-center mt-4">
               Vous avez déjà un compte ?
-              <router-link to="/signIn" class="text-green-600 font-medium hover:underline">Se connecter
+              <router-link to="/SignIn" class="text-green-600 font-medium hover:underline">Se connecter
                 ici</router-link>
             </p>
 

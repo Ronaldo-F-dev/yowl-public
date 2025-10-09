@@ -1,10 +1,13 @@
 <template>
-  <article class="bg-white rounded-2xl shadow-sm p-6 hover:shadow-md transition">
+  <article class="bg-white rounded-2xl p-6 transition">
     <div class="flex items-start justify-between">
       <div class="flex items-center gap-4 flex-1">
         <div class="relative">
           <img
-            :src="friend.photo"
+            :src="
+              friend.photo ||
+              'https://static.vecteezy.com/system/resources/previews/046/010/545/non_2x/user-icon-simple-design-free-vector.jpg'
+            "
             alt="Avatar"
             class="w-16 h-16 rounded-full object-cover"
           />
@@ -20,7 +23,7 @@
         <template v-if="type === 'friend'">
           <button
             @click="viewProfile"
-            class="px-4 py-2 bg-purple-100 text-purple-600 rounded-lg hover:bg-purple-200 transition font-medium text-sm hover:cursor-pointer"
+            class="px-4 py-2 bg-orange-100 text-orange-600 rounded-lg hover:bg-orange-200 transition font-medium text-sm hover:cursor-pointer"
           >
             Voir le profil
           </button>
@@ -35,9 +38,29 @@
         <template v-if="type === 'request'">
           <button
             @click="acceptRequest"
-            class="px-4 py-2 bg-gradient-to-r from-purple-500 to-cyan-500 text-white rounded-lg hover:shadow-lg transition font-medium text-sm hover:cursor-pointer"
+            :disabled="loading"
+            class="px-4 py-2 bg-gradient-to-r from-orange-500 to-red-500 text-white rounded-lg hover:shadow-lg transition font-medium text-sm hover:cursor-pointer disabled:bg-gray-200 disabled:cursor-not-allowed disabled:text-gray-400"
           >
-            Accepter
+            <span v-if="isUploading" class="flex items-center justify-center gap-2">
+              <svg class="animate-spin h-4 w-4" fill="none" viewBox="0 0 24 24">
+                <circle
+                  class="opacity-25"
+                  cx="12"
+                  cy="12"
+                  r="10"
+                  stroke="currentColor"
+                  stroke-width="4"
+                ></circle>
+                <path
+                  class="opacity-75"
+                  fill="currentColor"
+                  d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"
+                ></path>
+              </svg>
+            </span>
+            <span v-else> Accepter </span>
+
+
           </button>
           <button
             @click="rejectRequest"
@@ -53,23 +76,25 @@
 
 <script setup>
 import { useUserStore } from "@/stores/UserStore";
+import { ref } from "vue";
+const loading = ref(false);
 
 const userStore = useUserStore();
 
 const props = defineProps({
   friend: {
     type: Object,
-    required: true
+    required: true,
   },
   type: {
     type: String,
     required: true,
-    validator: (value) => ["friend", "request"].includes(value)
+    validator: (value) => ["friend", "request"].includes(value),
   },
   requestId: {
     type: String,
-    default: null
-  }
+    default: null,
+  },
 });
 
 function viewProfile() {
@@ -84,8 +109,10 @@ function removeFriend() {
   }
 }
 
-function acceptRequest() {
-  userStore.acceptFriendRequest(props.requestId);
+async function acceptRequest() {
+  loading.value = true;
+  await userStore.acceptFriendRequest(props.requestId);
+  loading.value = false;
 }
 
 function rejectRequest() {

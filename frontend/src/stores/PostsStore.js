@@ -8,7 +8,9 @@ export const usePostStore = defineStore("posts", {
     hashtagFilter: null,
     searchQuery: null,
     isLoading: false,
-    error: null
+    error: null,
+    isAdmin: false //admin
+
   }),
 
   getters: {
@@ -59,7 +61,7 @@ export const usePostStore = defineStore("posts", {
           author: {
             name: post.user.name,
             work: post.user.work || 'Membre',
-            photo: post.user.photo || 'https://i.pravatar.cc/150?img=10'
+            photo: post.user.photo
           },
           content: {
             description: post.description,
@@ -219,7 +221,6 @@ export const usePostStore = defineStore("posts", {
 
     const post = this.posts.find(p => p._id === postId);
     if (post) {
-      // Structure cohérente avec l'API
       post.comments.push({
         id: data.comment.id,
         contenu: data.comment.contenu,
@@ -280,8 +281,57 @@ export const usePostStore = defineStore("posts", {
 
     clearSearchQuery() {
       this.searchQuery = null;
+    },
+
+    async admindeletePost(postId) {
+      this.isAdmin === true;
+      this.isLoading = true;
+      this.error = null;
+
+      if (!this.adminMode())
+        throw new Error('Permission refusée : accès admin requis.');
+
+      else {
+        try {
+          await api.delete(`/post/${postId}`);
+          this.posts = this.posts.filter(p => p._id !== postId);
+        } catch (error) {
+          this.error = error.response?.data?.message || error.message;
+          console.error('Erreur lors de la suppression du post:', error);
+          throw error;
+        } finally {
+          this.isLoading = false;
+        }
+      }
+    },
+
+    async adminDeleteComment(commentId) {
+      this.isAdmin === true;
+      this.isLoading = true;
+      this.error = null;
+
+      if (!this.adminMode())
+        throw new Error('Permission refusée : accès admin requis.');
+
+      else {
+        try {
+          await api.delete(`/comments/${commentId}`);
+
+          this.posts.forEach(post => {
+            post.comments = post.comments.filter(c => c.id !== commentId);
+          });
+        }
+        catch (error) {
+          console.error('Erreur lors de la suppression du commentaire:', error);
+          throw error;
+        }
+      }
     }
-  }
+  },
+    persist: {
+    key: "posts",
+    paths: ["posts"],
+  },
 });
 
 function extractHashtags(text) {

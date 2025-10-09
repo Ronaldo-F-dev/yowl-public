@@ -1,14 +1,23 @@
 <template>
-  <div class="bg-gradient-to-br from-pink-50 via-purple-50 to-blue-50 h-screen">
-    <Header />
-    <div class="flex h-[calc(100vh-77px)]">
-      <SideBarLeft />
+  <div class="bg-gray-50 min-h-screen">
+    <div class="flex h-screen">
+      <div class="hidden lg:block w-64 bg-white border-r border-gray-200 h-screen fixed left-0 top-0 z-20">
+        <SideBarLeft />
+      </div>
 
-      <main class="flex-1 overflow-y-auto">
-        <div class="max-w-4xl mx-auto py-6 px-4">
-          <div class="bg-white rounded-2xl shadow-sm p-6 mb-6">
+      <div class="fixed top-0 left-64 right-0 z-40 hidden lg:block">
+        <Header />
+      </div>
+
+      <div class="lg:hidden fixed top-0 left-0 right-0 z-40">
+        <Header />
+      </div>
+
+      <main class="flex-1 overflow-y-auto pt-20">
+        <div class="max-w-6xl mx-auto py-4 px-4 ml-64">
+          <div class="p-6 mb-6">
             <div class="flex items-center justify-between mb-6">
-              <h1 class="text-2xl font-bold text-gray-900">Mes Amis</h1>
+              <h1 class="text-2xl font-bold text-gray-900">Vos amis</h1>
               <span class="text-sm text-gray-500">
                 {{ userStore.friendsCount }} ami{{ userStore.friendsCount > 1 ? "s" : "" }}
               </span>
@@ -19,7 +28,7 @@
                 v-model="searchQuery"
                 type="text"
                 placeholder="Rechercher un ami..."
-                class="w-full pl-10 pr-4 py-3 rounded-lg bg-gray-50 border border-gray-200 focus:outline-none focus:ring-2 focus:ring-purple-500 focus:bg-white text-sm"
+                class="w-full pl-10 pr-4 py-3 rounded-lg bg-gray-50 border border-gray-200 focus:outline-none focus:ring-2 focus:ring-orange-400 focus:bg-white focus:border-none text-sm"
               />
               <svg
                 class="w-5 h-5 text-gray-400 absolute left-3 top-1/2 -translate-y-1/2"
@@ -42,18 +51,18 @@
                 :class="[
                   'px-4 py-2 font-medium transition border-b-2 hover:cursor-pointer',
                   activeTab === 'allUsers'
-                    ? 'text-purple-600 border-purple-600'
+                    ? 'text-orange-400 border-orange-400'
                     : 'text-gray-500 border-transparent hover:text-gray-700',
                 ]"
               >
-                Tous les Utilisateurs
+                Autres utilisateurs
               </button>
               <button
                 @click="activeTab = 'all'"
                 :class="[
                   'px-4 py-2 font-medium transition border-b-2 hover:cursor-pointer',
                   activeTab === 'all'
-                    ? 'text-purple-600 border-purple-600'
+                    ? 'text-orange-400 border-orange-400'
                     : 'text-gray-500 border-transparent hover:text-gray-700',
                 ]"
               >
@@ -64,7 +73,7 @@
                 :class="[
                   'px-4 py-2 font-medium transition border-b-2 flex items-center gap-2 hover:cursor-pointer',
                   activeTab === 'requests'
-                    ? 'text-purple-600 border-purple-600'
+                    ? 'text-orange-400 border-orange-400'
                     : 'text-gray-500 border-transparent hover:text-gray-700',
                 ]"
               >
@@ -92,7 +101,7 @@
               </div>
 
               <UserCard
-                v-for="user in userStore.searchUsers(searchQuery)"
+                v-for="user in (userStore.searchUsers(searchQuery))"
                 :key="user._id"
                 :user="user"
                 type="user"
@@ -129,15 +138,13 @@
                 v-for="request in userStore.friendRequests"
                 :key="request._id"
                 :friend="request.user"
-                :request-id="request._id"
+                :request-id="(request._id).toString()"
                 type="request"
               />
             </template>
           </div>
         </div>
       </main>
-
-      <SidebarRight />
     </div>
 
     <!-- Modal Profil -->
@@ -147,15 +154,14 @@
       @click.self="selectedProfile = null"
     >
       <div
-        class="bg-white rounded-2xl shadow-xl max-w-2xl w-full mx-4 max-h-[90vh] overflow-y-auto"
+        class="bg-white rounded-2xl max-w-2xl w-full mx-4 max-h-[90vh] overflow-y-auto"
       >
         <div class="relative">
-          <div class="h-20 bg-gradient-to-r from-purple-500 to-cyan-500"></div>
           <button
             @click="selectedProfile = null"
-            class="absolute top-4 right-4 bg-white rounded-full p-2 hover:bg-gray-100"
+            class="absolute top-4 right-4 bg-red-500 rounded-full p-2 hover:bg-red-400 border-gray-600 shadow-xl hover:cursor-pointer"
           >
-            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <svg class="w-5 h-5" fill="none" stroke="white" viewBox="0 0 24 24">
               <path
                 stroke-linecap="round"
                 stroke-linejoin="round"
@@ -170,7 +176,7 @@
           <div class="flex items-end gap-4 -mt-12 mb-4">
             <img
               :src="selectedProfile.photo"
-              class="w-32 h-32 rounded-full border-4 border-white object-cover shadow-lg"
+              class="w-32 h-32 rounded-full border-4 border-white object-cover"
             />
             <div class="flex-1 pb-2">
               <h2 class="text-2xl font-bold text-gray-900">{{ selectedProfile.name }}</h2>
@@ -178,18 +184,12 @@
             </div>
           </div>
 
-          <div class="grid grid-cols-2 gap-4 mb-6 p-4 bg-gray-50 rounded-lg">
+          <div class="grid grid-cols-1 gap-4 mb-6 p-4 bg-gray-50 rounded-lg">
             <div class="text-center">
-              <p class="text-2xl font-bold text-purple-600">
+              <p class="text-2xl font-bold text-orange-400">
                 {{ selectedProfile.stats?.posts || 0 }}
               </p>
-              <p class="text-sm text-gray-500">Posts</p>
-            </div>
-            <div class="text-center">
-              <p class="text-2xl font-bold text-purple-600">
-                {{ selectedProfile.stats?.friends || 0 }}
-              </p>
-              <p class="text-sm text-gray-500">Amis</p>
+              <p class="text-sm text-gray-500">Post(s)</p>
             </div>
           </div>
 
@@ -198,15 +198,15 @@
             <p class="text-gray-600">{{ selectedProfile.bio }}</p>
           </div>
 
-          <div v-if="selectedProfile.email && settingsStore.privacy.showEmail" class="mb-4">
+          <div v-if="selectedProfile.email" class="mb-4">
             <p class="text-sm text-gray-500">
-              <span class="font-medium">Email:</span> {{ selectedProfile.email }}
+              <span class="font-semibold text-black text-lg">Email :</span> {{ selectedProfile.email }}
             </p>
           </div>
 
-          <div v-if="selectedProfile.phone && settingsStore.privacy.showPhone" class="mb-6">
+          <div v-if="selectedProfile.telephone" class="mb-6">
             <p class="text-sm text-gray-500">
-              <span class="font-medium">Téléphone:</span> {{ selectedProfile.phone }}
+              <span class="font-medium">Téléphone:</span> {{ selectedProfile.telephone }}
             </p>
           </div>
 
@@ -214,7 +214,7 @@
             <button
               v-if="!userStore.isFriend(selectedProfile._id)"
               @click="sendFriendRequest(selectedProfile._id)"
-              class="flex-1 px-6 py-3 bg-gradient-to-r from-purple-500 to-cyan-500 text-white rounded-lg hover:shadow-lg transition font-medium"
+              class="flex-1 px-6 py-3 bg-gradient-to-r from-orange-500 to-red-500 text-white rounded-lg transition font-medium hover:cursor-pointer"
             >
               Ajouter comme ami
             </button>
@@ -224,11 +224,6 @@
               class="flex-1 px-6 py-3 bg-gray-100 text-gray-600 rounded-lg hover:bg-gray-200 transition font-medium"
             >
               Retirer des amis
-            </button>
-            <button
-              class="px-6 py-3 bg-purple-100 text-purple-600 rounded-lg hover:bg-purple-200 transition font-medium"
-            >
-              Message
             </button>
           </div>
         </div>
@@ -240,15 +235,12 @@
 <script setup>
 import { ref, onMounted } from "vue";
 import SideBarLeft from "@/components/SidebarLeft.vue";
-import SidebarRight from "@/components/SidebarRight.vue";
 import Header from "@/components/HeaderHome.vue";
 import FriendCard from "@/components/FriendCard.vue";
 import { useUserStore } from "@/stores/UserStore";
-import { useSettingsStore } from "@/stores/SettingsStore";
 import UserCard from "@/components/UserCard.vue";
 
 const userStore = useUserStore();
-const settingsStore = useSettingsStore();
 const searchQuery = ref("");
 const activeTab = ref("all");
 const selectedProfile = ref(null);

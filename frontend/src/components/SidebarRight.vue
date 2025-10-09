@@ -1,10 +1,10 @@
 <template>
-  <div class="w-80 bg-white border-l border-gray-200 p-6">
+  <div class="h-screen bg-white border-l border-gray-200 p-6">
     <div class="mb-6">
-      <h2 class="text-xl font-bold text-gray-900 mb-4">Hashtags populaires</h2>
+      <h2 class="flex text-xl font-bold text-gray-900 justify-center">Tendances</h2>
 
       <div v-if="popularHashtags.length === 0" class="text-center py-8 text-gray-500">
-        <p class="text-sm">Aucun hashtag pour le moment</p>
+        <p class="text-sm">Aucune tendance pour le moment</p>
       </div>
 
       <div v-else class="space-y-2">
@@ -16,14 +16,14 @@
         >
           <div class="flex items-center justify-between">
             <div class="flex-1">
-              <p class="text-purple-600 font-semibold group-hover:text-purple-700">
+              <p class="text-orange-400 font-semibold group-hover:text-orange-600">
                 {{ tag.name }}
               </p>
               <p class="text-xs text-gray-500 mt-1">
                 {{ tag.count }} post{{ tag.count > 1 ? 's' : '' }}
               </p>
             </div>
-            <svg class="w-5 h-5 text-gray-400 group-hover:text-purple-600 transition" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <svg class="w-5 h-5 text-gray-400 group-hover:text-orange-600 transition" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path>
             </svg>
           </div>

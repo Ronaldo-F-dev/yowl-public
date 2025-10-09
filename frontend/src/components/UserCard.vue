@@ -1,9 +1,9 @@
 <template>
-  <article class="bg-white rounded-2xl shadow-sm p-6 hover:shadow-md transition">
+  <article class="bg-white rounded-2xl p-6 transition">
     <div class="flex items-start justify-between">
       <div class="flex items-center gap-4 flex-1">
         <div class="relative">
-          <img :src="user.photo" alt="Avatar" class="w-16 h-16 rounded-full object-cover" />
+          <img :src="user.photo || 'https://static.vecteezy.com/system/resources/previews/046/010/545/non_2x/user-icon-simple-design-free-vector.jpg'" alt="Avatar" class="w-16 h-16 rounded-full object-cover" />
         </div>
 
         <div class="flex-1">
@@ -16,7 +16,7 @@
         <template v-if="type === 'friend'">
           <button
             @click="viewProfile"
-            class="px-4 py-2 bg-purple-100 text-purple-600 rounded-lg hover:bg-purple-200 transition font-medium text-sm hover:cursor-pointer"
+            class="px-4 py-2 bg-orange-100 text-orange-600 rounded-lg hover:bg-orange-200 transition font-medium text-sm hover:cursor-pointer"
           >
             Voir le profil
           </button>
@@ -31,7 +31,7 @@
         <template v-if="type === 'request'">
           <button
             @click="acceptRequest"
-            class="px-4 py-2 bg-gradient-to-r from-purple-500 to-cyan-500 text-white rounded-lg hover:shadow-lg transition font-medium text-sm hover:cursor-pointer"
+            class="px-4 py-2 bg-gradient-to-r from-orange-500 to-red-500 text-white rounded-lg hover:shadow-lg transition font-medium text-sm hover:cursor-pointer"
           >
             Accepter
           </button>
@@ -45,13 +45,30 @@
         <template v-if="type === 'user'">
           <button
             @click="sendRequest"
-            class="px-4 py-2 bg-gradient-to-r from-purple-500 to-cyan-500 text-white rounded-lg hover:shadow-lg transition font-medium text-sm hover:cursor-pointer"
-          >
-            Inviter
+            class="px-4 py-2 bg-gradient-to-r from-orange-500 to-red-500 text-white rounded-lg hover:shadow-lg transition font-medium text-sm hover:cursor-pointer"
+            >
+            <span v-if="loading" class="flex items-center justify-center gap-2">
+              <svg class="animate-spin h-4 w-4" fill="none" viewBox="0 0 24 24">
+                <circle
+                  class="opacity-25"
+                  cx="12"
+                  cy="12"
+                  r="10"
+                  stroke="currentColor"
+                  stroke-width="4"
+                ></circle>
+                <path
+                  class="opacity-75"
+                  fill="currentColor"
+                  d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"
+                ></path>
+              </svg>
+            </span>
+              <span v-else> Inviter </span>
           </button>
           <button
             @click="viewProfile"
-            class="px-4 py-2 bg-purple-100 text-purple-600 rounded-lg hover:bg-purple-200 transition font-medium text-sm hover:cursor-pointer"
+            class="px-4 py-2 bg-orange-100 text-orange-600 rounded-lg hover:bg-orange-200 transition font-medium text-sm hover:cursor-pointer"
           >
             Voir le profil
           </button>
@@ -63,7 +80,8 @@
 
 <script setup>
 import { useUserStore } from "@/stores/UserStore";
-
+import { ref } from "vue";
+const loading = ref(false);
 const userStore = useUserStore();
 
 const props = defineProps({
@@ -101,7 +119,14 @@ function acceptRequest() {
 function rejectRequest() {
   userStore.rejectFriendRequest(props.requestId);
 }
-function sendRequest() {
-  userStore.sendFriendRequest(props.user._id);
+async function sendRequest() {
+  try {
+    loading.value = true;
+    await userStore.sendFriendRequest(props.user._id);
+  } catch (error) {
+    console.error("Error sending friend request:", error);
+  } finally {
+    loading.value = false;
+  }
 }
 </script>
