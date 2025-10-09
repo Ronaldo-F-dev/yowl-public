@@ -35,7 +35,7 @@
                           class="w-20 h-20 rounded-full object-cover"
                         />
                         <label
-                          class="px-4 py-2 bg-purple-100 text-purple-600 rounded-lg hover:bg-purple-200 transition font-medium text-sm hover:cursor-pointer"
+                          class="px-4 py-2 bg-orange-100 text-orange-600 rounded-lg hover:bg-orange-200 transition font-medium text-sm hover:cursor-pointer"
                         >
                           Changer la photo
                           <input
@@ -61,7 +61,7 @@
                         <input
                           v-model="editedProfile.firstName"
                           type="text"
-                          class="w-full px-4 py-2.5 rounded-lg border border-gray-200 focus:outline-none focus:ring-2 focus:ring-purple-500"
+                          class="w-full px-4 py-2.5 rounded-lg border border-gray-200 focus:outline-none focus:ring-2 focus:ring-orange-500 focus:border-none"
                         />
                       </div>
 
@@ -70,7 +70,7 @@
                         <input
                           v-model="editedProfile.lastName"
                           type="text"
-                          class="w-full px-4 py-2.5 rounded-lg border border-gray-200 focus:outline-none focus:ring-2 focus:ring-purple-500"
+                          class="w-full px-4 py-2.5 rounded-lg border border-gray-200 focus:outline-none focus:ring-2 focus:ring-orange-500 focus:border-none"
                         />
                       </div>
 
@@ -79,7 +79,7 @@
                         <input
                           v-model="editedProfile.email"
                           type="email"
-                          class="w-full px-4 py-2.5 rounded-lg border border-gray-200 focus:outline-none focus:ring-2 focus:ring-purple-500"
+                          class="w-full px-4 py-2.5 rounded-lg border border-gray-200 focus:outline-none focus:ring-2 focus:ring-orange-500 focus:border-none"
                         />
                       </div>
 
@@ -90,7 +90,7 @@
                         <input
                           v-model="editedProfile.phone"
                           type="tel"
-                          class="w-full px-4 py-2.5 rounded-lg border border-gray-200 focus:outline-none focus:ring-2 focus:ring-purple-500"
+                          class="w-full px-4 py-2.5 rounded-lg border border-gray-200 focus:outline-none focus:ring-2 focus:ring-orange-500 focus:border-none"
                         />
                       </div>
 
@@ -101,7 +101,7 @@
                         <input
                           v-model="editedProfile.work"
                           type="text"
-                          class="w-full px-4 py-2.5 rounded-lg border border-gray-200 focus:outline-none focus:ring-2 focus:ring-purple-500"
+                          class="w-full px-4 py-2.5 rounded-lg border border-gray-200 focus:outline-none focus:ring-2 focus:ring-orange-500 focus:border-none"
                         />
                       </div>
 
@@ -112,7 +112,7 @@
                         <textarea
                           v-model="editedProfile.bio"
                           rows="4"
-                          class="w-full px-4 py-2.5 rounded-lg border border-gray-200 focus:outline-none focus:ring-2 focus:ring-purple-500 resize-none"
+                          class="w-full px-4 py-2.5 rounded-lg border border-gray-200 focus:outline-none focus:ring-2 focus:ring-orange-500 resize-none focus:border-none"
                           placeholder="Parlez-nous de vous..."
                         ></textarea>
                       </div>
@@ -121,7 +121,7 @@
                     <div class="flex gap-3 mt-6">
                       <button
                         @click="saveProfile"
-                        class="px-6 py-2.5 bg-gradient-to-r from-purple-500 to-cyan-500 text-white rounded-lg hover:shadow-lg transition font-medium hover:cursor-pointer"
+                        class="px-6 py-2.5 bg-gradient-to-r from-orange-500 to-red-500 text-white rounded-lg hover:shadow-lg transition font-medium hover:cursor-pointer"
                       >
                         Enregistrer les modifications
                       </button>
