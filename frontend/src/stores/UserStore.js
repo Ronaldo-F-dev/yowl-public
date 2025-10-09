@@ -227,26 +227,22 @@ export const useUserStore = defineStore("users", {
       this.error = null;
       try {
         const { data } = await api.get("/friends/pending");
-        console.log("API Response for friend requests:", data); // Debug log
+        console.log("API Response for friend requests:", data);
         this.friendRequests = data.data
           .map((req) => {
-            if (!req.sender) {
-              console.warn("Demande d'ami sans sender:", req);
-              return null;
-            }
             return {
               _id: req.id,
               user: {
-                _id: req.sender.id,
-                name: req.sender.name,
-                work: req.sender.work || "Membre",
-                photo: req.sender.photo,
-                bio: req.sender.bio,
+                _id: req.id,
+                name: req.name,
+                work: req.work || "Membre",
+                photo: req.photo,
+                bio: req.bio,
               },
               sentAt: new Date(req.created_at),
             };
           })
-          .filter(Boolean); // Supprime les entrées null
+          .filter(Boolean);
       } catch (error) {
         this.error = error.response?.data?.message || error.message;
         console.error("Erreur lors du chargement des demandes:", error);
@@ -280,11 +276,11 @@ export const useUserStore = defineStore("users", {
       this.isLoading = true;
       this.error = null;
       try {
-        const request = this.friendRequests.find((r) => r._id === requestId);
+        const request = this.friendRequests.find((r) => r._id === parseInt(requestId));
         if (request) {
-          await api.post(`/friends/accept/${requestId}`);
-          this.addFriend(request.user);
-          this.friendRequests = this.friendRequests.filter((r) => r._id !== requestId);
+          const { data } = await api.post("/friends/request", { friend_id: parseInt(requestId) });
+          this.friendRequests = this.friendRequests.filter((r) => r._id !== parseInt(requestId));
+          this.friends.push({ ...request.user, _id: data.data.id });
         }
       } catch (error) {
         this.error = error.response?.data?.message || error.message;
