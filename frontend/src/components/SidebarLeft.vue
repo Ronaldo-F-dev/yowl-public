@@ -142,7 +142,7 @@
 import { useUserStore } from "@/stores/UserStore";
 import { usePostStore } from "@/stores/PostsStore";
 import { useRouter, useRoute } from "vue-router";
-import { defineEmits } from "vue";
+import { defineEmits, onMounted } from "vue";
 
 const emit = defineEmits(["logout"]);
 
@@ -163,4 +163,10 @@ function logout() {
   userStore.logout();
   emit("logout");
 }
+
+onMounted(async () => {
+  if (userStore.isAuthenticated) {
+    await userStore.fetchCurrentUser();
+  }
+});
 </script>
