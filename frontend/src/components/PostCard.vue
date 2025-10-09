@@ -1,6 +1,6 @@
 <template>
   <article
-    class="bg-white rounded-2xl shadow-sm border border-gray-100 p-6 hover:shadow-md transition-shadow duration-200"
+    class="bg-white rounded-2xl border border-gray-100 p-6"
   >
     <div class="flex items-start justify-between mb-4">
       <div class="flex items-center gap-3">
