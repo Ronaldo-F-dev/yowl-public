@@ -1,43 +1,22 @@
-import { createApp } from 'vue'
-import { createPinia } from 'pinia'
-import App from './App.vue'
-import router from './router'
-import './assets/main.css'
-import { useUserStore } from './stores/UserStore'
-import api from './services/api'
+import { createApp } from "vue";
+import { createPinia } from "pinia";
+import App from "./App.vue";
+import router from "./router";
+import "./assets/main.css";
+import { useUserStore } from "./stores/UserStore";
+import piniaPluginPersistedstate from 'pinia-plugin-persistedstate'
 
-const app = createApp(App)
-const pinia = createPinia()
+const app = createApp(App);
+const pinia = createPinia();
+pinia.use(piniaPluginPersistedstate)
 
-app.use(pinia)
-app.use(router)
+app.use(pinia);
+app.use(router);
 
-const userStore = useUserStore()
-const token = localStorage.getItem('authToken') || sessionStorage.getItem('authToken')
-
+const token = localStorage.getItem("authToken");
 if (token) {
-  api.get('/me')
-    .then(({ data }) => {
-      console.log('API Response:', data.data) 
-      userStore.setCurrentUser({
-        id: data.data.id,
-        name: data.data.name,
-        email: data.data.email,
-        phone: data.data.phone,
-        work: data.data.work,
-        bio: data.data.bio,
-        photo: data.data.photo,
-        dateOfBirth: data.data.dateOfBirth
-      })
-    })
-    .catch((error) => {
-      console.error('Erreur chargement user:', error)
-      const currentToken = localStorage.getItem('authToken') || sessionStorage.getItem('authToken')
-      if (!currentToken) {
-        userStore.isAuthenticated = false
-        userStore.currentUser = null
-      }
-    })
+  const userStore = useUserStore();
+  userStore.fetchCurrentUser();
 }
 
-app.mount('#app')
+app.mount("#app");
