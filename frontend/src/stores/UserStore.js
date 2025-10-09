@@ -89,7 +89,7 @@ export const useUserStore = defineStore("users", {
           work: users.work || "Membre",
           photo: users.photo,
           email: users.email,
-          phone: users.phone,
+          telephone: users.telephone,
           bio: users.bio,
           stats: {
             posts: users.posts?.length || 0,
@@ -110,14 +110,13 @@ export const useUserStore = defineStore("users", {
         firstName: user.firstName || user.name?.split(" ")[0] || "Utilisateur",
         lastName: user.lastName || user.name?.split(" ")[1] || "",
         email: user.email,
-        phone: user.phone || "",
+        telephone: user.telephone || "",
         work: user.work || "Membre",
         bio: user.bio || "",
         photo: user.photo,
         role: user.role || "Membre",
       };
       this.isAuthenticated = true;
-      console.log("User set:", this.currentUser);
     },
 
     async fetchCurrentUser() {
@@ -126,12 +125,11 @@ export const useUserStore = defineStore("users", {
         await api
           .get("/me")
           .then(({ data }) => {
-            console.log("API Response:", data.data);
             this.setCurrentUser({
               id: data.data.id,
               name: data.data.name,
               email: data.data.email,
-              phone: data.data.phone,
+              telephone: data.data.telephone,
               work: data.data.work,
               bio: data.data.bio,
               photo: data.data.photo,
@@ -169,13 +167,13 @@ export const useUserStore = defineStore("users", {
           name: `${userData.firstName} ${userData.lastName}`,
           email: userData.email,
           work: userData.work || "",
+          telephone: userData.telephone || "",
+          bio: userData.bio || "",
         };
 
         if (userData.photo && !userData.photo.startsWith("data:")) {
           payload.photo = userData.photo;
         }
-
-        console.log("Payload envoyé:", payload);
 
         const { data } = await api.put(`/users/${this.currentUser.id}`, payload);
 
@@ -186,6 +184,8 @@ export const useUserStore = defineStore("users", {
           email: data.data.email,
           work: data.data.work,
           photo: data.data.photo,
+          telephone: data.data.telephone || "",
+          bio: data.data.bio || "",
         };
       } catch (error) {
         console.error("Erreur complète:", error.response?.data);
@@ -207,7 +207,7 @@ export const useUserStore = defineStore("users", {
           work: friend.work || "Membre",
           photo: friend.photo,
           email: friend.email,
-          phone: friend.phone,
+          telephone: friend.telephone,
           bio: friend.bio,
           stats: {
             posts: friend.posts?.length || 0,
@@ -227,7 +227,6 @@ export const useUserStore = defineStore("users", {
       this.error = null;
       try {
         const { data } = await api.get("/friends/pending");
-        console.log("API Response for friend requests:", data);
         this.friendRequests = data.data
           .map((req) => {
             return {
