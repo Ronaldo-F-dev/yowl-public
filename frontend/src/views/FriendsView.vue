@@ -214,7 +214,7 @@
             <button
               v-if="!userStore.isFriend(selectedProfile._id)"
               @click="sendFriendRequest(selectedProfile._id)"
-              class="flex-1 px-6 py-3 bg-gradient-to-r from-purple-500 to-cyan-500 text-white rounded-lg transition font-medium hover:cursor-pointer"
+              class="flex-1 px-6 py-3 bg-gradient-to-r from-orange-500 to-red-500 text-white rounded-lg transition font-medium hover:cursor-pointer"
             >
               Ajouter comme ami
             </button>
