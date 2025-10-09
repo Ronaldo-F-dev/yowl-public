@@ -18,7 +18,7 @@
           <main class="flex-1 overflow-y-auto bg-gray-50 h-full">
             <div class="max-w-2xl mx-auto py-4 lg:py-6 px-4 space-y-4">
           <!-- Message recherche active -->
-          <div v-if="postStore.searchQuery" class="bg-white rounded-2xl shadow-sm border border-gray-100 p-4">
+          <div v-if="postStore.searchQuery" class="bg-white rounded-2xl border border-gray-100 p-4">
             <div class="flex items-center justify-between">
               <div class="flex items-center gap-2">
                 <svg
@@ -63,7 +63,7 @@
           </div>
 
           <!-- Message filtre #tag actif -->
-          <div v-if="postStore.hashtagFilter" class="bg-white rounded-2xl shadow-sm border border-gray-100 p-4">
+          <div v-if="postStore.hashtagFilter" class="bg-white rounded-2xl border border-gray-100 p-4">
             <div class="flex items-center justify-between">
               <div class="flex items-center gap-2">
                 <svg
@@ -108,7 +108,7 @@
           </div>
 
           <div v-if="loading" class="space-y-4">
-            <div v-for="i in 3" :key="i" class="bg-white rounded-2xl shadow-sm border border-gray-100 p-6 animate-pulse">
+            <div v-for="i in 3" :key="i" class="bg-white rounded-2xl border border-gray-100 p-6 animate-pulse">
               <div class="flex items-start gap-3 mb-4">
                 <div class="w-12 h-12 bg-gray-200 rounded-full"></div>
                 <div class="flex-1">

@@ -3,6 +3,7 @@ import { createRouter, createWebHistory } from "vue-router";
 import Home from "@/views/HomeView.vue";
 import Friends from "@/views/FriendsView.vue";
 import Profile from "@/views/ProfileView.vue"
+import AdminUsers from "@/views/AdminUsers.vue"
 
 import SignUp from '@/views/SignUp.vue'
 import SignIn from '@/views/SignIn.vue'
@@ -52,17 +53,31 @@ const router = createRouter({
       name: 'ResetPassword',
       component: ResetPassword,
       meta: { requiresGuest: true }
+    },
+
+    {
+      path: '/admin/users',
+      name: 'AdminUsers',
+      component: AdminUsers,
+      meta: { requiresAuth: true, requiresAdmin: true }
     }
   ],
 });
 
 function isAuthenticated() {
-  return localStorage.getItem("authToken") !== null;
+  return localStorage.getItem("authToken") !== null || sessionStorage.getItem("authToken") !== null;
 }
 
-router.beforeEach((to, from, next) => {
+function isAdmin() {
+  const userStore = useUserStore();
+  return userStore.currentUser?.role === 'admin';
+}
+
+router.beforeEach((to, _from, next) => {
   if (to.meta.requiresAuth && !isAuthenticated()) {
     next("/SignIn");
+  } else if (to.meta.requiresAdmin && !isAdmin()) {
+    next("/");
   } else if (to.name === "SignIn" && isAuthenticated()) {
     next("/");
   } else {
