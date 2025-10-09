@@ -1,5 +1,3 @@
-
-
 <template>
   <aside class="h-screen bg-white flex flex-col">
     <div class="p-4.5 border-b border-gray-200">
@@ -13,9 +11,7 @@
         @click="navigateTo('/')"
         :class="[
           'w-full flex items-center justify-between px-4 py-3 rounded-lg transition hover:cursor-pointer',
-          isActive('/')
-            ? 'bg-gray-100'
-            : 'hover:bg-gray-100'
+          isActive('/') ? 'bg-gray-100' : 'hover:bg-gray-100',
         ]"
       >
         <div class="flex items-center gap-3">
@@ -38,9 +34,7 @@
         @click="navigateTo('/friends')"
         :class="[
           'w-full flex items-center justify-between px-4 py-3 rounded-lg transition hover:cursor-pointer',
-          isActive('/friends')
-            ? 'bg-gray-100'
-            : 'hover:bg-gray-100'
+          isActive('/friends') ? 'bg-gray-100' : 'hover:bg-gray-100',
         ]"
       >
         <div class="flex items-center gap-3">
@@ -68,46 +62,61 @@
       </button>
 
       <button
-        @click="navigateTo('/settings')"
+        @click="navigateTo('/profile')"
         :class="[
           'w-full flex items-center gap-3 px-4 py-3 rounded-lg transition hover:cursor-pointer',
-          isActive('/settings')
-            ? 'bg-gray-100'
-            : 'hover:bg-gray-100'
+          isActive('/profile') ? 'bg-gray-100' : 'hover:bg-gray-100',
         ]"
       >
-        <svg class="w-5 h-5 text-gray-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <svg
+          xmlns="http://www.w3.org/2000/svg"
+          fill="none"
+          viewBox="0 0 24 24"
+          stroke-width="2"
+          stroke="currentColor"
+          class="w-5 h-5 text-gray-600"
+        >
           <path
             stroke-linecap="round"
             stroke-linejoin="round"
-            stroke-width="2"
-            d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"
-          ></path>
-          <path
-            stroke-linecap="round"
-            stroke-linejoin="round"
-            stroke-width="2"
-            d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"
-          ></path>
+            d="M17.982 18.725A7.488 7.488 0 0 0 12 15.75a7.488 7.488 0 0 0-5.982 2.975m11.963 0a9 9 0 1 0-11.963 0m11.963 0A8.966 8.966 0 0 1 12 21a8.966 8.966 0 0 1-5.982-2.275M15 9.75a3 3 0 1 1-6 0 3 3 0 0 1 6 0Z"
+          />
         </svg>
-        <span class="text-gray-600 font-medium">Paramètres</span>
+
+        <span class="text-gray-600 font-medium">Profil</span>
       </button>
     </nav>
 
     <!-- Profil utilisateur en bas -->
     <div class="p-4 border-t border-gray-200">
       <div class="flex items-center gap-3">
-        <div class="w-10 h-10 rounded-full bg-gradient-to-r from-orange-400 to-red-400 flex items-center justify-center">
-          <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"></path>
-          </svg>
+        <div
+          class="w-10 h-10 rounded-full bg-gradient-to-r from-orange-400 to-red-400 flex items-center justify-center"
+        >
+          <div v-if="userStore.currentUserAvatar">
+            <img
+              :src="userStore.currentUserAvatar"
+              alt="Avatar"
+              class="w-10 h-10 rounded-full object-cover"
+            />
+          </div>
+          <div v-else>
+            <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="2"
+                d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"
+              ></path>
+            </svg>
+          </div>
         </div>
         <div class="flex-1">
           <p class="text-sm font-semibold text-gray-800">
             {{ userStore.currentUserName }}
           </p>
           <p class="text-xs text-gray-500">
-            {{ userStore.currentUser?.work || 'Membre' }}
+            {{ userStore.currentUser?.work || "Membre" }}
           </p>
         </div>
         <button
@@ -130,12 +139,12 @@
 </template>
 
 <script setup>
-import { useUserStore } from '@/stores/UserStore';
-import { usePostStore } from '@/stores/PostsStore';
-import { useRouter, useRoute } from 'vue-router';
+import { useUserStore } from "@/stores/UserStore";
+import { usePostStore } from "@/stores/PostsStore";
+import { useRouter, useRoute } from "vue-router";
 import { defineEmits } from "vue";
 
-const emit = defineEmits(["logout"])
+const emit = defineEmits(["logout"]);
 
 const userStore = useUserStore();
 const postStore = usePostStore();
@@ -151,7 +160,7 @@ function isActive(path) {
 }
 
 function logout() {
-  userStore.logout()
-  emit("logout")
+  userStore.logout();
+  emit("logout");
 }
 </script>
