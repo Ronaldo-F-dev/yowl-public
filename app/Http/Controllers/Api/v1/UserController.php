@@ -12,7 +12,14 @@ use Carbon\Carbon;
 class UserController extends Controller
 {
     /**
-     * Récupérer tous les utilisateurs
+     * @OA\Get(
+     *      path="/api/users",
+     *      summary="Get a list of users",
+     *      @OA\Response(
+     *          response=200,
+     *          description="Successful operation"
+     *      )
+     * )
      */
     public function getUsers()
     {
@@ -50,6 +57,8 @@ class UserController extends Controller
                 'dateOfBirth' => 'required|date|before:today',
                 'work'        => 'nullable|string|max:255',
                 'photo'       => 'nullable|url|max:500',
+                'telephone' =>'required|string|max:16',
+                'bio' =>'nullable|string|max:255',
             ]);
 
             // Validation de l'âge
@@ -70,6 +79,8 @@ class UserController extends Controller
                 'work' => $validated['work'] ?? null,
                 'photo' => $validated['photo'] ?? null,
                 'is_active' => true,
+                'telephone' =>$validated['telephone'],
+                'bio' =>$validated['bio'],
             ]);
 
             return response()->json([
@@ -103,6 +114,9 @@ class UserController extends Controller
                 'isActive'    => 'sometimes|boolean',
                 'work'        => 'sometimes|nullable|string|max:255',
                 'photo'       => 'sometimes|nullable|url|max:500',
+                'role' => 'sometimes|string|max:6',
+                'telephone' =>'sometimes|string|max:16',
+                'bio' =>'sometimes|string|max:255',
             ]);
 
             // Validation de l'âge si dateOfBirth est modifié

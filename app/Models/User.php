@@ -7,6 +7,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use Laravel\Sanctum\HasApiTokens;
+use App\Notifications\ResetPasswordNotification;
 
 #[ApiResource]
 class User extends Authenticatable
@@ -24,6 +25,8 @@ class User extends Authenticatable
         'role',
         'enable_notifiction_push',
         'enable_notifiction_email',
+        'bio',
+        'telephone'
 
 
     ];
@@ -237,5 +240,17 @@ class User extends Authenticatable
                 'status' => 'blocked'
             ]
         );
+    }
+
+    /**
+     * Override the default password reset notification to use an API/front link
+     * and avoid relying on a web route named 'password.reset'.
+     *
+     * @param string $token
+     * @return void
+     */
+    public function sendPasswordResetNotification($token)
+    {
+        $this->notify(new ResetPasswordNotification($token));
     }
 }

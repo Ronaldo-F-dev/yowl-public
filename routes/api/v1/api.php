@@ -15,6 +15,9 @@ Route::prefix('v1')->group(function () {
     Route::post('/register', [AuthController::class, 'register']);
     Route::post('/login', [AuthController::class, 'login']);
 
+    Route::post('/password/reset', [AuthController::class, 'sendResetLinkEmail']);
+    Route::post('/password/reset/confirm', [AuthController::class, 'reset']);
+
     Route::get('/users', [UserController::class, 'getUsers']);
     Route::post('/users', [UserController::class, 'createUser']);
 
@@ -50,10 +53,10 @@ Route::middleware('auth:sanctum')->prefix('v1')->group(function () {
     Route::post('/friends/reject/{friendshipId}', [RelationController::class, 'rejectFriendRequest']);
     Route::get('/friends', [RelationController::class, 'getFriends']);
     Route::get('/friends/pending', [RelationController::class, 'getPendingRequests']);
+    Route::get('/friends/sending', [RelationController::class, 'getSentRequests']);
     Route::delete('/friends/{friendId}', [RelationController::class, 'unfriend']);
     Route::post('/users/{userId}/block', [RelationController::class, 'blockUser']);
     Route::delete('/users/{userId}/unblock', [RelationController::class, 'unblockUser']);
-
 
     Route::get("/admin/users", [AdminController::class, 'getAdminUsers']);
     Route::get("/admin/posts", [AdminController::class, 'getAdminPosts']);
