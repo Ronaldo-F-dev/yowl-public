@@ -288,7 +288,7 @@ export const usePostStore = defineStore("posts", {
       this.isLoading = true;
       this.error = null;
 
-      if (!this.adminMode()) 
+      if (!this.adminMode())
         throw new Error('Permission refusée : accès admin requis.');
 
       else {
@@ -301,7 +301,7 @@ export const usePostStore = defineStore("posts", {
           throw error;
         } finally {
           this.isLoading = false;
-        }          
+        }
       }
     },
 
@@ -310,7 +310,7 @@ export const usePostStore = defineStore("posts", {
       this.isLoading = true;
       this.error = null;
 
-      if (!this.adminMode()) 
+      if (!this.adminMode())
         throw new Error('Permission refusée : accès admin requis.');
 
       else {
@@ -320,14 +320,18 @@ export const usePostStore = defineStore("posts", {
           this.posts.forEach(post => {
             post.comments = post.comments.filter(c => c.id !== commentId);
           });
-        } 
+        }
         catch (error) {
           console.error('Erreur lors de la suppression du commentaire:', error);
           throw error;
         }
-      }    
+      }
     }
-  }
+  },
+    persist: {
+    key: "posts",
+    paths: ["posts"],
+  },
 });
 
 function extractHashtags(text) {
