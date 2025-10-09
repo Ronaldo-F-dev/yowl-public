@@ -150,7 +150,7 @@
 
 <script setup>
 import { ref } from "vue";
-import axios from "axios";
+import api from "@/services/api";
 import router from "@/router";
 import { useUserStore } from "@/stores/UserStore";
 
@@ -233,7 +233,7 @@ async function Inscription() {
   }
 
   try {
-    const response = await axios.post("https://api-yowl.coding-academy.website/api/v1/register", {
+    const response = await api.post("/register", {
       name: `${cleanPrénom} ${cleanNom}`,
       email: cleanEmail,
       password: cleanPassword,
