@@ -56,12 +56,12 @@
             </div>
 
             <div class="space-y-2">
-              <label for="phone" class="block text-sm font-semibold text-gray-700">Téléphone</label>
-              <input v-model="phone" type="tel" id="phone" placeholder="+229 01-02-03-04-05"
+              <label for="telephone" class="block text-sm font-semibold text-gray-700">Téléphone</label>
+              <input v-model="telephone" type="tel" id="telephone" placeholder="+229 01-02-03-04-05"
                 class="w-full rounded-xl bg-white/80 backdrop-blur-sm px-4 py-3 text-gray-800 placeholder-gray-500 border border-gray-200/50 focus:outline-none focus:ring-2 focus:ring-orange-400 focus:border-transparent transition-all duration-300"
                 required />
               <p class="text-xs text-gray-500">Format international recommandé</p>
-              <p v-if="errors.phone" class="text-red-500 text-sm">{{ errors.phone }}</p>
+              <p v-if="errors.telephone" class="text-red-500 text-sm">{{ errors.telephone }}</p>
             </div>
 
             <div class="space-y-2">
@@ -161,7 +161,7 @@ const email = ref("");
 const password = ref("");
 const passwordConfirm = ref("");
 const dateNaissance = ref("");
-const phone = ref("");
+const telephone = ref("");
 
 const errors = ref({});
 const loading = ref(false);
@@ -193,7 +193,7 @@ async function Inscription() {
   const cleanPrénom = sanitizeInput(prénom.value.trim());
   const cleanEmail = sanitizeInput(email.value.trim());
   const cleanPassword = sanitizeInput(password.value.trim());
-  //const cleanPhone = sanitizeInput(phone.value.trim());
+  //const cleanPhone = sanitizeInput(telephone.value.trim());
 
   // Validation
   if (!validateEmail(cleanEmail)) {
