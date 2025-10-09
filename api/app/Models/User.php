@@ -10,6 +10,25 @@ use Laravel\Sanctum\HasApiTokens;
 use App\Notifications\ResetPasswordNotification;
 
 #[ApiResource]
+/**
+ * @OA\Schema(
+ *   schema="User",
+ *   type="object",
+ *   required={"id", "name", "email"},
+ *   @OA\Property(property="id", type="integer", example=1),
+ *   @OA\Property(property="name", type="string", example="Ronaldo Awademe"),
+ *   @OA\Property(property="email", type="string", example="ronaldo@gmail.com"),
+ *   @OA\Property(property="dateOfBirth", type="string", format="date", example="2000-05-10"),
+ *   @OA\Property(property="work", type="string", example="Développeur Web"),
+ *   @OA\Property(property="photo", type="string", example="https://example.com/photo.jpg"),
+ *   @OA\Property(property="telephone", type="string", example="+22997000000"),
+ *   @OA\Property(property="bio", type="string", example="Passionné de code et de café ☕"),
+ *   @OA\Property(property="is_active", type="boolean", example=true),
+ *   @OA\Property(property="created_at", type="string", format="date-time", example="2024-10-09T12:00:00Z"),
+ *   @OA\Property(property="updated_at", type="string", format="date-time", example="2024-10-09T12:00:00Z")
+ * )
+ */
+
 class User extends Authenticatable
 {
     use HasFactory, Notifiable,HasApiTokens;

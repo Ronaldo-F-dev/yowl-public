@@ -9,6 +9,24 @@ use Illuminate\Support\Facades\Auth;
 
 class CommentController extends Controller
 {
+    /**
+     * @OA\Post(
+     *     path="/api/v1/posts/{postId}/comments",
+     *     tags={"Comments"},
+     *     summary="Créer un commentaire pour un post",
+     *     @OA\Parameter(name="postId", in="path", required=true, @OA\Schema(type="integer")),
+     *     @OA\RequestBody(
+     *         required=true,
+     *         @OA\JsonContent(
+     *             required={"contenu","user_id"},
+     *             @OA\Property(property="contenu", type="string"),
+     *             @OA\Property(property="user_id", type="integer")
+     *         )
+     *     ),
+     *     @OA\Response(response=201, description="Commentaire créé"),
+     *     @OA\Response(response=422, description="Erreur de validation")
+     * )
+     */
     public function createComment(Request $request, int $postId)
     {
 //        $user = Auth::user();
@@ -36,6 +54,16 @@ class CommentController extends Controller
         ], 201);
     }
 
+    /**
+     * @OA\Delete(
+     *     path="/api/v1/comments/{id}",
+     *     tags={"Comments"},
+     *     summary="Supprimer un commentaire",
+     *     @OA\Parameter(name="id", in="path", required=true, @OA\Schema(type="integer")),
+     *     @OA\Response(response=200, description="Commentaire supprimé"),
+     *     @OA\Response(response=404, description="Non trouvé")
+     * )
+     */
     public function deleteComment(int $id)
     {
         $comment = Commentaire::findOrFail($id);

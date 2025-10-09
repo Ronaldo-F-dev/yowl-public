@@ -8,16 +8,23 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Validation\ValidationException;
 use Carbon\Carbon;
+use OpenApi\Annotations as OA;
 
 class UserController extends Controller
 {
     /**
      * @OA\Get(
-     *      path="/api/users",
-     *      summary="Get a list of users",
+     *      path="/api/v1/users",
+     *      summary="Récupérer la liste des utilisateurs",
+     *      description="Retourne la liste complète des utilisateurs avec leurs posts et commentaires.",
+     *      tags={"Utilisateurs"},
      *      @OA\Response(
      *          response=200,
-     *          description="Successful operation"
+     *          description="Liste récupérée avec succès",
+     *          @OA\JsonContent(
+     *              @OA\Property(property="success", type="boolean", example=true),
+     *              @OA\Property(property="data", type="array", @OA\Items(ref="#/components/schemas/User"))
+     *          )
      *      )
      * )
      */
@@ -32,7 +39,28 @@ class UserController extends Controller
     }
 
     /**
-     * Récupérer un utilisateur spécifique
+     * @OA\Get(
+     *      path="/api/v1/users/{id}",
+     *      summary="Récupérer un utilisateur spécifique",
+     *      description="Retourne les informations détaillées d’un utilisateur donné.",
+     *      tags={"Utilisateurs"},
+     *      @OA\Parameter(
+     *          name="id",
+     *          description="ID de l'utilisateur",
+     *          required=true,
+     *          in="path",
+     *          @OA\Schema(type="integer", example=1)
+     *      ),
+     *      @OA\Response(
+     *          response=200,
+     *          description="Utilisateur trouvé",
+     *          @OA\JsonContent(
+     *              @OA\Property(property="success", type="boolean", example=true),
+     *              @OA\Property(property="data", ref="#/components/schemas/User")
+     *          )
+     *      ),
+     *      @OA\Response(response=404, description="Utilisateur non trouvé")
+     * )
      */
     public function getUser(int $id)
     {
@@ -45,7 +73,37 @@ class UserController extends Controller
     }
 
     /**
-     * Créer un nouvel utilisateur
+     * @OA\Post(
+     *      path="/api/v1/users",
+     *      summary="Créer un nouvel utilisateur",
+     *      description="Crée un nouvel utilisateur après validation des données et vérification de l'âge (13-35 ans).",
+     *      tags={"Utilisateurs"},
+     *      @OA\RequestBody(
+     *          required=true,
+     *          @OA\JsonContent(
+     *              required={"name","email","password","password_confirmation","dateOfBirth","telephone"},
+     *              @OA\Property(property="name", type="string", example="John Doe"),
+     *              @OA\Property(property="email", type="string", example="john@example.com"),
+     *              @OA\Property(property="password", type="string", example="motdepasse123"),
+     *              @OA\Property(property="password_confirmation", type="string", example="motdepasse123"),
+     *              @OA\Property(property="dateOfBirth", type="string", format="date", example="2000-01-15"),
+     *              @OA\Property(property="work", type="string", example="Développeur web"),
+     *              @OA\Property(property="photo", type="string", example="https://example.com/photo.jpg"),
+     *              @OA\Property(property="telephone", type="string", example="+22991234567"),
+     *              @OA\Property(property="bio", type="string", example="Je suis un jeune entrepreneur béninois.")
+     *          )
+     *      ),
+     *      @OA\Response(
+     *          response=201,
+     *          description="Utilisateur créé avec succès",
+     *          @OA\JsonContent(
+     *              @OA\Property(property="success", type="boolean", example=true),
+     *              @OA\Property(property="message", type="string", example="Utilisateur créé avec succès"),
+     *              @OA\Property(property="data", ref="#/components/schemas/User")
+     *          )
+     *      ),
+     *      @OA\Response(response=422, description="Erreur de validation")
+     * )
      */
     public function createUser(Request $request)
     {
@@ -57,11 +115,10 @@ class UserController extends Controller
                 'dateOfBirth' => 'required|date|before:today',
                 'work'        => 'nullable|string|max:255',
                 'photo'       => 'nullable|url|max:500',
-                'telephone' =>'required|string|max:16',
-                'bio' =>'nullable|string|max:255',
+                'telephone'   => 'required|string|max:16',
+                'bio'         => 'nullable|string|max:255',
             ]);
 
-            // Validation de l'âge
             $age = Carbon::parse($validated['dateOfBirth'])->age;
             if ($age < 13 || $age > 35) {
                 return response()->json([
@@ -70,17 +127,16 @@ class UserController extends Controller
                 ], 422);
             }
 
-            // Création de l'utilisateur
             $user = User::create([
-                'name' => $validated['name'],
-                'email' => $validated['email'],
-                'password' => Hash::make($validated['password']),
+                'name'        => $validated['name'],
+                'email'       => $validated['email'],
+                'password'    => Hash::make($validated['password']),
                 'dateOfBirth' => $validated['dateOfBirth'],
-                'work' => $validated['work'] ?? null,
-                'photo' => $validated['photo'] ?? null,
-                'is_active' => true,
-                'telephone' =>$validated['telephone'],
-                'bio' =>$validated['bio'],
+                'work'        => $validated['work'] ?? null,
+                'photo'       => $validated['photo'] ?? null,
+                'is_active'   => true,
+                'telephone'   => $validated['telephone'],
+                'bio'         => $validated['bio'] ?? null,
             ]);
 
             return response()->json([
@@ -99,7 +155,43 @@ class UserController extends Controller
     }
 
     /**
-     * Mettre à jour un utilisateur
+     * @OA\Put(
+     *      path="/api/v1/users/{id}",
+     *      summary="Mettre à jour un utilisateur",
+     *      description="Met à jour les informations d’un utilisateur existant.",
+     *      tags={"Utilisateurs"},
+     *      @OA\Parameter(
+     *          name="id",
+     *          in="path",
+     *          required=true,
+     *          description="ID de l'utilisateur à mettre à jour",
+     *          @OA\Schema(type="integer", example=1)
+     *      ),
+     *      @OA\RequestBody(
+     *          @OA\JsonContent(
+     *              @OA\Property(property="name", type="string", example="John Doe"),
+     *              @OA\Property(property="email", type="string", example="john@example.com"),
+     *              @OA\Property(property="password", type="string", example="nouveaumdp123"),
+     *              @OA\Property(property="password_confirmation", type="string", example="nouveaumdp123"),
+     *              @OA\Property(property="dateOfBirth", type="string", format="date", example="2001-05-10"),
+     *              @OA\Property(property="isActive", type="boolean", example=true),
+     *              @OA\Property(property="work", type="string", example="Designer"),
+     *              @OA\Property(property="photo", type="string", example="https://example.com/photo.jpg"),
+     *              @OA\Property(property="telephone", type="string", example="+22998765432"),
+     *              @OA\Property(property="bio", type="string", example="Description mise à jour")
+     *          )
+     *      ),
+     *      @OA\Response(
+     *          response=200,
+     *          description="Utilisateur mis à jour avec succès",
+     *          @OA\JsonContent(
+     *              @OA\Property(property="success", type="boolean", example=true),
+     *              @OA\Property(property="message", type="string", example="Utilisateur mis à jour avec succès"),
+     *              @OA\Property(property="data", ref="#/components/schemas/User")
+     *          )
+     *      ),
+     *      @OA\Response(response=422, description="Erreur de validation")
+     * )
      */
     public function updateUser(Request $request, int $id)
     {
@@ -114,12 +206,11 @@ class UserController extends Controller
                 'isActive'    => 'sometimes|boolean',
                 'work'        => 'sometimes|nullable|string|max:255',
                 'photo'       => 'sometimes|nullable|url|max:500',
-                'role' => 'sometimes|string|max:6',
-                'telephone' =>'sometimes|string|max:16',
-                'bio' =>'sometimes|string|max:255',
+                'role'        => 'sometimes|string|max:6',
+                'telephone'   => 'sometimes|string|max:16',
+                'bio'         => 'sometimes|string|max:255',
             ]);
 
-            // Validation de l'âge si dateOfBirth est modifié
             if (isset($validated['dateOfBirth'])) {
                 $age = Carbon::parse($validated['dateOfBirth'])->age;
                 if ($age < 13 || $age > 35) {
@@ -129,7 +220,6 @@ class UserController extends Controller
                     ], 422);
                 }
             }
-
 
             if (isset($validated['password'])) {
                 $validated['password'] = Hash::make($validated['password']);
@@ -153,7 +243,28 @@ class UserController extends Controller
     }
 
     /**
-     * Supprimer un utilisateur
+     * @OA\Delete(
+     *      path="/api/v1/users/{id}",
+     *      summary="Supprimer un utilisateur",
+     *      description="Supprime un utilisateur existant.",
+     *      tags={"Utilisateurs"},
+     *      @OA\Parameter(
+     *          name="id",
+     *          in="path",
+     *          required=true,
+     *          description="ID de l'utilisateur à supprimer",
+     *          @OA\Schema(type="integer", example=1)
+     *      ),
+     *      @OA\Response(
+     *          response=200,
+     *          description="Utilisateur supprimé avec succès",
+     *          @OA\JsonContent(
+     *              @OA\Property(property="success", type="boolean", example=true),
+     *              @OA\Property(property="message", type="string", example="Utilisateur supprimé avec succès")
+     *          )
+     *      ),
+     *      @OA\Response(response=404, description="Utilisateur non trouvé")
+     * )
      */
     public function deleteUser(int $id)
     {

@@ -13,7 +13,24 @@ use Illuminate\Support\Facades\Password;
 class AuthController extends Controller
 {
     /**
-     * Register
+     * @OA\Post(
+     *     path="/api/v1/register",
+     *     tags={"Auth"},
+     *     summary="Créer un nouvel utilisateur",
+     *     @OA\RequestBody(
+     *         required=true,
+     *         @OA\JsonContent(
+     *             required={"name","email","password","dateOfBirth"},
+     *             @OA\Property(property="name", type="string"),
+     *             @OA\Property(property="email", type="string", format="email"),
+     *             @OA\Property(property="password", type="string", format="password"),
+     *             @OA\Property(property="password_confirmation", type="string", format="password"),
+     *             @OA\Property(property="dateOfBirth", type="string", format="date")
+     *         )
+     *     ),
+     *     @OA\Response(response=201, description="Utilisateur créé"),
+     *     @OA\Response(response=422, description="Erreur de validation")
+     * )
      */
     public function register(Request $request)
     {
@@ -74,7 +91,21 @@ class AuthController extends Controller
     }
 
     /**
-     * Login
+     * @OA\Post(
+     *     path="/api/v1/login",
+     *     tags={"Auth"},
+     *     summary="Connexion utilisateur",
+     *     @OA\RequestBody(
+     *         required=true,
+     *         @OA\JsonContent(
+     *             required={"email","password"},
+     *             @OA\Property(property="email", type="string", format="email"),
+     *             @OA\Property(property="password", type="string", format="password")
+     *         )
+     *     ),
+     *     @OA\Response(response=200, description="Connexion réussie"),
+     *     @OA\Response(response=401, description="Identifiants incorrects")
+     * )
      */
     public function login(Request $request)
     {
@@ -114,7 +145,12 @@ class AuthController extends Controller
     }
 
     /**
-     * Logout
+     * @OA\Post(
+     *     path="/api/v1/logout",
+     *     tags={"Auth"},
+     *     summary="Déconnexion (requiert token)",
+     *     @OA\Response(response=200, description="Déconnexion réussie")
+     * )
      */
     public function logout(Request $request)
     {
@@ -127,7 +163,12 @@ class AuthController extends Controller
     }
 
     /**
-     * Récupérer l'utilisateur connecté
+     * @OA\Get(
+     *     path="/api/v1/me",
+     *     tags={"Auth"},
+     *     summary="Récupérer l'utilisateur connecté (requiert token)",
+     *     @OA\Response(response=200, description="Données utilisateur")
+     * )
      */
     public function me(Request $request)
     {
@@ -138,6 +179,25 @@ class AuthController extends Controller
     }
 
 
+    /**
+     * @OA\Post(
+     *     path="/api/v1/password/reset",
+     *     tags={"Password"},
+     *     summary="Réinitialiser le mot de passe via token",
+     *     @OA\RequestBody(
+     *         required=true,
+     *         @OA\JsonContent(
+     *             required={"token","email","password","password_confirmation"},
+     *             @OA\Property(property="token", type="string"),
+     *             @OA\Property(property="email", type="string", format="email"),
+     *             @OA\Property(property="password", type="string", format="password"),
+     *             @OA\Property(property="password_confirmation", type="string", format="password")
+     *         )
+     *     ),
+     *     @OA\Response(response=200, description="Mot de passe réinitialisé"),
+     *     @OA\Response(response=400, description="Token invalide ou erreur")
+     * )
+     */
     public function reset(Request $request)
     {
         try {
@@ -186,6 +246,22 @@ class AuthController extends Controller
             ], 500);
         }
     }
+    /**
+     * @OA\Post(
+     *     path="/api/v1/password/email",
+     *     tags={"Password"},
+     *     summary="Envoyer un lien de réinitialisation par email",
+     *     @OA\RequestBody(
+     *         required=true,
+     *         @OA\JsonContent(
+     *             required={"email"},
+     *             @OA\Property(property="email", type="string", format="email")
+     *         )
+     *     ),
+     *     @OA\Response(response=200, description="Lien envoyé"),
+     *     @OA\Response(response=400, description="Erreur lors de l'envoi")
+     * )
+     */
     public function sendResetLinkEmail(Request $request)
     {
         try {

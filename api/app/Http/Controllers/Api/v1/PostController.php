@@ -8,11 +8,18 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Validation\ValidationException;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
+use OpenApi\Annotations as OA;
 
 class PostController extends Controller
 {
     /**
-     * Récupérer tous les posts
+     * @OA\Get(
+     *     path="/api/v1/posts",
+     *     tags={"Posts"},
+     *     summary="Récupérer tous les posts",
+     *     @OA\Response(response=200, description="Liste des posts"),
+     *     @OA\Response(response=500, description="Erreur serveur")
+     * )
      */
     public function getPosts()
     {
@@ -36,7 +43,14 @@ class PostController extends Controller
     }
 
     /**
-     * Récupérer un post spécifique
+     * @OA\Get(
+     *     path="/api/v1/posts/{id}",
+     *     tags={"Posts"},
+     *     summary="Récupérer un post spécifique",
+     *     @OA\Parameter(name="id", in="path", required=true, @OA\Schema(type="integer")),
+     *     @OA\Response(response=200, description="Post retourné"),
+     *     @OA\Response(response=404, description="Post non trouvé")
+     * )
      */
     public function getPost(int $id)
     {
@@ -63,7 +77,22 @@ class PostController extends Controller
     }
 
     /**
-     * Créer un nouveau post
+     * @OA\Post(
+     *     path="/api/v1/posts",
+     *     tags={"Posts"},
+     *     summary="Créer un nouveau post",
+     *     @OA\RequestBody(
+     *         @OA\JsonContent(
+     *             required={"description","user_id"},
+     *             @OA\Property(property="description", type="string"),
+     *             @OA\Property(property="image", type="string", format="url"),
+     *             @OA\Property(property="link", type="string", format="url"),
+     *             @OA\Property(property="user_id", type="integer")
+     *         )
+     *     ),
+     *     @OA\Response(response=201, description="Post créé"),
+     *     @OA\Response(response=422, description="Erreur de validation")
+     * )
      */
     public function createPost(Request $request)
     {
@@ -110,7 +139,15 @@ class PostController extends Controller
     }
 
     /**
-     * Mettre à jour un post
+     * @OA\Put(
+     *     path="/api/v1/posts/{id}",
+     *     tags={"Posts"},
+     *     summary="Mettre à jour un post",
+     *     @OA\Parameter(name="id", in="path", required=true, @OA\Schema(type="integer")),
+     *     @OA\RequestBody(@OA\JsonContent(@OA\Property(property="description", type="string"))),
+     *     @OA\Response(response=200, description="Post mis à jour"),
+     *     @OA\Response(response=404, description="Post non trouvé")
+     * )
      */
     public function updatePost(Request $request, int $id)
     {
@@ -155,7 +192,14 @@ class PostController extends Controller
     }
 
     /**
-     * Supprimer un post
+     * @OA\Delete(
+     *     path="/api/v1/posts/{id}",
+     *     tags={"Posts"},
+     *     summary="Supprimer un post",
+     *     @OA\Parameter(name="id", in="path", required=true, @OA\Schema(type="integer")),
+     *     @OA\Response(response=200, description="Post supprimé"),
+     *     @OA\Response(response=404, description="Post non trouvé")
+     * )
      */
     public function deletePost(int $id)
     {
@@ -183,7 +227,14 @@ class PostController extends Controller
     }
 
     /**
-     * Liker un post
+     * @OA\Post(
+     *     path="/api/v1/posts/{id}/like",
+     *     tags={"Posts"},
+     *     summary="Liker un post",
+     *     @OA\Parameter(name="id", in="path", required=true, @OA\Schema(type="integer")),
+     *     @OA\Response(response=200, description="Post liké"),
+     *     @OA\Response(response=404, description="Post non trouvé")
+     * )
      */
     public function likePost(int $id)
     {
@@ -210,10 +261,6 @@ class PostController extends Controller
                 ]);
             }
 
-
-
-
-
         } catch (ModelNotFoundException $e) {
             return response()->json([
                 'success' => false,
@@ -229,7 +276,14 @@ class PostController extends Controller
     }
 
     /**
-     * Unliker un post
+     * @OA\Post(
+     *     path="/api/v1/posts/{id}/unlike",
+     *     tags={"Posts"},
+     *     summary="Unliker un post",
+     *     @OA\Parameter(name="id", in="path", required=true, @OA\Schema(type="integer")),
+     *     @OA\Response(response=200, description="Like retiré"),
+     *     @OA\Response(response=404, description="Post non trouvé")
+     * )
      */
     public function unlikePost(int $id)
     {
@@ -275,7 +329,14 @@ class PostController extends Controller
     }
 
     /**
-     * Partager un post
+     * @OA\Post(
+     *     path="/api/v1/posts/{id}/share",
+     *     tags={"Posts"},
+     *     summary="Partager un post",
+     *     @OA\Parameter(name="id", in="path", required=true, @OA\Schema(type="integer")),
+     *     @OA\Response(response=200, description="Post partagé"),
+     *     @OA\Response(response=404, description="Post non trouvé")
+     * )
      */
     public function sharePost(int $id)
     {
@@ -307,7 +368,13 @@ class PostController extends Controller
     }
 
     /**
-     * Récupérer les posts d'un utilisateur spécifique
+     * @OA\Get(
+     *     path="/api/v1/users/{userId}/posts",
+     *     tags={"Posts"},
+     *     summary="Récupérer les posts d'un utilisateur",
+     *     @OA\Parameter(name="userId", in="path", required=true, @OA\Schema(type="integer")),
+     *     @OA\Response(response=200, description="Liste des posts utilisateur")
+     * )
      */
     public function getUserPosts(int $userId)
     {

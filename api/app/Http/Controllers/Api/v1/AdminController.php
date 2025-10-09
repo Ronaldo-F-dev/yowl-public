@@ -13,6 +13,15 @@ use Illuminate\Validation\ValidationException;
 
 class AdminController extends Controller
 {
+    /**
+     * @OA\Get(
+     *     path="/api/v1/admin/users",
+     *     tags={"Admin"},
+     *     summary="Récupère la liste de tous les utilisateurs (admin)",
+     *     @OA\Response(response=200, description="Liste des utilisateurs"),
+     *     @OA\Response(response=401, description="Non autorisé")
+     * )
+     */
     public function getAdminUsers()
     {
         $user = Auth::user();
@@ -22,6 +31,16 @@ class AdminController extends Controller
         $users = User::all();
         return response()->json($users);
     }
+
+    /**
+     * @OA\Get(
+     *     path="/api/v1/admin/posts",
+     *     tags={"Admin"},
+     *     summary="Récupère la liste de tous les posts (admin)",
+     *     @OA\Response(response=200, description="Liste des posts"),
+     *     @OA\Response(response=401, description="Non autorisé")
+     * )
+     */
     public function getAdminPosts()
     {
         $user = Auth::user();
@@ -32,6 +51,15 @@ class AdminController extends Controller
         return response()->json($posts);
     }
 
+    /**
+     * @OA\Get(
+     *     path="/api/v1/admin/stats",
+     *     tags={"Admin"},
+     *     summary="Récupère des statistiques globales (admin)",
+     *     @OA\Response(response=200, description="Statistiques retournées"),
+     *     @OA\Response(response=401, description="Non autorisé")
+     * )
+     */
     public function getAdminStats()
     {
         $user = Auth::user();
