@@ -138,7 +138,7 @@
                 v-for="request in userStore.friendRequests"
                 :key="request._id"
                 :friend="request.user"
-                :request-id="request._id"
+                :request-id="(request._id).toString()"
                 type="request"
               />
             </template>
@@ -175,7 +175,7 @@
         <div class="pt-15 px-6 pb-6">
           <div class="flex items-end gap-4 -mt-12 mb-4">
             <img
-              :src="selectedProfile.photo" 
+              :src="selectedProfile.photo"
               class="w-32 h-32 rounded-full border-4 border-white object-cover"
             />
             <div class="flex-1 pb-2">
