@@ -1,9 +1,9 @@
 <template>
-  <article class="bg-white rounded-2xl shadow-sm p-6 hover:shadow-md transition">
+  <article class="bg-white rounded-2xl p-6 transition">
     <div class="flex items-start justify-between">
       <div class="flex items-center gap-4 flex-1">
         <div class="relative">
-          <img :src="user.photo || 'https://cdn.dribbble.com/userupload/17081295/file/original-457ba68e823a6be7626e6a795e47437b.jpg?resize=752x752&vertical=center'" alt="Avatar" class="w-16 h-16 rounded-full object-cover" />
+          <img :src="user.photo || 'https://static.vecteezy.com/system/resources/previews/046/010/545/non_2x/user-icon-simple-design-free-vector.jpg'" alt="Avatar" class="w-16 h-16 rounded-full object-cover" />
         </div>
 
         <div class="flex-1">

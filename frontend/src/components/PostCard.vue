@@ -2,7 +2,7 @@
   <article class="bg-white rounded-2xl border border-gray-100 p-6">
     <div class="flex items-start justify-between mb-4">
       <div class="flex items-center gap-3">
-        <img :src="post.author.photo" alt="Avatar" class="w-12 h-12 rounded-full object-cover" />
+        <img :src="post.author.photo || 'https://static.vecteezy.com/system/resources/previews/046/010/545/non_2x/user-icon-simple-design-free-vector.jpg'" alt="Avatar" class="w-12 h-12 rounded-full object-cover" />
         <div>
           <h3 class="font-semibold text-gray-900">{{ post.author.name }}</h3>
           <p class="text-sm text-gray-500">{{ formattedDate }}</p>
@@ -116,7 +116,7 @@
       <div v-if="post.comments.length > 0" class="space-y-3 mb-4">
         <div v-for="comment in post.comments" :key="comment.id" class="flex gap-3">
           <img
-            :src="comment.user?.photo || 'https://i.pravatar.cc/150?img=2'"
+            :src="comment.user?.photo || 'https://static.vecteezy.com/system/resources/previews/046/010/545/non_2x/user-icon-simple-design-free-vector.jpg'"
             alt="Avatar"
             class="w-8 h-8 rounded-full object-cover flex-shrink-0"
           />

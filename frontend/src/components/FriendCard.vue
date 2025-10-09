@@ -1,10 +1,10 @@
 <template>
-  <article class="bg-white rounded-2xl shadow-sm p-6 hover:shadow-md transition">
+  <article class="bg-white rounded-2xl p-6 transition">
     <div class="flex items-start justify-between">
       <div class="flex items-center gap-4 flex-1">
         <div class="relative">
           <img
-            :src="friend.photo || 'https://i.pravatar.cc/150?img=2'"
+            :src="friend.photo || 'https://static.vecteezy.com/system/resources/previews/046/010/545/non_2x/user-icon-simple-design-free-vector.jpg'"
             alt="Avatar"
             class="w-16 h-16 rounded-full object-cover"
           />

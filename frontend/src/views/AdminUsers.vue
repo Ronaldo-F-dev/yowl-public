@@ -18,7 +18,7 @@
       <div class="flex-1 flex flex-col bg-gray-50 lg:ml-64 lg:pt-16 pt-16">
         <div class="flex-1 flex bg-gray-50">
           <main class="flex-1 overflow-y-auto max-w-6xl mx-auto">
-            <div class="max-w-7xl mx-auto py-8 px-4">
+            <div class="max-w-7xl mx-auto py-8 px-2">
               <div class="mb-8">
                 <h1 class="text-2xl font-bold text-gray-900 px-2">Utilisateurs</h1>
               </div>
@@ -147,7 +147,7 @@
                           <div class="flex items-center">
                             <div class="flex-shrink-0 h-10 w-10">
                               <img
-                                :src="user.photo || 'https://i.pravatar.cc/150?img=' + user.id"
+                                :src="user.photo || 'https://static.vecteezy.com/system/resources/previews/046/010/545/non_2x/user-icon-simple-design-free-vector.jpg' + user.id"
                                 :alt="user.name"
                                 class="h-10 w-10 rounded-full object-cover"
                               />

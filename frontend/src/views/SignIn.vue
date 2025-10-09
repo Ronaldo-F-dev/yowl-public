@@ -19,7 +19,6 @@
             <h2 class="text-5xl md:text-6xl font-bold tracking-tight bg-gradient-to-r from-orange-600 to-red-600 bg-clip-text text-transparent mb-4">
               YOWL
             </h2>
-            <div class="w-16 h-1 bg-gradient-to-r from-orange-400 to-red-400 mx-auto rounded-full"></div>
           </div>
 
           <div class="text-center mb-8">

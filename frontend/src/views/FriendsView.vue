@@ -14,10 +14,10 @@
       </div>
 
       <main class="flex-1 overflow-y-auto pt-20">
-        <div class="max-w-4xl mx-auto py-6 px-4">
-          <div class="bg-white rounded-2xl p-6 mb-6">
+        <div class="max-w-6xl mx-auto py-6 px-4 ml-64">
+          <div class="p-6 mb-6">
             <div class="flex items-center justify-between mb-6">
-              <h1 class="text-2xl font-bold text-gray-900">Mes Amis</h1>
+              <h1 class="text-2xl font-bold text-gray-900">Vos amis</h1>
               <span class="text-sm text-gray-500">
                 {{ userStore.friendsCount }} ami{{ userStore.friendsCount > 1 ? "s" : "" }}
               </span>
@@ -175,7 +175,7 @@
         <div class="pt-15 px-6 pb-6">
           <div class="flex items-end gap-4 -mt-12 mb-4">
             <img
-              :src="selectedProfile.photo"
+              :src="selectedProfile.photo" 
               class="w-32 h-32 rounded-full border-4 border-white object-cover"
             />
             <div class="flex-1 pb-2">

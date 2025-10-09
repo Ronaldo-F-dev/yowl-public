@@ -19,7 +19,6 @@
             <h2 class="text-5xl md:text-6xl font-bold tracking-tight bg-gradient-to-r from-orange-600 to-red-600 bg-clip-text text-transparent mb-4">
               YOWL
             </h2>
-            <div class="w-16 h-1 bg-gradient-to-r from-orange-400 to-red-400 mx-auto rounded-full"></div>
           </div>
 
           <div class="text-center mb-8">
@@ -178,7 +177,6 @@ function validatePrénom(prénom){
 }
 
 function sanitizeInput(input) {
-  // Empêche XSS ou code injection simple
   return input.replace(/[<>"'`;(){}]/g, "");
 }
 
@@ -242,7 +240,7 @@ async function Inscription() {
       password_confirmation: cleanPassword,
       dateOfBirth: dateNaissance.value,
       work: "Membre YOWL",
-      photo: "https://i.pravatar.cc/150?img=" + Math.floor(Math.random() * 70)
+      photo: "https://static.vecteezy.com/system/resources/previews/046/010/545/non_2x/user-icon-simple-design-free-vector.jpg"
     });
 
     if (response.data?.success && response.data?.data?.token) {
