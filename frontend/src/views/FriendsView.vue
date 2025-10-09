@@ -204,9 +204,9 @@
             </p>
           </div>
 
-          <div v-if="selectedProfile.phone" class="mb-6">
+          <div v-if="selectedProfile.telephone" class="mb-6">
             <p class="text-sm text-gray-500">
-              <span class="font-medium">Téléphone:</span> {{ selectedProfile.phone }}
+              <span class="font-medium">Téléphone:</span> {{ selectedProfile.telephone }}
             </p>
           </div>
 
