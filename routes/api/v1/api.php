@@ -11,24 +11,16 @@ use Illuminate\Support\Facades\Route;
 
 Route::prefix('v1')->group(function () {
     Route::get('/', HomeController::class);
-
     Route::post('/register', [AuthController::class, 'register']);
     Route::post('/login', [AuthController::class, 'login']);
-
     Route::post('/password/reset', [AuthController::class, 'sendResetLinkEmail']);
     Route::post('/password/reset/confirm', [AuthController::class, 'reset']);
-
     Route::get('/users', [UserController::class, 'getUsers']);
     Route::post('/users', [UserController::class, 'createUser']);
-
     Route::get('/posts', [PostController::class, 'getPosts']);
     Route::get('/post/{id}', [PostController::class, 'getPost']);
     Route::put('/post/{id}', [PostController::class, 'updatePost']);
     Route::delete('/post/{id}', [PostController::class, 'deletePost']);
-
-
-
-
     Route::post('/posts/{postId}/comments', [CommentController::class, 'createComment']);
     Route::delete('/comments/{id}', [CommentController::class, 'deleteComment']);
 
@@ -65,7 +57,4 @@ Route::middleware('auth:sanctum')->prefix('v1')->group(function () {
     Route::delete('/admin/post/{id}', [PostController::class, 'deletePost']);
 
     Route::get("/admin/stats", [AdminController::class, 'getAdminStats']);
-
-
-
 });
