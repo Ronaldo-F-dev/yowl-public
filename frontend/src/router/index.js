@@ -2,7 +2,7 @@
 import { createRouter, createWebHistory } from "vue-router";
 import Home from "@/views/HomeView.vue";
 import Friends from "@/views/FriendsView.vue";
-import Settings from "@/views/SettingsView.vue"
+import Profile from "@/views/ProfileView.vue"
 
 import SignUp from '@/views/SignUp.vue'
 import SignIn from '@/views/SignIn.vue'
@@ -34,59 +34,47 @@ const router = createRouter({
     },
 
     {
-      path: "/settings",
-      name: "Settings",
-      component: Settings,
+      path: "/profile",
+      name: "Profile",
+      component: Profile,
       meta: { requiresAuth: true }
     },
-                            
+
     {
-      path:'/signup',
-      name:'signUp', 
+      path:'/Signup',
+      name:'SignUp',
       component: SignUp,
       meta: { requiresGuest: true }
     },
-                            
+
     {
-      path: '/signin',
-      name: 'signIn',
+      path: '/Signin',
+      name: 'SignIn',
       component: SignIn,
       meta: { requiresGuest: true }
     },
-    
+
     {
-      path: '/resetpassword',
-      name: 'resetPassword',
+      path: '/Resetpassword',
+      name: 'ResetPassword',
       component: ResetPassword,
       meta: { requiresGuest: true }
     }
   ],
 });
 
-// Guard d'authentification
-router.beforeEach((to, _from, next) => {
-  const userStore = useUserStore()
-  const token = localStorage.getItem('authToken') || sessionStorage.getItem('authToken')
-  
-  if (token && !userStore.isAuthenticated) {
-    userStore.isAuthenticated = true
+function isAuthenticated() {
+  return localStorage.getItem("authToken") !== null;
+}
+
+router.beforeEach((to, from, next) => {
+  if (to.meta.requiresAuth && !isAuthenticated()) {
+    next("/SignIn");
+  } else if (to.name === "SignIn" && isAuthenticated()) {
+    next("/");
+  } else {
+    next();
   }
-  
-  if (to.meta.requiresAuth) {
-    if (!token || !userStore.isAuthenticated) {
-      next('/signin')
-      return
-    }
-  }
-  
-  if (to.meta.requiresGuest) {
-    if (token && userStore.isAuthenticated) {
-      next('/')
-      return
-    }
-  }
-  
-  next()
-})
+});
 
 export default router;
