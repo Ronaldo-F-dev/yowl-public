@@ -185,19 +185,19 @@
             </div>
           </div>
 
-          <div class="grid grid-cols-2 gap-4 mb-6 p-4 bg-gray-50 rounded-lg">
+          <div class="grid grid-cols-1 gap-4 mb-6 p-4 bg-gray-50 rounded-lg">
             <div class="text-center">
               <p class="text-2xl font-bold text-purple-600">
                 {{ selectedProfile.stats?.posts || 0 }}
               </p>
-              <p class="text-sm text-gray-500">Posts</p>
+              <p class="text-sm text-gray-500">Post(s)</p>
             </div>
-            <div class="text-center">
+            <!-- <div class="text-center">
               <p class="text-2xl font-bold text-purple-600">
                 {{ selectedProfile.stats?.friends || 0 }}
               </p>
               <p class="text-sm text-gray-500">Amis</p>
-            </div>
+            </div> -->
           </div>
 
           <div v-if="selectedProfile.bio" class="mb-6">
@@ -205,13 +205,13 @@
             <p class="text-gray-600">{{ selectedProfile.bio }}</p>
           </div>
 
-          <div v-if="selectedProfile.email && settingsStore.privacy.showEmail" class="mb-4">
+          <div v-if="selectedProfile.email" class="mb-4">
             <p class="text-sm text-gray-500">
-              <span class="font-medium">Email:</span> {{ selectedProfile.email }}
+              <span class="font-semibold text-black text-sm">Email:</span> {{ selectedProfile.email }}
             </p>
           </div>
 
-          <div v-if="selectedProfile.phone && settingsStore.privacy.showPhone" class="mb-6">
+          <div v-if="selectedProfile.phone" class="mb-6">
             <p class="text-sm text-gray-500">
               <span class="font-medium">Téléphone:</span> {{ selectedProfile.phone }}
             </p>
