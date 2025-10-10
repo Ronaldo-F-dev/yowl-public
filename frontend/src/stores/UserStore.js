@@ -198,11 +198,20 @@ export const useUserStore = defineStore("users", {
           telephone: userData.telephone || "",
           bio: userData.bio || "",
         };
+        if (!payload.work || payload.work.trim() === "") {
+          delete payload.work;
+        }
+        if (!payload.telephone || payload.telephone.trim() === "") {
+          delete payload.telephone;
+        }
+        if (!payload.bio || payload.bio.trim() === "") {
+          delete payload.bio;
+        }
 
         if (userData.photo && !userData.photo.startsWith("data:")) {
           payload.photo = userData.photo;
         }
-
+        
         const { data } = await api.put(`/users/${this.currentUser.id}`, payload);
 
         this.currentUser = {
