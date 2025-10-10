@@ -9,9 +9,7 @@ class YowlPopup {
         this.init();
     }
     
-    init() {
-        console.log('Initialisation de la popup YOWL');
-        
+    init() {        
         this.setupEventListeners();
         this.loadUserInfo();
         this.loadSettings();
@@ -19,7 +17,6 @@ class YowlPopup {
     }
     
     setupEventListeners() {
-        // Boutons de connexion
         const loginBtn = document.getElementById('login-btn');
         if (loginBtn) {
             loginBtn.addEventListener('click', () => this.handleLogin());
@@ -30,7 +27,6 @@ class YowlPopup {
             registerBtn.addEventListener('click', () => this.handleRegister());
         }
         
-        // Boutons pour basculer entre connexion et inscription
         const showRegisterBtn = document.getElementById('show-register-btn');
         if (showRegisterBtn) {
             showRegisterBtn.addEventListener('click', () => this.showRegisterForm());
@@ -41,19 +37,17 @@ class YowlPopup {
             showLoginBtn.addEventListener('click', () => this.showLoginForm());
         }
         
-        // Bouton de déconnexion
         const logoutBtn = document.getElementById('logout-btn');
         if (logoutBtn) {
             logoutBtn.addEventListener('click', () => this.handleLogout());
         }
         
-        // Toggles
+        // les toggles
         const extensionToggle = document.getElementById('extension-toggle');
         if (extensionToggle) {
             extensionToggle.addEventListener('click', () => this.toggleExtension());
         }
         
-        // Entrée sur les champs de formulaire
         const emailInput = document.getElementById('email');
         const passwordInput = document.getElementById('password');
         
@@ -87,7 +81,7 @@ class YowlPopup {
         try {
             const result = await chrome.storage.local.get(['extensionEnabled']);
             this.settings = {
-                extensionEnabled: result.extensionEnabled !== false // Par défaut true
+                extensionEnabled: result.extensionEnabled !== false
             };
             this.updateToggles();
         } catch (error) {
@@ -100,14 +94,12 @@ class YowlPopup {
         const loginSection = document.getElementById('login-section');
         
         if (this.isLoggedIn && this.user) {
-            // Utilisateur connecté
             userSection.classList.remove('hidden');
             loginSection.classList.add('hidden');
             
             document.getElementById('user-name').textContent = this.user.name || this.user.email;
             document.getElementById('user-email').textContent = this.user.email;
         } else {
-            // Utilisateur non connecté
             userSection.classList.add('hidden');
             loginSection.classList.remove('hidden');
         }
@@ -144,7 +136,6 @@ class YowlPopup {
                 this.updateUI();
                 this.showStatus('Connexion réussie !', 'success');
                 
-                // Vider les champs
                 document.getElementById('email').value = '';
                 document.getElementById('password').value = '';
             } else {
@@ -222,7 +213,7 @@ class YowlPopup {
                 this.updateUI();
                 this.showStatus('Inscription réussie !', 'success');
                 
-                // Vider les champs
+                // clear les champs
                 this.clearRegisterForm();
             } else {
                 this.showStatus('Erreur d\'inscription: ' + response.error, 'error');
@@ -264,7 +255,6 @@ class YowlPopup {
         const status = this.settings.extensionEnabled ? 'activée' : 'désactivée';
         this.showStatus(`Extension ${status}`, 'success');
         
-        // Notifier le content script du changement
         try {
             const tabs = await chrome.tabs.query({ active: true, currentWindow: true });
             if (tabs[0]) {
@@ -296,7 +286,7 @@ class YowlPopup {
             statusElement.className = `status ${type}`;
             statusElement.classList.remove('hidden');
             
-            // Masquer le message après 3 secondes
+            // pour masquer le message après 3 secondes
             setTimeout(() => {
                 statusElement.classList.add('hidden');
             }, 3000);

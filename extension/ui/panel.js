@@ -10,7 +10,6 @@ class YowlPanel {
     }
     
     init() {
-        console.log('Initialisation du panel YOWL');
         this.parseUrlParams();
         this.setupEventListeners();
         this.loadUserInfo();
@@ -22,6 +21,7 @@ class YowlPanel {
         const urlParams = new URLSearchParams(window.location.search);
         this.currentUrl = decodeURIComponent(urlParams.get('url') || '');
         this.selectedText = decodeURIComponent(urlParams.get('selectedText') || '');
+        this.selector = decodeURIComponent(urlParams.get('selector') || '');
         
         const urlElement = document.getElementById('current-url');
         if (urlElement) {
@@ -138,7 +138,7 @@ class YowlPanel {
         if (this.comments.length === 0) {
             commentsList.innerHTML = `
                 <div class="empty-state">
-                    <h3>🐺 Aucun commentaire</h3>
+                    <h3>Aucun commentaire</h3>
                     <p>Soyez le premier à commenter cette page !</p>
                 </div>
             `;
@@ -187,11 +187,12 @@ class YowlPanel {
         submitBtn.textContent = 'Publication...';
         
         try {
+            const selector = this.selectedText ? this.generateSelector() : null;
             const payload = {
                 url: this.currentUrl,
                 text: text,
                 scope: scope,
-                selector: this.selectedText ? this.generateSelector() : null
+                selector: selector
             };
             
             const response = await this.sendMessage({
@@ -235,7 +236,13 @@ class YowlPanel {
     }
     
     generateSelector() {
-        return `selection:${this.selectedText.substring(0, 50)}`;
+        if (this.selector) {
+            return this.selector;
+        }
+        if (this.selectedText) {
+            return `selection:${this.selectedText.substring(0, 50)}`;
+        }
+        return null;
     }
     
     closePanel() {

@@ -1,6 +1,7 @@
 let yowlButton = null;
 let yowlPanel = null;
 let isPanelOpen = false;
+let commentedElements = new Map(); 
 document.addEventListener('DOMContentLoaded', initYowl);
 if (document.readyState === 'loading') {
   document.addEventListener('DOMContentLoaded', initYowl);
@@ -9,8 +10,24 @@ if (document.readyState === 'loading') {
 }
 
 function initYowl() {
+  injectStyles();
   injectButton();
   setupMessageListener();
+  loadCommentedElements();
+}
+
+function injectStyles() {
+  if (document.getElementById('yowl-styles')) return;
+  
+  const style = document.createElement('style');
+  style.id = 'yowl-styles';
+  style.textContent = `
+    .yowl-commented {
+      background: #FFA500 !important;
+    }
+  `;
+  
+  document.head.appendChild(style);
 }
 
 function injectButton() {
@@ -75,10 +92,19 @@ function openPanel(selectedText = '') {
     return;
   }
   
+  let selector = null;
+  if (selectedText && window.yowlSelection) {
+    const range = window.yowlSelection.getRangeAt(0);
+    const element = range.commonAncestorContainer.nodeType === Node.TEXT_NODE 
+      ? range.commonAncestorContainer.parentElement 
+      : range.commonAncestorContainer;
+    selector = generateSimpleSelector(element);
+  }
+  
   const iframe = document.createElement('iframe');
   iframe.id = 'yowl-panel';
   iframe.src = chrome.runtime.getURL('ui/panel.html') + 
-    `?url=${encodeURIComponent(location.href)}&selectedText=${encodeURIComponent(selectedText)}`;
+    `?url=${encodeURIComponent(location.href)}&selectedText=${encodeURIComponent(selectedText)}&selector=${encodeURIComponent(selector || '')}`;
   
   Object.assign(iframe.style, {
     position: 'fixed',
@@ -153,6 +179,30 @@ function setupMessageListener() {
           }, '*');
         }
         break;
+        
+      case 'highlightElement':
+        if (message.selector) {
+          saveCommentedElement(message.selector, message.commentCount || 1);
+        }
+        break;
+        
+      case 'removeHighlight':
+        if (message.selector) {
+          removeHighlightFromElement(message.selector);
+        }
+        break;
+        
+        case 'toggleExtension':
+          if (message.enabled === false) {
+            document.querySelectorAll('.yowl-commented').forEach(element => {
+              element.classList.remove('yowl-commented');
+            });
+            if (yowlButton) yowlButton.style.display = 'none';
+          } else {
+            loadCommentedElements();
+            if (yowlButton) yowlButton.style.display = 'block';
+          }
+          break;
     }
   });
 }
@@ -163,6 +213,9 @@ document.addEventListener('mouseup', (_event) => {
   
   if (selectedText.length > 0) {
     highlightSelection(selection);
+    // Stocker la sélection pour utilisation dans le panel
+    window.yowlSelectedText = selectedText;
+    window.yowlSelection = selection;
   }
 });
 
@@ -187,6 +240,103 @@ function highlightSelection(selection) {
       }, 3000);
     } catch (e) {
     }
+  }
+}
+
+// Fonction pour charger les éléments commentés depuis le stockage
+async function loadCommentedElements() {
+  try {
+    const result = await chrome.storage.local.get(['commentedElements']);
+    if (result.commentedElements && result.commentedElements[location.href]) {
+      const elements = result.commentedElements[location.href];
+      elements.forEach(elementData => {
+        highlightCommentedElement(elementData.selector, elementData.commentCount);
+      });
+    }
+  } catch (error) {
+    console.error('Erreur lors du chargement des éléments commentés:', error);
+  }
+}
+
+// Fonction simple pour générer un sélecteur basique
+function generateSimpleSelector(element) {
+  // Si l'élément a un ID, on l'utilise (le plus simple)
+  if (element.id) {
+    return `#${element.id}`;
+  }
+  
+  // Sinon, on utilise juste le tag et la classe si elle existe
+  let selector = element.tagName.toLowerCase();
+  if (element.className) {
+    const firstClass = element.className.split(' ')[0];
+    if (firstClass) {
+      selector += '.' + firstClass;
+    }
+  }
+  
+  return selector;
+}
+
+function highlightCommentedElement(selector, commentCount = 1, isNew = false) {
+  try {
+    const element = document.querySelector(selector);
+    if (element) {
+      element.classList.add('yowl-commented');
+      
+      commentedElements.set(selector, {
+        element: element,
+        commentCount: commentCount
+      });
+    }
+  } catch (error) {
+    console.error('Erreur lors de la surbrillance de l\'élément:', error);
+  }
+}
+
+
+async function saveCommentedElement(selector, commentCount = 1) {
+  try {
+    const result = await chrome.storage.local.get(['commentedElements']);
+    const commentedElements = result.commentedElements || {};
+    
+    if (!commentedElements[location.href]) {
+      commentedElements[location.href] = [];
+    }
+    
+    const existingIndex = commentedElements[location.href].findIndex(
+      item => item.selector === selector
+    );
+    
+    if (existingIndex >= 0) {
+      // Mettre à jour le nombre de commentaires
+      commentedElements[location.href][existingIndex].commentCount = commentCount;
+    } else {
+      commentedElements[location.href].push({
+        selector: selector,
+        commentCount: commentCount,
+        timestamp: Date.now()
+      });
+    }
+    
+    await chrome.storage.local.set({ commentedElements });
+    
+    // Appliquer la surbrillance avec animation pour les nouveaux éléments
+    const isNew = existingIndex < 0;
+    highlightCommentedElement(selector, commentCount, isNew);
+  } catch (error) {
+    console.error('Erreur lors de la sauvegarde de l\'élément commenté:', error);
+  }
+}
+
+function removeHighlightFromElement(selector) {
+  try {
+    const element = document.querySelector(selector);
+    if (element) {
+      element.classList.remove('yowl-commented');
+      commentedElements.delete(selector);
+    }
+  } catch (error) {
+    console.error('Erreur lors de la suppression de la surbrillance:', error);
   }
 }
 
