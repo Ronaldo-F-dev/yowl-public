@@ -213,25 +213,25 @@ export const usePostStore = defineStore("posts", {
     },
 
     async addComment(postId, commentData) {
-  try {
-    const { data } = await api.post(`/posts/${postId}/comments`, {
-      contenu: commentData.content,
-      user_id: commentData.author.id
-    });
+      try {
+        const { data } = await api.post(`/posts/${postId}/comments`, {
+          contenu: commentData.content,
+          user_id: commentData.author.id
+        });
 
-    const post = this.posts.find(p => p._id === postId);
-    if (post) {
-      post.comments.push({
-        id: data.comment.id,
-        contenu: data.comment.contenu,
-        status: data.comment.status,
-        created_at: data.comment.created_at,
-        user: {
-          id: commentData.author.id,
-          name: `${commentData.author.firstName} ${commentData.author.lastName}`,
-          photo: commentData.author.photo
-        }
-      });
+      const post = this.posts.find(p => p._id === postId);
+        if (post) {
+          post.comments.push({
+            id: data.comment.id,
+            contenu: data.comment.contenu,
+            status: data.comment.status,
+            created_at: data.comment.created_at,
+            user: {
+              id: commentData.author.id,
+              name: `${commentData.author.firstName} ${commentData.author.lastName}`,
+              photo: commentData.author.photo
+            }
+          });
     }
   } catch (error) {
     console.log('erreur : ', error);
@@ -288,7 +288,7 @@ export const usePostStore = defineStore("posts", {
       this.isLoading = true;
       this.error = null;
 
-      if (!this.adminMode())
+      if (!this.isAdmin())
         throw new Error('Permission refusée : accès admin requis.');
 
       else {
@@ -310,7 +310,7 @@ export const usePostStore = defineStore("posts", {
       this.isLoading = true;
       this.error = null;
 
-      if (!this.adminMode())
+      if (!this.isAdmin())
         throw new Error('Permission refusée : accès admin requis.');
 
       else {
@@ -326,7 +326,31 @@ export const usePostStore = defineStore("posts", {
           throw error;
         }
       }
-    }
+    },
+
+    async adminUpdatePost(postId, updatedData) {
+      this.isAdmin === true;
+      this.isLoading = true;
+      this.error = null;
+      try {
+        await api.put(`/post/${postId}`, {
+          description: updatedData.content?.description,
+          image: updatedData.content?.image,
+          link: updatedData.link
+        });
+
+        const index = this.posts.findIndex(p => p._id === postId);
+        if (index !== -1) {
+          this.posts[index] = { ...this.posts[index], ...updatedData };
+        }
+      } catch (error) {
+        this.error = error.response?.data?.message || error.message;
+        console.error('Erreur lors de la mise à jour du post:', error);
+        throw error;
+      } finally {
+        this.isLoading = false;
+      }
+    },
   },
     persist: {
     key: "posts",

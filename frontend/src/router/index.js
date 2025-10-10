@@ -9,6 +9,7 @@ import SignUp from '@/views/SignUp.vue'
 import SignIn from '@/views/SignIn.vue'
 import ResetPassword from '@/views/ResetPassword.vue'
 import { useUserStore } from '@/stores/UserStore'
+import ResetPasswordConfirm from "@/views/ResetPasswordConfirm.vue";
 
 const router = createRouter({
   history: createWebHistory(import.meta.env.BASE_URL),
@@ -61,13 +62,13 @@ const router = createRouter({
       component: AdminUsers,
       meta: { requiresAuth: true, requiresAdmin: true }
     },
-
     {
       path: '/admin/stats',
       name: 'AdminStats',
       component: AdminStats,
       meta: { requiresAuth: true, requiresAdmin: true }
-    }
+    },
+    { path: '/password/reset', name: 'reset-password', component: ResetPasswordConfirm ,meta: { requiresGuest: true }},
   ],
 });
 
