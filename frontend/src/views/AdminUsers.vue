@@ -7,15 +7,11 @@
         <SideBarLeft />
       </div>
 
-      <div class="fixed top-0 left-64 right-0 z-40 hidden lg:block">
+      <div class="fixed top-0 left-0 lg:left-64 right-0 z-40">
         <Header />
       </div>
 
-      <div class="lg:hidden fixed top-0 left-0 right-0 z-40">
-        <Header />
-      </div>
-
-      <div class="flex-1 flex flex-col bg-gray-50 lg:ml-64 lg:pt-16 pt-16">
+      <div class="flex-1 flex flex-col bg-gray-50 lg:ml-64 pt-16 pb-20 lg:pb-0">
         <div class="flex-1 flex bg-gray-50">
           <main class="flex-1 overflow-y-auto max-w-6xl mx-auto">
             <div class="max-w-7xl mx-auto py-4 px-2">
@@ -23,15 +19,17 @@
                 <h1 class="text-2xl font-bold text-gray-900 px-2 pt-4">Utilisateurs</h1>
               </div>
 
-              <div class="p-2 mb-6">
+              <div class="p-2 sm:p-4 mb-6">
                 <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-                  <div class="flex flex-col sm:flex-row gap-4 items-center">
-                    <div class="relative">
+                  <div
+                    class="flex flex-col sm:flex-row gap-3 sm:gap-4 items-stretch sm:items-center w-full sm:w-auto"
+                  >
+                    <div class="relative w-full sm:w-80">
                       <input
                         v-model="searchQuery"
                         type="text"
                         placeholder="Rechercher un utilisateur..."
-                        class="pl-10 pr-4 py-2 border border-zinc-200 rounded-lg text-sm focus:ring-1 outline-none w-80"
+                        class="pl-10 pr-4 py-2 border border-zinc-200 rounded-lg text-sm focus:ring-1 outline-none w-full"
                       />
                       <svg
                         class="absolute left-3 top-2.5 w-4 h-4 text-gray-400"
@@ -50,7 +48,7 @@
 
                     <select
                       v-model="roleFilter"
-                      class="px-6 outline-none py-2 border text-sm border-zinc-200 rounded-lg focus:ring-1 focus:border-transparent w-80"
+                      class="px-6 outline-none py-2 border text-sm border-zinc-200 rounded-lg focus:ring-1 focus:border-transparent w-full sm:w-auto"
                     >
                       <option value="">Tous les rôles</option>
                       <option value="admin">Admin</option>
@@ -60,7 +58,7 @@
 
                   <button
                     @click="showCreateModal = true"
-                    class="bg-orange-600 text-white px-4 py-2 rounded-lg flex items-center gap-2 transition-colors"
+                    class="bg-orange-600 hover:bg-orange-700 text-white px-4 py-2 rounded-lg flex items-center justify-center gap-2 transition-colors w-full sm:w-auto"
                   >
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                       <path
@@ -82,7 +80,7 @@
 
                 <div
                   v-else-if="filteredUsers.length === 0"
-                  class="p-8 text-center flex flex-col items-center text-gray-500"
+                  class="p-6 sm:p-8 text-center flex flex-col items-center text-gray-500"
                 >
                   <svg
                     xmlns="http://www.w3.org/2000/svg"
@@ -90,7 +88,7 @@
                     viewBox="0 0 24 24"
                     stroke-width="1.5"
                     stroke="currentColor"
-                    class="size-15"
+                    class="size-12 sm:size-15"
                   >
                     <path
                       stroke-linecap="round"
@@ -99,13 +97,111 @@
                     />
                   </svg>
 
-                  <p class="text-lg font-medium mb-2">Aucun utilisateur trouvé.</p>
-                  <p class="text-sm">
+                  <p class="text-base sm:text-lg font-medium mb-2">Aucun utilisateur trouvé.</p>
+                  <p class="text-xs sm:text-sm">
                     Essayez de modifier vos critères de recherche puis réessayer.
                   </p>
                 </div>
 
-                <div v-else class="overflow-x-auto">
+                <!-- Vue mobile : cards -->
+                <div
+                  v-if="!loading && filteredUsers.length > 0"
+                  class="block lg:hidden divide-y divide-gray-200"
+                >
+                  <div
+                    v-for="user in filteredUsers"
+                    :key="user.id"
+                    class="p-4 hover:bg-gray-50 transition-colors"
+                  >
+                    <div class="flex items-start gap-3">
+                      <img
+                        :src="
+                          user.photo ||
+                          'https://static.vecteezy.com/system/resources/previews/046/010/545/non_2x/user-icon-simple-design-free-vector.jpg'
+                        "
+                        :alt="user.name"
+                        class="h-12 w-12 rounded-full object-cover flex-shrink-0"
+                      />
+                      <div class="flex-1 min-w-0">
+                        <div class="flex items-start justify-between gap-2">
+                          <div class="min-w-0 flex-1">
+                            <h3 class="text-sm font-semibold text-gray-900 truncate">
+                              {{ user.name }}
+                            </h3>
+                            <p class="text-xs text-gray-500 truncate">{{ user.email }}</p>
+                            <p class="text-xs text-gray-500 mt-1">{{ user.work || "Membre" }}</p>
+                          </div>
+                          <div class="flex gap-1 flex-shrink-0">
+                            <button
+                              @click="editUser(user)"
+                              class="text-indigo-600 hover:text-indigo-900 p-1.5 rounded-lg hover:bg-indigo-50"
+                              title="Modifier"
+                            >
+                              <svg
+                                class="w-4 h-4"
+                                fill="none"
+                                stroke="currentColor"
+                                viewBox="0 0 24 24"
+                              >
+                                <path
+                                  stroke-linecap="round"
+                                  stroke-linejoin="round"
+                                  stroke-width="2"
+                                  d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"
+                                ></path>
+                              </svg>
+                            </button>
+                            <button
+                              @click="deleteUser(user)"
+                              class="text-red-600 hover:text-red-900 p-1.5 rounded-lg hover:bg-red-50"
+                              title="Supprimer"
+                            >
+                              <svg
+                                class="w-4 h-4"
+                                fill="none"
+                                stroke="currentColor"
+                                viewBox="0 0 24 24"
+                              >
+                                <path
+                                  stroke-linecap="round"
+                                  stroke-linejoin="round"
+                                  stroke-width="2"
+                                  d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"
+                                ></path>
+                              </svg>
+                            </button>
+                          </div>
+                        </div>
+                        <div class="flex flex-wrap gap-2 mt-2">
+                          <span
+                            :class="
+                              user.role === 'admin'
+                                ? 'bg-red-100 text-red-800'
+                                : 'bg-green-100 text-green-800'
+                            "
+                            class="inline-flex px-2 py-0.5 text-xs font-semibold rounded-full"
+                          >
+                            {{ user.role === "admin" ? "Admin" : "Utilisateur" }}
+                          </span>
+                          <span
+                            class="inline-flex px-2 py-0.5 text-xs font-semibold rounded-full bg-green-100 text-green-800"
+                          >
+                            Actif
+                          </span>
+                          <span class="text-xs text-gray-500">
+                            {{ formatDate(user.created_at) }}
+                          </span>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Vue desktop : tableau -->
+                <div
+                  v-if="!loading && filteredUsers.length > 0"
+                  class="hidden lg:block overflow-x-auto"
+                >
                   <table class="min-w-full divide-y divide-gray-50">
                     <thead class="">
                       <tr>
@@ -242,18 +338,20 @@
     <!-- Modal de création/édition -->
     <div
       v-if="showCreateModal || showEditModal"
-      class="fixed inset-0 overflow-y-auto h-full w-full z-50 bg-black/70"
+      class="fixed inset-0 overflow-y-auto h-full w-full z-50 bg-black/70 flex items-start justify-center p-2 sm:p-4"
     >
-      <div class="relative top-20 mx-auto p-6 bg-white w-xl rounded-lg">
-        <div class="mt-3">
-          <div class="flex items-center gap-2 mb-4">
+      <div
+        class="relative my-4 sm:my-8 mx-auto p-4 sm:p-6 bg-white w-full max-w-md sm:max-w-lg rounded-lg"
+      >
+        <div class="mt-2 sm:mt-3">
+          <div class="flex items-center gap-2 mb-3 sm:mb-4">
             <svg
               xmlns="http://www.w3.org/2000/svg"
               fill="none"
               viewBox="0 0 24 24"
               stroke-width="1.5"
               stroke="currentColor"
-              class="size-6"
+              class="w-5 h-5 sm:w-6 sm:h-6"
             >
               <path
                 stroke-linecap="round"
@@ -262,11 +360,11 @@
               />
             </svg>
 
-            <h3 class="text-lg font-medium text-black">
+            <h3 class="text-base sm:text-lg font-medium text-black">
               {{ showCreateModal ? "Créer un utilisateur" : "Modifier l'utilisateur" }}
             </h3>
           </div>
-          <form @submit.prevent="submitForm" class="space-y-4">
+          <form @submit.prevent="submitForm" class="space-y-3 sm:space-y-4">
             <div class="space-y-2">
               <label class="block text-sm font-medium text-gray-700 mb-1">Nom complet</label>
               <input
@@ -334,18 +432,18 @@
               />
             </div>
 
-            <div class="flex justify-end gap-3 pt-4">
+            <div class="flex flex-col sm:flex-row justify-end gap-2 sm:gap-3 pt-3 sm:pt-4">
               <button
                 type="button"
                 @click="closeModal"
-                class="px-4 py-2 text-sm font-medium text-gray-700 bg-gray-100 hover:bg-gray-200 rounded-md"
+                class="px-4 py-2 text-sm font-medium text-gray-700 bg-gray-100 hover:bg-gray-200 rounded-md transition-colors order-2 sm:order-1"
               >
                 Annuler
               </button>
               <button
                 type="submit"
                 :disabled="loading"
-                class="px-4 py-2 text-sm font-medium text-white bg-orange-600 hover:bg-orange-700 rounded-md disabled:opacity-50"
+                class="px-4 py-2 text-sm font-medium text-white bg-orange-600 hover:bg-orange-700 rounded-md disabled:opacity-50 transition-colors order-1 sm:order-2"
               >
                 {{ showCreateModal ? "Ajouter" : "Modifier" }}
               </button>
@@ -354,6 +452,8 @@
         </div>
       </div>
     </div>
+
+    <MobileNavigation />
   </div>
 </template>
 
@@ -361,6 +461,7 @@
 import { ref, computed, onMounted } from "vue";
 import SideBarLeft from "@/components/SidebarLeft.vue";
 import Header from "@/components/HeaderHome.vue";
+import MobileNavigation from "@/components/MobileNavigation.vue";
 import api from "@/services/api";
 
 const searchQuery = ref("");
