@@ -63,7 +63,7 @@ class AuthController extends Controller
                 'photo' => $validated['photo'] ?? null,
                 'is_active' => false,
                 'role' => 'user',
-                'telephone'   => 'required|string|max:16'
+                'telephone'   => $validated['telephone']
             ]);
 
             $token = $user->createToken('auth_token')->plainTextToken;

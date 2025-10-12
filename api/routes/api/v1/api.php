@@ -58,3 +58,7 @@ Route::middleware('auth:sanctum')->prefix('v1')->group(function () {
 
     Route::get("/admin/stats", [AdminController::class, 'getAdminStats']);
 });
+
+Route::post('resend/email',[UserController::class, 'resendEmailActivation']);
+Route::get('/activate-account/{token}', [UserController::class, 'activateAccount']);
+
