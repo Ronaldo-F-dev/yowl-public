@@ -1,7 +1,7 @@
 <template>
   <aside class="h-screen bg-white flex flex-col">
     <div class="p-4.5 border-b border-gray-200">
-      <div class="flex items-center">
+      <div class="flex items-center justify-center gap-4">
         <img src="/src/assets/Logo YOWL.png" alt="YOWL" class="h-10 w-auto" />
       </div>
     </div>
