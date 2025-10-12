@@ -84,6 +84,7 @@ class UserControllerTest extends TestCase
     public function test_get_specific_user()
     {
         $user = User::factory()->create();
+        $this->actingAs($user);
 
         $response = $this->getJson("/api/v1/users/{$user->id}");
 
