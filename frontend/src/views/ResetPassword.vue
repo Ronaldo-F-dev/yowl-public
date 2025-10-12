@@ -25,7 +25,8 @@
 
           <div class="text-center mb-10">
             <h2 class="text-3xl sm:text-3xl font-semibold text-orange-900"> Réinitialiser le mot de passe </h2>
-            <p class="mt-10 text-lg font-semibold text-orange-900"> Entrez votre adresse email et votre nouveau mot de passe
+            <p class="mt-10 text-lg font-semibold text-orange-900"> Entrez votre adresse email et votre nouveau mot de
+              passe
             </p>
           </div>
 
@@ -85,12 +86,12 @@ function sanitizeInput(input) {
 }
 
 async function sendLink() {
-  /*const response = await axios.post("https://api-yowl.coding-academy.website/api/v1/password/reset", {
-    "email": resetEmail.value
-  });*/
-  const response = await axios.post("http://127.0.0.1:8000/api/v1/password/reset", {
+  const response = await axios.post("https://api-yowl.coding-academy.website/api/v1/password/reset", {
     "email": resetEmail.value
   });
+  /*const response = await axios.post("http://127.0.0.1:8000/api/v1/password/reset", {
+    "email": resetEmail.value
+  });*/
   console.log(response.data);
 
 

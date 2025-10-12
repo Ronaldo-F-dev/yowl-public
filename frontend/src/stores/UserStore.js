@@ -11,13 +11,15 @@ export const useUserStore = defineStore("users", {
     friends: [],
     friendRequests: [],
     sentRequests: [],
+    isVerified: false,
+    isAdmin: false,
     isLoading: false,
     error: null,
   }),
 
   getters: {
       //admin
-    isAdmin: (state)=> state.currentUser?.role === 'admin',
+      // isAdmin: (state)=> {return state.currentUser?.role === "admin"},
 
     currentUserName: (state) => {
       return state.currentUser
@@ -143,6 +145,8 @@ export const useUserStore = defineStore("users", {
         bio: user.bio || "",
         photo: user.photo,
         role: user.role || "Membre",
+        isVerified: user.isVerified,
+        isAdmin: user.role === "admin" ? true : false,
       };
       this.isAuthenticated = true;
     },
@@ -162,9 +166,11 @@ export const useUserStore = defineStore("users", {
               bio: data.data.bio,
               photo: data.data.photo,
               dateOfBirth: data.data.dateOfBirth,
-              role: data.data.role
-
+              role: data.data.role,
+              isVerified: data.data.is_active,
             });
+            this.isVerified = data.data.is_active;
+            this.isAdmin = data.data.role === "admin" ? true : false;
           })
           .catch((error) => {
             console.error("Erreur chargement user:", error);
@@ -198,6 +204,15 @@ export const useUserStore = defineStore("users", {
           telephone: userData.telephone || "",
           bio: userData.bio || "",
         };
+        if (!payload.work || payload.work.trim() === "") {
+          delete payload.work;
+        }
+        if (!payload.telephone || payload.telephone.trim() === "") {
+          delete payload.telephone;
+        }
+        if (!payload.bio || payload.bio.trim() === "") {
+          delete payload.bio;
+        }
 
         if (userData.photo && !userData.photo.startsWith("data:")) {
           payload.photo = userData.photo;
@@ -351,10 +366,43 @@ export const useUserStore = defineStore("users", {
         this.isLoading = false;
       }
     },
+
+    async sendVerificationEmail() {
+      this.isLoading = true;
+      this.error = null;
+      const payload = { email: this.currentUser.email };
+      try {
+        await api.post("/send/mail", payload);
+        alert("Mail de vérification envoyé. Veuillez vérifier votre boîte de réception.");
+      } catch (error) {
+        this.error = error.response?.data?.message || error.message;
+        console.error("Erreur lors de l'envoi du mail de vérification:", error);
+        alert("Erreur lors de l'envoi du mail de vérification. Veuillez réessayer plus tard.");
+        throw error;
+      } finally {
+        this.isLoading = false;
+      }
+    }
+
+    // async isUserVerified() {
+    //   this.isLoading = true;
+    //   this.error = null;
+    //   try {
+    //     const { data } = await api.get("/me");
+    //     this.isVerified = data.data.is_active;
+    //     return this.isVerified;
+    //   } catch (error) {
+    //     this.error = error.response?.data?.message || error.message;
+    //     console.error("Erreur lors de la vérification de l'utilisateur:", error);
+    //     return false;
+    //   } finally {
+    //     this.isLoading = false;
+    //   }
+    // },
   },
   persist: {
     key: "users",
-    paths: ["currentUser","sentRequests","isAuthenticated","friends","friendRequests","sentRequests"],
+    paths: ["currentUser","sentRequests","isAuthenticated","friends","friendRequests","sentRequests", "isVerified"],
     storage: window.localStorage,
   },
 });

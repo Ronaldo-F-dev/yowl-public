@@ -42,6 +42,7 @@ class AuthController extends Controller
                 'dateOfBirth' => 'required|date_format:Y-m-d|before:today',
                 'work' => 'nullable|string|max:255',
                 'photo' => 'nullable|url',
+                'telephone'   => 'required|string|max:16',
             ]);
 
             // Validation de l'âge
@@ -61,7 +62,8 @@ class AuthController extends Controller
                 'work' => $validated['work'] ?? null,
                 'photo' => $validated['photo'] ?? null,
                 'is_active' => false,
-                'role' => 'user'
+                'role' => 'user',
+                'telephone'   => $validated['telephone']
             ]);
 
             $token = $user->createToken('auth_token')->plainTextToken;

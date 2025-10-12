@@ -3,9 +3,12 @@
 namespace App\Http\Controllers\Api\v1;
 
 use App\Http\Controllers\Controller;
+use App\Mail\ActivationEmail;
 use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Mail;
+use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 use Carbon\Carbon;
 use OpenApi\Annotations as OA;
@@ -276,4 +279,130 @@ class UserController extends Controller
             'message' => 'Utilisateur supprimé avec succès'
         ], 200);
     }
+
+    /**
+     * @OA\Post(
+     *     path="/api/resend/email",
+     *     summary="Renvoyer l'e-mail d'activation du compte",
+     *     description="Permet à un utilisateur non activé de recevoir un nouvel e-mail d'activation. L'utilisateur doit être authentifié.",
+     *     tags={"Authentification"},
+     *     security={{"bearerAuth": {}}},
+     *
+     *     @OA\Response(
+     *         response=200,
+     *         description="E-mail d’activation envoyé avec succès",
+     *         @OA\JsonContent(
+     *             @OA\Property(property="message", type="string", example="Un e-mail d’activation vous a été envoyé.")
+     *         )
+     *     ),
+     *
+     *     @OA\Response(
+     *         response=400,
+     *         description="Le compte est déjà activé",
+     *         @OA\JsonContent(
+     *             @OA\Property(property="message", type="string", example="Votre compte est déjà activé.")
+     *         )
+     *     ),
+     *
+     *     @OA\Response(
+     *         response=401,
+     *         description="Utilisateur non authentifié ou token invalide"
+     *     ),
+     *
+     *     @OA\Response(
+     *         response=500,
+     *         description="Erreur serveur lors de l'envoi de l'e-mail"
+     *     )
+     * )
+     */
+
+
+    public function resendEmailActivation(Request $request)
+    {
+        $user = auth()->user();
+
+        if (!$user) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Utilisateur non authentifié.'
+            ], 401);
+        }
+
+        if ($user->is_active) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Votre compte est déjà activé.'
+            ], 400);
+        }
+
+        // Générer un nouveau token d’activation (facultatif)
+        $token = Str::random(60);
+        $user->activation_token = $token;
+        $user->save();
+
+        // Envoyer l’email d’activation
+        Mail::to($user->email)->send(new ActivationEmail($user));
+
+        return response()->json([
+            'success' => true,
+            'message' => 'Un e-mail d’activation vous a été envoyé.'
+        ]);
+    }
+
+
+    /**
+     * @OA\Get(
+     *     path="/api/activate-account/{token}",
+     *     summary="Activer un compte utilisateur via le lien d'activation",
+     *     description="Active le compte de l'utilisateur correspondant au token reçu par e-mail.",
+     *     tags={"Authentification"},
+     *
+     *     @OA\Parameter(
+     *         name="token",
+     *         in="path",
+     *         required=true,
+     *         description="Token d'activation envoyé à l'utilisateur par e-mail",
+     *         @OA\Schema(type="string", example="a1b2c3d4e5f6g7h8i9j0")
+     *     ),
+     *
+     *     @OA\Response(
+     *         response=200,
+     *         description="Compte activé avec succès",
+     *         @OA\JsonContent(
+     *             @OA\Property(property="message", type="string", example="Compte activé avec succès !")
+     *         )
+     *     ),
+     *
+     *     @OA\Response(
+     *         response=404,
+     *         description="Token invalide ou inexistant",
+     *         @OA\JsonContent(
+     *             @OA\Property(property="message", type="string", example="Lien d’activation invalide.")
+     *         )
+     *     ),
+     *
+     *     @OA\Response(
+     *         response=500,
+     *         description="Erreur serveur lors de l'activation"
+     *     )
+     * )
+     */
+
+
+    public function activateAccount($token)
+    {
+        $user = User::where('activation_token', $token)->first();
+
+        if (!$user) {
+            return response()->json(['message' => 'Lien d’activation invalide.'], 404);
+        }
+
+        $user->is_active = true;
+        $user->activation_token = null;
+        $user->save();
+
+        return response()->json(['message' => 'Compte activé avec succès !']);
+    }
+
+
 }

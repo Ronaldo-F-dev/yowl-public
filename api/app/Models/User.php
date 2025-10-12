@@ -45,8 +45,8 @@ class User extends Authenticatable
         'enable_notifiction_push',
         'enable_notifiction_email',
         'bio',
-        'telephone'
-
+        'telephone',
+        'activation_token'
 
     ];
 

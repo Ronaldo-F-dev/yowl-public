@@ -1,35 +1,39 @@
 <template>
-  <article class="bg-white rounded-2xl p-6 transition">
-    <div class="flex items-start justify-between">
-      <div class="flex items-center gap-4 flex-1">
-        <div class="relative">
+  <article class="bg-white rounded-2xl p-3 sm:p-4 md:p-6 transition">
+    <div class="flex flex-col sm:flex-row items-start gap-3 sm:gap-4">
+      <!-- Avatar et infos -->
+      <div class="flex items-center gap-3 sm:gap-4 flex-1 w-full min-w-0">
+        <div class="relative flex-shrink-0">
           <img
             :src="
               user.photo ||
               'https://static.vecteezy.com/system/resources/previews/046/010/545/non_2x/user-icon-simple-design-free-vector.jpg'
             "
             alt="Avatar"
-            class="w-16 h-16 rounded-full object-cover"
+            class="w-12 h-12 sm:w-14 sm:h-14 md:w-16 md:h-16 rounded-full object-cover"
           />
         </div>
 
-        <div class="flex-1">
-          <h3 class="font-semibold text-gray-900 text-lg">{{ user.name }}</h3>
-          <p class="text-sm text-gray-500 mb-1">{{ user.work }}</p>
+        <div class="flex-1 min-w-0">
+          <h3 class="font-semibold text-gray-900 text-sm sm:text-base md:text-lg truncate">
+            {{ user.name }}
+          </h3>
+          <p class="text-xs sm:text-sm text-gray-500 truncate">{{ user.work || "Membre" }}</p>
         </div>
       </div>
 
-      <div class="flex gap-2">
+      <!-- Boutons d'action -->
+      <div class="flex flex-wrap sm:flex-nowrap gap-2 w-full sm:w-auto">
         <template v-if="type === 'friend'">
           <button
             @click="viewProfile"
-            class="px-4 py-2 bg-orange-100 text-orange-600 rounded-lg hover:bg-orange-200 transition font-medium text-sm hover:cursor-pointer"
+            class="flex-1 sm:flex-none px-3 sm:px-4 py-2 bg-orange-100 text-orange-600 rounded-lg hover:bg-orange-200 transition font-medium text-xs sm:text-sm hover:cursor-pointer whitespace-nowrap"
           >
             Voir le profil
           </button>
           <button
             @click="removeFriend"
-            class="px-4 py-2 bg-gray-100 text-gray-600 rounded-lg hover:bg-gray-200 transition font-medium text-sm hover:cursor-pointer"
+            class="flex-1 sm:flex-none px-3 sm:px-4 py-2 bg-gray-100 text-gray-600 rounded-lg hover:bg-gray-200 transition font-medium text-xs sm:text-sm hover:cursor-pointer"
           >
             Retirer
           </button>
@@ -38,25 +42,26 @@
         <template v-if="type === 'request'">
           <button
             @click="acceptRequest"
-            class="px-4 py-2 bg-gradient-to-r from-orange-500 to-red-500 text-white rounded-lg hover:shadow-lg transition font-medium text-sm hover:cursor-pointer"
+            class="flex-1 sm:flex-none px-3 sm:px-4 py-2 bg-gradient-to-r from-orange-500 to-red-500 text-white rounded-lg hover:shadow-lg transition font-medium text-xs sm:text-sm hover:cursor-pointer"
           >
             Accepter
           </button>
           <button
             @click="rejectRequest"
-            class="px-4 py-2 bg-gray-100 text-gray-600 rounded-lg hover:bg-gray-200 transition font-medium text-sm hover:cursor-pointer"
+            class="flex-1 sm:flex-none px-3 sm:px-4 py-2 bg-gray-100 text-gray-600 rounded-lg hover:bg-gray-200 transition font-medium text-xs sm:text-sm hover:cursor-pointer"
           >
             Refuser
           </button>
         </template>
+
         <template v-if="type === 'user'">
           <button
             @click="sendRequest"
-            class="px-4 py-2 bg-gradient-to-r from-orange-500 to-red-500 text-white rounded-lg hover:shadow-lg transition font-medium text-sm hover:cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed  "
-            :disabled="userStore.sentRequests.some(req => req._id === user._id) || loading"
-            >
+            class="flex-1 sm:flex-none px-3 sm:px-4 py-2 bg-gradient-to-r from-orange-500 to-red-500 text-white rounded-lg hover:shadow-lg transition font-medium text-xs sm:text-sm hover:cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed min-w-0"
+            :disabled="userStore.sentRequests.some((req) => req._id === user._id) || loading"
+          >
             <span v-if="loading" class="flex items-center justify-center gap-2">
-              <svg class="animate-spin h-4 w-4" fill="none" viewBox="0 0 24 24">
+              <svg class="animate-spin h-3 w-3 sm:h-4 sm:w-4" fill="none" viewBox="0 0 24 24">
                 <circle
                   class="opacity-25"
                   cx="12"
@@ -72,14 +77,20 @@
                 ></path>
               </svg>
             </span>
-            <span v-else-if="userStore.sentRequests.some(req => req._id === user._id)">Invitation envoyée</span>
-            <span v-else> Inviter </span>
+            <span
+              v-else-if="userStore.sentRequests.some((req) => req._id === user._id)"
+              class="truncate"
+            >
+              Envoyée
+            </span>
+            <span v-else>Inviter</span>
           </button>
           <button
             @click="viewProfile"
-            class="px-4 py-2 bg-orange-100 text-orange-600 rounded-lg hover:bg-orange-200 transition font-medium text-sm hover:cursor-pointer"
+            class="flex-1 sm:flex-none px-3 sm:px-4 py-2 bg-orange-100 text-orange-600 rounded-lg hover:bg-orange-200 transition font-medium text-xs sm:text-sm hover:cursor-pointer whitespace-nowrap"
           >
-            Voir le profil
+            <span class="hidden sm:inline">Voir le profil</span>
+            <span class="sm:hidden">Profil</span>
           </button>
         </template>
       </div>

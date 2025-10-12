@@ -1,37 +1,37 @@
 <template>
   <div class="bg-gray-50 min-h-screen">
     <div class="flex h-screen">
-      <div class="hidden lg:block w-64 bg-white border-r border-gray-200 h-screen fixed left-0 top-0 z-20">
+      <div
+        class="hidden lg:block w-64 bg-white border-r border-gray-200 h-screen fixed left-0 top-0 z-20"
+      >
         <SideBarLeft />
       </div>
 
-      <div class="fixed top-0 left-64 right-0 z-40 hidden lg:block">
+      <div class="fixed top-0 left-0 lg:left-64 right-0 z-40">
         <Header />
       </div>
 
-      <div class="lg:hidden fixed top-0 left-0 right-0 z-40">
-        <Header />
-      </div>
-
-      <main class="flex-1 overflow-y-auto pt-20">
-        <div class="max-w-6xl mx-auto py-4 px-4 ml-64">
-          <div class="p-6 mb-6">
-            <div class="flex items-center justify-between mb-6">
-              <h1 class="text-2xl font-bold text-gray-900">Vos amis</h1>
-              <span class="text-sm text-gray-500">
+      <main class="flex-1 overflow-y-auto pt-16 sm:pt-20 pb-20 lg:pb-0 lg:ml-64">
+        <div class="max-w-6xl mx-auto py-2 sm:py-4 px-2 sm:px-4">
+          <div class="p-3 sm:p-4 md:p-6 mb-4 sm:mb-6">
+            <div
+              class="flex flex-col sm:flex-row items-start sm:items-center justify-between mb-4 sm:mb-6 gap-2"
+            >
+              <h1 class="text-xl sm:text-2xl font-bold text-gray-900">Vos amis</h1>
+              <span class="text-xs sm:text-sm text-gray-500">
                 {{ userStore.friendsCount }} ami{{ userStore.friendsCount > 1 ? "s" : "" }}
               </span>
             </div>
 
-            <div class="relative mb-6">
+            <div class="relative mb-4 sm:mb-6">
               <input
                 v-model="searchQuery"
                 type="text"
                 placeholder="Rechercher un ami..."
-                class="w-full pl-10 pr-4 py-3 rounded-lg bg-gray-50 border border-gray-200 focus:outline-none focus:ring-2 focus:ring-orange-400 focus:bg-white focus:border-none text-sm"
+                class="w-full pl-9 sm:pl-10 pr-3 sm:pr-4 py-2 sm:py-3 rounded-lg bg-gray-50 border border-gray-200 focus:outline-none focus:ring-2 focus:ring-orange-400 focus:bg-white focus:border-none text-xs sm:text-sm"
               />
               <svg
-                class="w-5 h-5 text-gray-400 absolute left-3 top-1/2 -translate-y-1/2"
+                class="w-4 h-4 sm:w-5 sm:h-5 text-gray-400 absolute left-3 top-1/2 -translate-y-1/2"
                 fill="none"
                 stroke="currentColor"
                 viewBox="0 0 24 24"
@@ -45,11 +45,11 @@
               </svg>
             </div>
 
-            <div class="flex gap-4 border-b border-gray-200">
+            <div class="flex gap-2 sm:gap-4 border-b border-gray-200 overflow-x-auto">
               <button
                 @click="activeTab = 'allUsers'"
                 :class="[
-                  'px-4 py-2 font-medium transition border-b-2 hover:cursor-pointer',
+                  'px-3 sm:px-4 py-2 font-medium transition border-b-2 hover:cursor-pointer whitespace-nowrap text-xs sm:text-sm',
                   activeTab === 'allUsers'
                     ? 'text-orange-400 border-orange-400'
                     : 'text-gray-500 border-transparent hover:text-gray-700',
@@ -60,7 +60,7 @@
               <button
                 @click="activeTab = 'all'"
                 :class="[
-                  'px-4 py-2 font-medium transition border-b-2 hover:cursor-pointer',
+                  'px-3 sm:px-4 py-2 font-medium transition border-b-2 hover:cursor-pointer whitespace-nowrap text-xs sm:text-sm',
                   activeTab === 'all'
                     ? 'text-orange-400 border-orange-400'
                     : 'text-gray-500 border-transparent hover:text-gray-700',
@@ -71,7 +71,7 @@
               <button
                 @click="activeTab = 'requests'"
                 :class="[
-                  'px-4 py-2 font-medium transition border-b-2 flex items-center gap-2 hover:cursor-pointer',
+                  'px-3 sm:px-4 py-2 font-medium transition border-b-2 flex items-center gap-2 hover:cursor-pointer whitespace-nowrap text-xs sm:text-sm',
                   activeTab === 'requests'
                     ? 'text-orange-400 border-orange-400'
                     : 'text-gray-500 border-transparent hover:text-gray-700',
@@ -80,7 +80,7 @@
                 Demandes
                 <span
                   v-if="userStore.pendingRequestsCount > 0"
-                  class="bg-red-500 text-white text-xs font-bold px-2 py-0.5 rounded-full"
+                  class="bg-red-500 text-white text-xs font-bold px-1.5 sm:px-2 py-0.5 rounded-full"
                 >
                   {{ userStore.pendingRequestsCount }}
                 </span>
@@ -88,7 +88,7 @@
             </div>
           </div>
 
-          <div class="space-y-4">
+          <div class="space-y-3 sm:space-y-4 px-2 sm:px-0">
             <template v-if="activeTab === 'allUsers'">
               <div
                 v-if="userStore.searchUsers(searchQuery).length === 0"
@@ -101,7 +101,7 @@
               </div>
 
               <UserCard
-                v-for="user in (userStore.searchUsers(searchQuery))"
+                v-for="user in userStore.searchUsers(searchQuery)"
                 :key="user._id"
                 :user="user"
                 type="user"
@@ -138,7 +138,7 @@
                 v-for="request in userStore.friendRequests"
                 :key="request._id"
                 :friend="request.user"
-                :request-id="(request._id).toString()"
+                :request-id="request._id.toString()"
                 type="request"
               />
             </template>
@@ -153,9 +153,7 @@
       class="fixed inset-0 backdrop-blur-sm bg-white/30 flex items-center justify-center z-50"
       @click.self="selectedProfile = null"
     >
-      <div
-        class="bg-white rounded-2xl max-w-2xl w-full mx-4 max-h-[90vh] overflow-y-auto"
-      >
+      <div class="bg-white rounded-2xl max-w-2xl w-full mx-4 max-h-[90vh] overflow-y-auto">
         <div class="relative">
           <button
             @click="selectedProfile = null"
@@ -200,7 +198,8 @@
 
           <div v-if="selectedProfile.email" class="mb-4">
             <p class="text-sm text-gray-500">
-              <span class="font-semibold text-black text-lg">Email :</span> {{ selectedProfile.email }}
+              <span class="font-semibold text-black text-lg">Email :</span>
+              {{ selectedProfile.email }}
             </p>
           </div>
 
@@ -229,6 +228,8 @@
         </div>
       </div>
     </div>
+
+    <MobileNavigation />
   </div>
 </template>
 
@@ -237,6 +238,7 @@ import { ref, onMounted } from "vue";
 import SideBarLeft from "@/components/SidebarLeft.vue";
 import Header from "@/components/HeaderHome.vue";
 import FriendCard from "@/components/FriendCard.vue";
+import MobileNavigation from "@/components/MobileNavigation.vue";
 import { useUserStore } from "@/stores/UserStore";
 import UserCard from "@/components/UserCard.vue";
 
