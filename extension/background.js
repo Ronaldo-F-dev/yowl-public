@@ -99,6 +99,10 @@ async function postComment(payload, sendResponse) {
     const result = await response.json();
     
     if (result.success) {
+      if (payload.scope === 'selection' && payload.selector) {
+        await saveCommentedElementForHighlight(payload.url, payload.selector);
+      }
+      
       sendResponse({ ok: true, data: result.data });
     } else {
       throw new Error(result.message || 'Erreur lors de la création du post');
@@ -194,6 +198,49 @@ async function getUserInfo(sendResponse) {
   } catch (error) {
     console.error('Erreur lors de la récupération des infos utilisateur:', error);
     sendResponse({ ok: false, error: error.message });
+  }
+}
+
+// sauvegarder un élément commenté pour la surbrillance
+async function saveCommentedElementForHighlight(url, selector) {
+  try {
+    const result = await chrome.storage.local.get(['commentedElements']);
+    const commentedElements = result.commentedElements || {};
+    
+    if (!commentedElements[url]) {
+      commentedElements[url] = [];
+    }
+    
+    const existingIndex = commentedElements[url].findIndex(
+      item => item.selector === selector
+    );
+    
+    if (existingIndex >= 0) {
+      commentedElements[url][existingIndex].commentCount += 1;
+    } else {
+      commentedElements[url].push({
+        selector: selector,
+        commentCount: 1,
+        timestamp: Date.now()
+      });
+    }
+    
+    await chrome.storage.local.set({ commentedElements });
+    
+    try {
+      const tabs = await chrome.tabs.query({ url: url });
+      if (tabs.length > 0) {
+        chrome.tabs.sendMessage(tabs[0].id, {
+          action: 'highlightElement',
+          selector: selector,
+          commentCount: commentedElements[url].find(item => item.selector === selector)?.commentCount || 1
+        });
+      }
+    } catch (error) {
+      console.error('Erreur lors de la notification du content script:', error);
+    }
+  } catch (error) {
+    console.error('Erreur lors de la sauvegarde de l\'élément commenté:', error);
   }
 }
 

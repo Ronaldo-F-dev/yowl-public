@@ -1,6 +1,7 @@
 let yowlButton = null;
 let yowlPanel = null;
 let isPanelOpen = false;
+let commentedElements = new Map(); 
 document.addEventListener('DOMContentLoaded', initYowl);
 if (document.readyState === 'loading') {
   document.addEventListener('DOMContentLoaded', initYowl);
@@ -9,8 +10,24 @@ if (document.readyState === 'loading') {
 }
 
 function initYowl() {
+  injectStyles();
   injectButton();
   setupMessageListener();
+  loadCommentedElements();
+}
+
+function injectStyles() {
+  if (document.getElementById('yowl-styles')) return;
+  
+  const style = document.createElement('style');
+  style.id = 'yowl-styles';
+  style.textContent = `
+    .yowl-commented {
+      background: #FFA500 !important;
+    }
+  `;
+  
+  document.head.appendChild(style);
 }
 
 function injectButton() {
@@ -75,10 +92,19 @@ function openPanel(selectedText = '') {
     return;
   }
   
+  let selector = null;
+  if (selectedText && window.yowlSelection) {
+    const range = window.yowlSelection.getRangeAt(0);
+    const element = range.commonAncestorContainer.nodeType === Node.TEXT_NODE 
+      ? range.commonAncestorContainer.parentElement 
+      : range.commonAncestorContainer;
+    selector = generateSimpleSelector(element);
+  }
+  
   const iframe = document.createElement('iframe');
   iframe.id = 'yowl-panel';
   iframe.src = chrome.runtime.getURL('ui/panel.html') + 
-    `?url=${encodeURIComponent(location.href)}&selectedText=${encodeURIComponent(selectedText)}`;
+    `?url=${encodeURIComponent(location.href)}&selectedText=${encodeURIComponent(selectedText)}&selector=${encodeURIComponent(selector || '')}`;
   
   Object.assign(iframe.style, {
     position: 'fixed',
@@ -97,43 +123,15 @@ function openPanel(selectedText = '') {
   yowlPanel = iframe;
   isPanelOpen = true;
   
-  addOverlay();
 }
 
 function closePanel() {
   if (yowlPanel) {
     yowlPanel.style.display = 'none';
     isPanelOpen = false;
-    removeOverlay();
   }
 }
 
-function addOverlay() {
-  if (document.getElementById('yowl-overlay')) return;
-  
-  const overlay = document.createElement('div');
-  overlay.id = 'yowl-overlay';
-  overlay.style.cssText = `
-    position: fixed;
-    top: 0;
-    left: 0;
-    width: 100%;
-    height: 100%;
-    background: rgba(0,0,0,0.1);
-    z-index: 9999998;
-    cursor: pointer;
-  `;
-  
-  overlay.addEventListener('click', closePanel);
-  document.body.appendChild(overlay);
-}
-
-function removeOverlay() {
-  const overlay = document.getElementById('yowl-overlay');
-  if (overlay) {
-    overlay.remove();
-  }
-}
 
 function setupMessageListener() {
   chrome.runtime.onMessage.addListener((message, _sender, _sendResponse) => {
@@ -153,6 +151,30 @@ function setupMessageListener() {
           }, '*');
         }
         break;
+        
+      case 'highlightElement':
+        if (message.selector) {
+          saveCommentedElement(message.selector, message.commentCount || 1);
+        }
+        break;
+        
+      case 'removeHighlight':
+        if (message.selector) {
+          removeHighlightFromElement(message.selector);
+        }
+        break;
+        
+        case 'toggleExtension':
+          if (message.enabled === false) {
+            document.querySelectorAll('.yowl-commented').forEach(element => {
+              element.classList.remove('yowl-commented');
+            });
+            if (yowlButton) yowlButton.style.display = 'none';
+          } else {
+            loadCommentedElements();
+            if (yowlButton) yowlButton.style.display = 'block';
+          }
+          break;
     }
   });
 }
@@ -162,36 +184,106 @@ document.addEventListener('mouseup', (_event) => {
   const selectedText = selection.toString().trim();
   
   if (selectedText.length > 0) {
-    highlightSelection(selection);
+    // on stocke
+    //  la sélection pour l'utiliser dans le panel
+    window.yowlSelectedText = selectedText;
+    window.yowlSelection = selection;
   }
 });
-
-function highlightSelection(selection) {
-  if (selection.rangeCount > 0) {
-    const range = selection.getRangeAt(0);
-    const span = document.createElement('span');
-    span.style.cssText = `
-      background: rgba(26, 26, 46, 0.2);
-      border-radius: 3px;
-      padding: 1px 2px;
-      transition: background 0.3s ease;
-    `;
-    
-    try {
-      range.surroundContents(span);
-      
-      setTimeout(() => {
-        if (span.parentNode) {
-          span.parentNode.replaceChild(document.createTextNode(span.textContent), span);
-        }
-      }, 3000);
-    } catch (e) {
+s
+async function loadCommentedElements() {
+  try {
+    const result = await chrome.storage.local.get(['commentedElements']);
+    if (result.commentedElements && result.commentedElements[location.href]) {
+      const elements = result.commentedElements[location.href];
+      elements.forEach(elementData => {
+        highlightCommentedElement(elementData.selector, elementData.commentCount);
+      });
     }
+  } catch (error) {
+    console.error('Erreur lors du chargement des éléments commentés:', error);
+  }
+}
+
+function generateSimpleSelector(element) {
+  if (element.id) {
+    return `#${element.id}`;
+  }
+  
+  let selector = element.tagName.toLowerCase();
+  if (element.className) {
+    const firstClass = element.className.split(' ')[0];
+    if (firstClass) {
+      selector += '.' + firstClass;
+    }
+  }
+  
+  return selector;
+}
+
+function highlightCommentedElement(selector, commentCount = 1, isNew = false) {
+  try {
+    const element = document.querySelector(selector);
+    if (element) {
+      element.classList.add('yowl-commented');
+      
+      commentedElements.set(selector, {
+        element: element,
+        commentCount: commentCount
+      });
+    }
+  } catch (error) {
+    console.error('Erreur lors de la surbrillance de l\'élément:', error);
+  }
+}
+
+
+async function saveCommentedElement(selector, commentCount = 1) {
+  try {
+    const result = await chrome.storage.local.get(['commentedElements']);
+    const commentedElements = result.commentedElements || {};
+    
+    if (!commentedElements[location.href]) {
+      commentedElements[location.href] = [];
+    }
+    
+    const existingIndex = commentedElements[location.href].findIndex(
+      item => item.selector === selector
+    );
+    
+    if (existingIndex >= 0) {
+      commentedElements[location.href][existingIndex].commentCount = commentCount;
+    } else {
+      commentedElements[location.href].push({
+        selector: selector,
+        commentCount: commentCount,
+        timestamp: Date.now()
+      });
+    }
+    
+    await chrome.storage.local.set({ commentedElements });
+    
+    // appliquer la surbrillance pour les nouveaux éléments
+    const isNew = existingIndex < 0;
+    highlightCommentedElement(selector, commentCount, isNew);
+  } catch (error) {
+    console.error('Erreur lors de la sauvegarde de l\'élément commenté:', error);
+  }
+}
+
+function removeHighlightFromElement(selector) {
+  try {
+    const element = document.querySelector(selector);
+    if (element) {
+      element.classList.remove('yowl-commented');
+      commentedElements.delete(selector);
+    }
+  } catch (error) {
+    console.error('Erreur lors de la suppression de la surbrillance:', error);
   }
 }
 
 window.addEventListener('beforeunload', () => {
   if (yowlButton) yowlButton.remove();
   if (yowlPanel) yowlPanel.remove();
-  removeOverlay();
 });
