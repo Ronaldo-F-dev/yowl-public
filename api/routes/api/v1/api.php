@@ -58,3 +58,5 @@ Route::middleware('auth:sanctum')->prefix('v1')->group(function () {
 
     Route::get("/admin/stats", [AdminController::class, 'getAdminStats']);
 });
+
+Route::post('send/verifie/link',[UserController::class, '']);
