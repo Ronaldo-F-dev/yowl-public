@@ -123,43 +123,15 @@ function openPanel(selectedText = '') {
   yowlPanel = iframe;
   isPanelOpen = true;
   
-  addOverlay();
 }
 
 function closePanel() {
   if (yowlPanel) {
     yowlPanel.style.display = 'none';
     isPanelOpen = false;
-    removeOverlay();
   }
 }
 
-function addOverlay() {
-  if (document.getElementById('yowl-overlay')) return;
-  
-  const overlay = document.createElement('div');
-  overlay.id = 'yowl-overlay';
-  overlay.style.cssText = `
-    position: fixed;
-    top: 0;
-    left: 0;
-    width: 100%;
-    height: 100%;
-    background: rgba(0,0,0,0.1);
-    z-index: 9999998;
-    cursor: pointer;
-  `;
-  
-  overlay.addEventListener('click', closePanel);
-  document.body.appendChild(overlay);
-}
-
-function removeOverlay() {
-  const overlay = document.getElementById('yowl-overlay');
-  if (overlay) {
-    overlay.remove();
-  }
-}
 
 function setupMessageListener() {
   chrome.runtime.onMessage.addListener((message, _sender, _sendResponse) => {
@@ -212,38 +184,13 @@ document.addEventListener('mouseup', (_event) => {
   const selectedText = selection.toString().trim();
   
   if (selectedText.length > 0) {
-    highlightSelection(selection);
-    // Stocker la sélection pour utilisation dans le panel
+    // on stocke
+    //  la sélection pour l'utiliser dans le panel
     window.yowlSelectedText = selectedText;
     window.yowlSelection = selection;
   }
 });
-
-function highlightSelection(selection) {
-  if (selection.rangeCount > 0) {
-    const range = selection.getRangeAt(0);
-    const span = document.createElement('span');
-    span.style.cssText = `
-      background: rgba(26, 26, 46, 0.2);
-      border-radius: 3px;
-      padding: 1px 2px;
-      transition: background 0.3s ease;
-    `;
-    
-    try {
-      range.surroundContents(span);
-      
-      setTimeout(() => {
-        if (span.parentNode) {
-          span.parentNode.replaceChild(document.createTextNode(span.textContent), span);
-        }
-      }, 3000);
-    } catch (e) {
-    }
-  }
-}
-
-// Fonction pour charger les éléments commentés depuis le stockage
+s
 async function loadCommentedElements() {
   try {
     const result = await chrome.storage.local.get(['commentedElements']);
@@ -258,14 +205,11 @@ async function loadCommentedElements() {
   }
 }
 
-// Fonction simple pour générer un sélecteur basique
 function generateSimpleSelector(element) {
-  // Si l'élément a un ID, on l'utilise (le plus simple)
   if (element.id) {
     return `#${element.id}`;
   }
   
-  // Sinon, on utilise juste le tag et la classe si elle existe
   let selector = element.tagName.toLowerCase();
   if (element.className) {
     const firstClass = element.className.split(' ')[0];
@@ -308,7 +252,6 @@ async function saveCommentedElement(selector, commentCount = 1) {
     );
     
     if (existingIndex >= 0) {
-      // Mettre à jour le nombre de commentaires
       commentedElements[location.href][existingIndex].commentCount = commentCount;
     } else {
       commentedElements[location.href].push({
@@ -320,7 +263,7 @@ async function saveCommentedElement(selector, commentCount = 1) {
     
     await chrome.storage.local.set({ commentedElements });
     
-    // Appliquer la surbrillance avec animation pour les nouveaux éléments
+    // appliquer la surbrillance pour les nouveaux éléments
     const isNew = existingIndex < 0;
     highlightCommentedElement(selector, commentCount, isNew);
   } catch (error) {
@@ -343,5 +286,4 @@ function removeHighlightFromElement(selector) {
 window.addEventListener('beforeunload', () => {
   if (yowlButton) yowlButton.remove();
   if (yowlPanel) yowlPanel.remove();
-  removeOverlay();
 });
