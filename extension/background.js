@@ -199,7 +199,7 @@ async function getUserInfo(sendResponse) {
 
 // installation de l'extension
 chrome.runtime.onInstalled.addListener(() => {
-  console.log('Extension YOWL installée');
+  // console.log('extension installée');
   
   // créer le menu contextuel
   chrome.contextMenus.create({
