@@ -3,9 +3,12 @@
 namespace App\Http\Controllers\Api\v1;
 
 use App\Http\Controllers\Controller;
+use App\Mail\ActivationEmail;
 use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Mail;
+use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 use Carbon\Carbon;
 use OpenApi\Annotations as OA;
@@ -276,4 +279,38 @@ class UserController extends Controller
             'message' => 'Utilisateur supprimé avec succès'
         ], 200);
     }
+
+
+    public function resendEmailActivation(Request $request)
+    {
+        $user = $request->user();
+
+        if ($user->is_active) {
+            return response()->json(['message' => 'Votre compte est déjà activé.'], 400);
+        }
+
+        $user->activation_token = Str::random(60);
+        $user->save();
+
+        Mail::to($user->email)->send(new ActivationEmail($user));
+
+        return response()->json(['message' => 'Un e-mail d’activation vous a été envoyé.']);
+    }
+
+    public function activateAccount($token)
+    {
+        $user = User::where('activation_token', $token)->first();
+
+        if (!$user) {
+            return response()->json(['message' => 'Lien d’activation invalide.'], 404);
+        }
+
+        $user->is_active = true;
+        $user->activation_token = null;
+        $user->save();
+
+        return response()->json(['message' => 'Compte activé avec succès !']);
+    }
+
+
 }

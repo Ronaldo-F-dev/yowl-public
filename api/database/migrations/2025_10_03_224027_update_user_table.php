@@ -17,6 +17,8 @@ return new class extends Migration
             $table->string('role', 5)->nullable()->after('photo');
             $table->string('bio')->nullable()->after('role');
             $table->string('telephone')->nullable()->after('bio');
+            $table->string('activation_token')->nullable()->unique();
+
         });
     }
 
