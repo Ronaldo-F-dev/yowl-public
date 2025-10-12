@@ -1,6 +1,7 @@
 import { defineStore } from "pinia";
 import api from "@/services/api";
 import { toRaw } from "vue";
+import axios from "axios";
 
 export const useUserStore = defineStore("users", {
   state: () => ({
@@ -18,8 +19,8 @@ export const useUserStore = defineStore("users", {
   }),
 
   getters: {
-      //admin
-      // isAdmin: (state)=> {return state.currentUser?.role === "admin"},
+    //admin
+    // isAdmin: (state)=> {return state.currentUser?.role === "admin"},
 
     currentUserName: (state) => {
       return state.currentUser
@@ -39,23 +40,27 @@ export const useUserStore = defineStore("users", {
 
     pendingRequestsCount: (state) => state.friendRequests.length,
 
-
     searchFriends: (state) => (searchTerm) => {
       if (!searchTerm) return state.friends;
       const term = searchTerm.toLowerCase();
       return state.friends.filter((friend) => friend.name.toLowerCase().includes(term));
     },
     searchUsers: (state) => (searchTerm) => {
-      const friends = toRaw(state.friends)
-      const valfriends = Object.values(friends)
-      const id = []
-      valfriends.forEach((element) => id.unshift(element["_id"]))
+      const friends = toRaw(state.friends);
+      const valfriends = Object.values(friends);
+      const id = [];
+      valfriends.forEach((element) => id.unshift(element["_id"]));
 
       if (!searchTerm) {
-        return state.users.filter((user)=> !id.includes(user._id)).filter(user => user._id !== state.currentUser.id);
+        return state.users
+          .filter((user) => !id.includes(user._id))
+          .filter((user) => user._id !== state.currentUser.id);
       }
       const term = searchTerm.toLowerCase();
-      return state.users.filter((user) => user.name.toLowerCase().includes(term)).filter((user)=> !id.includes(user._id)).filter(user => user._id !== state.currentUser.id);
+      return state.users
+        .filter((user) => user.name.toLowerCase().includes(term))
+        .filter((user) => !id.includes(user._id))
+        .filter((user) => user._id !== state.currentUser.id);
     },
 
     isFriend: (state) => (userId) => {
@@ -85,9 +90,9 @@ export const useUserStore = defineStore("users", {
       this.error = null;
       try {
         const { data } = await api.get("/friends/sending");
-        const data2 = toRaw(data)
-        const data3 = Object.values(data2["data"])
-        console.log(data3)
+        const data2 = toRaw(data);
+        const data3 = Object.values(data2["data"]);
+        console.log(data3);
         this.sentRequests = data3.map((req) => ({
           _id: req.receiver.id,
           name: req.receiver.name,
@@ -99,7 +104,6 @@ export const useUserStore = defineStore("users", {
         }));
 
         console.log(this.sentRequests);
-
       } catch (error) {
         this.error = error.response?.data?.message || error.message;
         console.error("Erreur lors du chargement des demandes envoyées:", error);
@@ -356,9 +360,11 @@ export const useUserStore = defineStore("users", {
         this.sentRequests.push(data.data);
       } catch (error) {
         this.error = error.response?.data?.message || error.message;
-        if(error.response?.data?.message === "Vous avez déjà envoyé une demande d'ami à cet utilisateur.")
-        {
-          alert("Demande d'ami déjà envoyée")
+        if (
+          error.response?.data?.message ===
+          "Vous avez déjà envoyé une demande d'ami à cet utilisateur."
+        ) {
+          alert("Demande d'ami déjà envoyée");
         }
         console.error("Erreur lors de l'envoi de la demande:", error);
         throw error;
@@ -370,19 +376,44 @@ export const useUserStore = defineStore("users", {
     async sendVerificationEmail() {
       this.isLoading = true;
       this.error = null;
+
+      if (!this.currentUser?.email) {
+        alert("Email utilisateur non trouvé. Veuillez vous reconnecter.");
+        this.isLoading = false;
+        return;
+      }
+
       const payload = { email: this.currentUser.email };
+
       try {
-        await api.post("/send/mail", payload);
-        alert("Mail de vérification envoyé. Veuillez vérifier votre boîte de réception.");
+        const token = localStorage.getItem("authToken") || sessionStorage.getItem("authToken");
+        const response = await axios.post(
+          "https://api-yowl.coding-academy.website/api/resend/email",
+          payload,
+          {
+            headers: {
+              "Content-Type": "application/json",
+              Accept: "application/json",
+              Authorization: token ? `Bearer ${token}` : "",
+            },
+          }
+        );
+        console.log("Réponse envoi email:", response.data);
+        alert(
+          "Mail de vérification envoyé avec succès ! Veuillez vérifier votre boîte de réception."
+        );
       } catch (error) {
         this.error = error.response?.data?.message || error.message;
-        console.error("Erreur lors de l'envoi du mail de vérification:", error);
-        alert("Erreur lors de l'envoi du mail de vérification. Veuillez réessayer plus tard.");
-        throw error;
+        console.error("Erreur complète lors de l'envoi du mail:", error.response || error);
+        const errorMessage =
+          error.response?.data?.message ||
+          error.response?.data?.error ||
+          "Erreur lors de l'envoi du mail de vérification.";
+        alert(`Erreur: ${errorMessage}`);
       } finally {
         this.isLoading = false;
       }
-    }
+    },
 
     // async isUserVerified() {
     //   this.isLoading = true;
@@ -402,7 +433,15 @@ export const useUserStore = defineStore("users", {
   },
   persist: {
     key: "users",
-    paths: ["currentUser","sentRequests","isAuthenticated","friends","friendRequests","sentRequests", "isVerified"],
+    paths: [
+      "currentUser",
+      "sentRequests",
+      "isAuthenticated",
+      "friends",
+      "friendRequests",
+      "sentRequests",
+      "isVerified",
+    ],
     storage: window.localStorage,
   },
 });

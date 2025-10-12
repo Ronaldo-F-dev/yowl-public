@@ -441,9 +441,9 @@
               :disabled="!newPost.description.trim()"
               :class="[
                 'w-full sm:w-auto px-4 sm:px-6 py-2 sm:py-2.5 rounded-lg font-medium transition text-sm sm:text-base',
-                isUploading || !newPost.description.trim() || !newPost.link.trim()
-                  ? 'bg-gradient-to-r from-orange-300 to-red-300 text-white cursor-not-allowed'
-                  : 'bg-gradient-to-r from-orange-500 to-red-500 text-white hover:shadow-lg hover:cursor-pointer',
+                newPost.description.trim() && newPost.link.trim()
+                  ? 'bg-gradient-to-r from-orange-500 to-red-500 text-white hover:shadow-lg hover:cursor-pointer'
+                  : 'bg-gray-200 text-gray-400 cursor-not-allowed',
               ]"
             >
               <span v-if="isUploading" class="flex items-center justify-center gap-2">
@@ -567,49 +567,15 @@ function removeImage() {
   newPost.value.imagePreview = null;
 }
 
-async function validateLink(url) {
-  let testUrl = url.trim();
-  if (!testUrl.startsWith('http://') && !testUrl.startsWith('https://')) {
-    testUrl = 'https://' + testUrl;
-  }
-
-  try {
-    await fetch(testUrl, {
-      method: 'HEAD',
-      mode: 'no-cors'
-    });
-    return true;
-  } catch {
-    return false;
-  }
-}
-
 async function createPost() {
   if (!newPost.value.description.trim()) return;
-
-  if (!newPost.value.link.trim()) {
-    alert('Le lien est requis.');
-    return;
-  }
 
   isUploading.value = true;
   let imageUrl = null;
 
   try {
-    const isLinkValid = await validateLink(newPost.value.link);
-    if (!isLinkValid) {
-      alert('Le lien fourni semble invalide ou inaccessible.');
-      isUploading.value = false;
-      return;
-    }
-
     if (newPost.value.image) {
       imageUrl = await uploadImage(newPost.value.image);
-    }
-
-    let finalLink = newPost.value.link.trim();
-    if (!finalLink.startsWith('http://') && !finalLink.startsWith('https://')) {
-      finalLink = 'https://' + finalLink;
     }
 
     const post = {
@@ -623,7 +589,7 @@ async function createPost() {
         description: newPost.value.description,
         image: imageUrl,
       },
-      link: finalLink,
+      link: newPost.value.link || null,
     };
 
     await postStore.addPost(post);
