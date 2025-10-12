@@ -93,7 +93,8 @@ const popularHashtags = computed(() => {
 
   postStore.posts.forEach((post) => {
     const hashtags = extractHashtags(post.content.description);
-    hashtags.forEach((tag) => {
+    const uniqueHashtags = [...new Set(hashtags)];
+    uniqueHashtags.forEach((tag) => {
       hashtagMap.set(tag, (hashtagMap.get(tag) || 0) + 1);
     });
   });
