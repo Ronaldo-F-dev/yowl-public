@@ -1,19 +1,81 @@
 <template>
-  <header
-    class="bg-white border-b border-gray-200 px-3 sm:px-4 lg:px-8 py-3 sm:py-4 flex justify-between items-center gap-2 sm:gap-4"
-  >
-    <!-- Barre de recherche vue mobile -->
-    <div class="hidden lg:flex flex-1 max-w-xl mx-auto">
-      <div class="relative w-full">
-        <input
-          v-model="searchQuery"
-          @input="handleSearch"
-          type="text"
-          placeholder="Rechercher des sujets, personnes ..."
-          class="w-full pl-4 pr-10 py-2.5 rounded-full bg-gray-100 border border-gray-200 focus:outline-none focus:ring-2 focus:ring-orange-400 focus:bg-white focus:border-none text-sm"
-        />
+  <header class="bg-white border-b border-gray-200">
+    <div class="px-3 sm:px-4 lg:px-8 py-3 sm:py-4 flex justify-between items-center gap-2 sm:gap-4">
+      <!-- <div class="hidden lg:flex items-center">
+        <h2
+          class="text-xl sm:text-2xl font-bold bg-gradient-to-r from-orange-600 to-red-600 bg-clip-text text-transparent"
+        >
+          YOWL
+        </h2>
+      </div> -->
+
+      <!-- Barre de recherche desktop -->
+      <div class="hidden lg:flex flex-1 max-w-xl mx-auto">
+        <div class="relative w-full">
+          <input
+            v-model="searchQuery"
+            @input="handleSearch"
+            type="text"
+            placeholder="Rechercher des sujets, personnes ..."
+            class="w-full pl-4 pr-10 py-2.5 rounded-full bg-gray-100 border border-gray-200 focus:outline-none focus:ring-2 focus:ring-orange-400 focus:bg-white focus:border-none text-sm"
+          />
+          <svg
+            class="w-5 h-5 text-gray-400 absolute right-3 top-1/2 -translate-y-1/2 hover:cursor-pointer"
+            fill="none"
+            stroke="currentColor"
+            viewBox="0 0 24 24"
+          >
+            <path
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              stroke-width="2"
+              d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"
+            ></path>
+          </svg>
+
+          <!-- Résultats de recherche -->
+          <div
+            v-if="searchQuery && searchResults.length > 0"
+            class="absolute top-full mt-2 w-full bg-white rounded-lg shadow-lg border border-gray-200 max-h-96 overflow-y-auto z-50"
+          >
+            <div class="p-2">
+              <p class="text-xs text-gray-500 px-3 py-2">Résultats</p>
+              <button
+                v-for="result in searchResults"
+                :key="result.id"
+                @click="selectSearchResult(result)"
+                class="w-full text-left px-3 py-2 rounded hover:bg-gray-50 flex items-center gap-3"
+              >
+                <img
+                  v-if="result.type === 'user'"
+                  :src="result.photo"
+                  class="w-8 h-8 rounded-full"
+                />
+                <div class="flex-1 min-w-0">
+                  <p class="font-medium text-sm truncate">{{ result.name }}</p>
+                  <p class="text-xs text-gray-500 truncate">{{ result.subtitle }}</p>
+                </div>
+              </button>
+            </div>
+          </div>
+          <div
+            v-else-if="searchQuery && searchResults.length === 0"
+            class="absolute top-full mt-2 w-full bg-white rounded-lg shadow-lg border border-gray-200 p-4 z-50"
+          >
+            <p class="text-sm text-gray-500 text-center">Aucun résultat trouvé</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Message vérif -->
+      <div
+        v-if="
+          userStore.currentUser?.isVerified === false && userStore.currentUser?.isAdmin === false
+        "
+        class="hidden lg:flex items-center gap-2 px-3 py-1.5 bg-red-50 border border-red-200 rounded-lg whitespace-nowrap"
+      >
         <svg
-          class="w-5 h-5 text-gray-400 absolute right-3 top-1/2 -translate-y-1/2 hover:cursor-pointer"
+          class="w-5 h-5 text-red-500 flex-shrink-0"
           fill="none"
           stroke="currentColor"
           viewBox="0 0 24 24"
@@ -22,91 +84,98 @@
             stroke-linecap="round"
             stroke-linejoin="round"
             stroke-width="2"
+            d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"
+          ></path>
+        </svg>
+        <span class="text-red-600 font-medium">Non vérifié.</span>
+        <button
+          @click="userStore.sendVerificationEmail"
+          class="text-blue-600 hover:text-blue-800 hover:underline font-medium transition-colors hover:cursor-pointer"
+        >
+          Vérifier
+        </button>
+      </div>
+
+      <div class="lg:hidden flex items-center">
+        <h2
+          class="text-xl sm:text-2xl font-bold bg-gradient-to-r from-orange-600 to-red-600 bg-clip-text text-transparent"
+        >
+          YOWL
+        </h2>
+      </div>
+      <!-- Message vérif mobile -->
+      <div
+        v-if="
+          userStore.currentUser?.isVerified === false && userStore.currentUser?.isAdmin === false
+        "
+        class="lg:hidden flex items-center gap-1 px-2 py-1 bg-red-50 border border-red-200 rounded-lg"
+      >
+        <svg
+          class="w-3 h-3 text-red-500 flex-shrink-0"
+          fill="none"
+          stroke="currentColor"
+          viewBox="0 0 24 24"
+        >
+          <path
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            stroke-width="2"
+            d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"
+          ></path>
+        </svg>
+        <span class="text-red-600 font-medium text-[12px] whitespace-nowrap">Non vérifié.</span>
+        <button
+          @click="userStore.sendVerificationEmail"
+          class="text-blue-600 hover:text-blue-800 hover:underline font-medium text-[12px] transition-colors hover:cursor-pointer whitespace-nowrap"
+        >
+          Vérifier
+        </button>
+      </div>
+
+      <button
+        @click="showPostModal = true"
+        class="bg-gradient-to-r from-orange-500 to-red-500 text-white px-3 sm:px-4 py-2 rounded-full font-medium flex items-center gap-1 sm:gap-2 hover:shadow-lg transition hover:cursor-pointer text-sm sm:text-base whitespace-nowrap"
+      >
+        <span class="hidden sm:inline">Poster</span>
+        <svg class="w-4 h-4 sm:w-5 sm:h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            stroke-width="2"
+            d="M12 4v16m8-8H4"
+          ></path>
+        </svg>
+      </button>
+
+      <button
+        @click="showMobileSearch = true"
+        class="lg:hidden p-2 text-gray-600 hover:text-orange-600 transition"
+      >
+        <svg class="w-5 h-5 sm:w-6 sm:h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            stroke-width="2"
             d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"
           ></path>
         </svg>
+      </button>
 
-        <!-- Résultats de recherche -->
-        <div
-          v-if="searchQuery && searchResults.length > 0"
-          class="absolute top-full mt-2 w-full bg-white rounded-lg shadow-lg border border-gray-200 max-h-96 overflow-y-auto z-50"
-        >
-          <div class="p-2">
-            <p class="text-xs text-gray-500 px-3 py-2">Résultats</p>
-            <button
-              v-for="result in searchResults"
-              :key="result.id"
-              @click="selectSearchResult(result)"
-              class="w-full text-left px-3 py-2 rounded hover:bg-gray-50 flex items-center gap-3"
-            >
-              <img v-if="result.type === 'user'" :src="result.photo" class="w-8 h-8 rounded-full" />
-              <div class="flex-1 min-w-0">
-                <p class="font-medium text-sm truncate">{{ result.name }}</p>
-                <p class="text-xs text-gray-500 truncate">{{ result.subtitle }}</p>
-              </div>
-            </button>
-          </div>
-        </div>
-        <div
-          v-else-if="searchQuery && searchResults.length === 0"
-          class="absolute top-full mt-2 w-full bg-white rounded-lg shadow-lg border border-gray-200 p-4 z-50"
-        >
-          <p class="text-sm text-gray-500 text-center">Aucun résultat trouvé</p>
-        </div>
-      </div>
-    </div>
-
-    <div class="lg:hidden flex items-center">
-      <h2
-        class="text-xl sm:text-2xl font-bold bg-gradient-to-r from-orange-600 to-red-600 bg-clip-text text-transparent"
+      <button
+        @click="handleLogout"
+        class="lg:hidden p-2 text-gray-600 hover:text-red-600 transition"
+        title="Déconnexion"
       >
-        YOWL
-      </h2>
+        <svg class="w-5 h-5 sm:w-6 sm:h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            stroke-width="2"
+            d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"
+          ></path>
+        </svg>
+      </button>
     </div>
-
-    <button
-      @click="showPostModal = true"
-      class="bg-gradient-to-r from-orange-500 to-red-500 text-white px-3 sm:px-4 py-2 rounded-full font-medium flex items-center gap-1 sm:gap-2 hover:shadow-lg transition hover:cursor-pointer text-sm sm:text-base whitespace-nowrap"
-    >
-      <span class="hidden sm:inline">Poster</span>
-      <svg class="w-4 h-4 sm:w-5 sm:h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-        <path
-          stroke-linecap="round"
-          stroke-linejoin="round"
-          stroke-width="2"
-          d="M12 4v16m8-8H4"
-        ></path>
-      </svg>
-    </button>
-
-    <button
-      @click="showMobileSearch = true"
-      class="lg:hidden p-2 text-gray-600 hover:text-orange-600 transition"
-    >
-      <svg class="w-5 h-5 sm:w-6 sm:h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-        <path
-          stroke-linecap="round"
-          stroke-linejoin="round"
-          stroke-width="2"
-          d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"
-        ></path>
-      </svg>
-    </button>
-
-    <button
-      @click="handleLogout"
-      class="lg:hidden p-2 text-gray-600 hover:text-red-600 transition"
-      title="Déconnexion"
-    >
-      <svg class="w-5 h-5 sm:w-6 sm:h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-        <path
-          stroke-linecap="round"
-          stroke-linejoin="round"
-          stroke-width="2"
-          d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"
-        ></path>
-      </svg>
-    </button>
 
     <!-- Modal de recherche mobile -->
     <div v-if="showMobileSearch" class="fixed inset-0 bg-white z-50 lg:hidden">
@@ -372,9 +441,9 @@
               :disabled="!newPost.description.trim()"
               :class="[
                 'w-full sm:w-auto px-4 sm:px-6 py-2 sm:py-2.5 rounded-lg font-medium transition text-sm sm:text-base',
-                newPost.description.trim() && newPost.link.trim()
-                  ? 'bg-gradient-to-r from-orange-500 to-red-500 text-white hover:shadow-lg hover:cursor-pointer'
-                  : 'bg-gray-200 text-gray-400 cursor-not-allowed',
+                isUploading || !newPost.description.trim() || !newPost.link.trim()
+                  ? 'bg-gradient-to-r from-orange-300 to-red-300 text-white cursor-not-allowed'
+                  : 'bg-gradient-to-r from-orange-500 to-red-500 text-white hover:shadow-lg hover:cursor-pointer',
               ]"
             >
               <span v-if="isUploading" class="flex items-center justify-center gap-2">
@@ -405,7 +474,7 @@
 </template>
 
 <script setup>
-import { ref } from "vue";
+import { onMounted, ref } from "vue";
 import { useUserStore } from "@/stores/UserStore";
 import { usePostStore } from "@/stores/PostsStore";
 import { useRouter } from "vue-router";
@@ -498,15 +567,49 @@ function removeImage() {
   newPost.value.imagePreview = null;
 }
 
+async function validateLink(url) {
+  let testUrl = url.trim();
+  if (!testUrl.startsWith('http://') && !testUrl.startsWith('https://')) {
+    testUrl = 'https://' + testUrl;
+  }
+
+  try {
+    await fetch(testUrl, {
+      method: 'HEAD',
+      mode: 'no-cors'
+    });
+    return true;
+  } catch {
+    return false;
+  }
+}
+
 async function createPost() {
   if (!newPost.value.description.trim()) return;
+
+  if (!newPost.value.link.trim()) {
+    alert('Le lien est requis.');
+    return;
+  }
 
   isUploading.value = true;
   let imageUrl = null;
 
   try {
+    const isLinkValid = await validateLink(newPost.value.link);
+    if (!isLinkValid) {
+      alert('Le lien fourni semble invalide ou inaccessible.');
+      isUploading.value = false;
+      return;
+    }
+
     if (newPost.value.image) {
       imageUrl = await uploadImage(newPost.value.image);
+    }
+
+    let finalLink = newPost.value.link.trim();
+    if (!finalLink.startsWith('http://') && !finalLink.startsWith('https://')) {
+      finalLink = 'https://' + finalLink;
     }
 
     const post = {
@@ -520,7 +623,7 @@ async function createPost() {
         description: newPost.value.description,
         image: imageUrl,
       },
-      link: newPost.value.link || null,
+      link: finalLink,
     };
 
     await postStore.addPost(post);
@@ -568,4 +671,8 @@ function selectSearchResultMobile(result) {
   }
   closeMobileSearch();
 }
+
+onMounted(async () => {
+  await userStore.fetchCurrentUser();
+});
 </script>
